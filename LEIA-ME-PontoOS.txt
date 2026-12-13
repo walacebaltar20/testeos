@@ -1,0 +1,39 @@
+PONTOOS - ASSISTENCIA TECNICA
+
+ARQUIVOS
+- index.html: entrada recomendada para hospedar no GitHub Pages.
+- ordens-assistencia-tecnica.html: mesmo sistema, com o nome original.
+- PONTOOS-ONLINE-SUPABASE.sql: SQL para criar a tabela de sessões do checklist online.
+- README.md: instruções para publicar e configurar.
+
+PUBLICAR NO GITHUB PAGES
+1. Extraia este ZIP.
+2. Envie todos os arquivos para a raiz de um repositório no GitHub.
+3. No repositório, vá em Settings > Pages.
+4. Em Build and deployment, selecione Deploy from a branch.
+5. Selecione a branch principal (normalmente main) e a pasta /(root). Salve.
+6. Use o endereço HTTPS que o GitHub Pages mostrar.
+
+CONFIGURAR QR ONLINE
+1. Crie um projeto no Supabase (https://supabase.com/).
+2. Abra SQL Editor, cole PONTOOS-ONLINE-SUPABASE.sql e execute.
+3. Copie a Project URL e a chave pública sb_publishable_... (ou anon legada). Nunca use sb_secret ou service_role no navegador.
+4. Abra o PontoOS no endereço HTTPS publicado no computador.
+5. Em Nova OS > Checklist de hardware > Configurar online, informe o endereço HTTPS publicado, a Project URL e a chave pública.
+6. Clique em Testar conexão e depois em Salvar configuração.
+7. Na OS, clique em Enviar para celular (QR online). A câmera normal do celular abre o checklist. Ao enviar os resultados, o computador recebe e preenche a OS automaticamente.
+
+CORRECOES DESTA VERSAO
+- QR contém um link HTTPS para a câmera do celular reconhecer e abrir.
+- QR tem maior área de exibição e menor densidade para facilitar a leitura.
+- Chaves novas sb_publishable_... são enviadas somente no cabeçalho apikey; chaves anon legadas também usam Authorization Bearer.
+- Nova OS exibe o próximo número previsto no cabeçalho do checklist.
+
+IMPORTANTE
+- O modo QR online não funciona abrindo o HTML como arquivo local (file://). É necessário publicar em HTTPS.
+- O modo online exige configurar o Supabase. Só o checklist é sincronizado online; as ordens completas continuam salvas localmente no navegador do computador.
+- O celular e o computador precisam estar conectados à internet.
+- Se o leitor da câmera não apresentar o link, use o botão Copiar link do celular exibido logo abaixo do QR e abra o link diretamente no celular.
+
+DADOS E BACKUP
+Os dados completos das ordens ficam no armazenamento local do navegador usado no computador. Use Exportar para criar backup JSON e Restaurar para recuperar os dados.

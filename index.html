@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>PontoOS — Assistência técnica</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #182230;
+      --muted: #778397;
+      --line: #e8edf3;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #edf4ff;
+      --green: #138a61;
+      --green-soft: #e8f7f0;
+      --orange: #b96a12;
+      --orange-soft: #fff4e5;
+      --red: #c44747;
+      --red-soft: #fff0f0;
+      --purple: #7556c9;
+      --purple-soft: #f2edff;
+      --shadow: 0 12px 35px rgba(22, 34, 51, .07);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar { background: #fff; border-right: 1px solid var(--line); padding: 25px 17px; display: flex; flex-direction: column; gap: 30px; }
+    .brand { display:flex; align-items:center; gap:11px; padding: 0 9px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#3678f5,#2157d5); border-radius:12px; box-shadow:0 7px 15px #2563eb30; }
+    .brand-mark svg { width:22px; height:22px; }
+    .brand-name { font-weight:800; font-size:18px; letter-spacing:-.6px; }
+    .brand-sub { color:var(--muted); font-size:11px; margin-top:1px; }
+    .nav-label { font-size:10px; color:#a0aaba; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; padding:0 12px; margin-bottom:8px; }
+    .nav { display:grid; gap:5px; }
+    .nav-btn { border:0; background:transparent; color:#69778a; text-align:left; display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:10px; font-weight:600; transition:.18s; }
+    .nav-btn svg { width:18px; height:18px; opacity:.85; }
+    .nav-btn:hover { background:#f6f8fc; color:var(--ink); }
+    .nav-btn.active { background:var(--primary-soft); color:var(--primary); }
+    .sidebar-bottom { margin-top:auto; }
+    .tip-card { background:#f7f9fd; border:1px solid var(--line); border-radius:13px; padding:14px; }
+    .tip-card strong { display:block; font-size:12px; margin-bottom:5px; }
+    .tip-card p { color:var(--muted); font-size:11px; line-height:1.5; margin:0 0 10px; }
+    .text-button { color:var(--primary); background:none; border:0; padding:0; font-weight:700; font-size:11px; }
+    .main { min-width:0; padding:28px 34px 44px; max-width:1600px; width:100%; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:27px; }
+    .eyebrow { color:var(--muted); font-size:12px; margin-bottom:5px; }
+    h1 { font-size:25px; letter-spacing:-.8px; margin:0; font-weight:750; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .today { color:var(--muted); font-size:12px; padding-right:8px; }
+    .btn { border:1px solid var(--line); background:#fff; color:#435064; border-radius:10px; padding:10px 14px; display:inline-flex; gap:8px; align-items:center; justify-content:center; font-weight:650; transition:.18s; }
+    .btn:hover { border-color:#cdd7e4; background:#fbfcfe; }
+    .btn svg { width:16px; height:16px; }
+    .btn-primary { background:var(--primary); color:white; border-color:var(--primary); box-shadow:0 5px 12px #2563eb24; }
+    .btn-primary:hover { background:var(--primary-dark); border-color:var(--primary-dark); }
+    .btn-small { padding:7px 10px; font-size:12px; border-radius:8px; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; margin-bottom:24px; }
+    .stat-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 19px; box-shadow:0 2px 7px rgba(30,50,80,.02); }
+    .stat-top { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; font-weight:600; }
+    .stat-icon { display:grid; place-items:center; width:33px; height:33px; border-radius:10px; }
+    .stat-icon svg { width:17px; height:17px; }
+    .stat-number { font-size:27px; font-weight:780; letter-spacing:-1px; margin-top:12px; }
+    .stat-note { color:#9aa5b4; font-size:11px; margin-top:3px; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 7px rgba(30,50,80,.02); }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:20px 21px 15px; }
+    .panel-title { font-weight:750; font-size:15px; letter-spacing:-.2px; }
+    .panel-subtitle { color:var(--muted); font-size:11px; margin-top:4px; }
+    .tools { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .search { position:relative; min-width:230px; }
+    .search svg { position:absolute; width:16px; height:16px; color:#9aa5b4; left:11px; top:50%; transform:translateY(-50%); }
+    .search input { width:100%; border:1px solid var(--line); background:#fff; border-radius:9px; padding:9px 12px 9px 35px; outline:none; color:var(--ink); }
+    .search input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color:#8db3ff; box-shadow:0 0 0 3px #2563eb12; }
+    .select-control { border:1px solid var(--line); color:#5f6d80; border-radius:9px; background:#fff; padding:9px 11px; outline:none; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:740px; }
+    thead th { background:#fbfcfe; color:#929eae; font-size:10px; letter-spacing:.7px; text-transform:uppercase; font-weight:750; text-align:left; padding:12px 20px; border-top:1px solid #f0f3f7; border-bottom:1px solid #f0f3f7; }
+    tbody td { padding:14px 20px; border-bottom:1px solid #f0f3f7; vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr:hover { background:#fcfdff; }
+    .os-number { font-weight:750; color:#275fcf; font-size:12px; }
+    .cell-main { font-weight:650; font-size:12px; }
+    .cell-sub { color:#95a0ae; font-size:11px; margin-top:4px; }
+    .status { display:inline-flex; align-items:center; gap:6px; border-radius:30px; padding:5px 9px; font-size:10px; font-weight:750; white-space:nowrap; }
+    .status:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .s-aberta { color:#b66b12; background:var(--orange-soft); }
+    .s-andamento { color:#2762ca; background:var(--primary-soft); }
+    .s-aguardando { color:#7658bd; background:var(--purple-soft); }
+    .s-concluida { color:#13845d; background:var(--green-soft); }
+    .s-entregue { color:#64748b; background:#eef1f5; }
+    .s-cancelada { color:#bd4545; background:var(--red-soft); }
+    .row-action { border:0; color:#8290a2; background:transparent; padding:6px; border-radius:7px; }
+    .row-action:hover { color:var(--primary); background:var(--primary-soft); }
+    .row-action svg { width:17px; height:17px; display:block; }
+    .empty { text-align:center; padding:50px 20px 56px; color:var(--muted); }
+    .empty-icon { width:48px; height:48px; display:grid; place-items:center; margin:0 auto 13px; background:#f2f6fc; border-radius:15px; color:#8da0ba; }
+    .empty-icon svg { width:23px; height:23px; }
+    .empty strong { color:#48576a; display:block; margin-bottom:5px; }
+    .empty p { font-size:12px; margin:0 0 14px; }
+    .table-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; color:#98a3b2; padding:13px 20px; border-top:1px solid #f0f3f7; font-size:11px; }
+    .hidden { display:none !important; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(20,31,48,.42); backdrop-filter:blur(3px); display:flex; justify-content:center; align-items:center; padding:22px; z-index:20; }
+    .modal { width:min(780px,100%); max-height: min(92vh,900px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 25px 80px #14213d30; }
+    .modal-head { display:flex; justify-content:space-between; align-items:flex-start; padding:22px 24px 17px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; z-index:2; }
+    .modal-head h2 { margin:0; font-size:18px; letter-spacing:-.4px; }
+    .modal-head p { color:var(--muted); font-size:11px; margin:5px 0 0; }
+    .icon-btn { border:0; background:#f4f6f9; color:#758397; border-radius:9px; width:32px; height:32px; display:grid; place-items:center; }
+    .icon-btn svg { width:17px; height:17px; }
+    .form-body { padding:20px 24px 24px; }
+    .section-label { color:#7c8a9d; text-transform:uppercase; letter-spacing:.8px; font-size:10px; font-weight:800; margin:4px 0 13px; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 14px; margin-bottom:20px; }
+    .field { min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { display:block; color:#647286; font-size:11px; font-weight:700; margin-bottom:6px; }
+    .field input, .field select, .field textarea { display:block; width:100%; border:1px solid #e2e8f0; border-radius:9px; padding:10px 11px; color:#283548; background:white; outline:none; min-width:0; }
+    .field input::placeholder, .field textarea::placeholder { color:#b3bdc9; }
+    .field textarea { min-height:75px; resize:vertical; line-height:1.5; }
+    .field-hint { color:#a0aaba; font-size:10px; margin-top:5px; }
+    .modal-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 24px 20px; border-top:1px solid var(--line); background:#fff; position:sticky; bottom:0; }
+    .modal-foot-right { display:flex; gap:8px; }
+    .detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; padding:20px 24px; }
+    .detail-block { border:1px solid var(--line); border-radius:12px; padding:14px; min-width:0; }
+    .detail-block.full { grid-column:1/-1; }
+    .detail-label { color:#98a3b2; text-transform:uppercase; font-size:9px; font-weight:800; letter-spacing:.8px; margin-bottom:7px; }
+    .detail-value { color:#354256; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .detail-actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 24px 21px; }
+    .money-line { display:flex; justify-content:space-between; gap:12px; font-size:12px; padding:5px 0; }
+    .money-line strong { font-weight:750; }
+
+    .checklist-intro { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:-3px 0 12px; }
+    .checklist-help { color:#8a97a8; font-size:10px; line-height:1.5; max-width:520px; }
+    .checklist-summary { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 13px; }
+    .check-count { border-radius:20px; padding:5px 9px; font-size:10px; font-weight:750; background:#f2f5f9; color:#68778b; }
+    .check-count.pass { background:var(--green-soft); color:var(--green); }
+    .check-count.fail { background:var(--red-soft); color:var(--red); }
+    .check-count.pending { background:#f1f4f8; color:#718096; }
+    .checklist-group { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .checklist-group-title { color:#56657a; font-size:11px; font-weight:800; margin:0 0 9px; }
+    .checklist-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .check-item { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; border:1px solid #edf1f6; border-radius:9px; padding:9px 10px; background:#fff; }
+    .check-item-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .check-item-name { color:#48576a; font-size:11px; font-weight:650; line-height:1.35; }
+    .check-item-hint { color:#9aa5b4; font-size:9px; line-height:1.35; }
+    .check-select { flex:0 0 126px; width:126px; min-width:0; border:1px solid #e2e8f0; border-radius:8px; padding:7px 8px; color:#647286; background:#fff; outline:none; font-size:10px; }
+    .check-select:focus { border-color:#8db3ff; box-shadow:0 0 0 3px #2563eb12; }
+    .check-select.is-pass { background:#f0faf5; border-color:#c7ead9; color:#13845d; }
+    .check-select.is-fail { background:#fff5f5; border-color:#f2cccc; color:#bd4545; }
+    .check-select.is-na { background:#f5f6f8; border-color:#e5e9ef; color:#778397; }
+    .checklist-note { margin-top:11px; }
+    .checklist-detail-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
+    .checklist-detail-row { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #f0f3f7; padding:5px 0; font-size:11px; }
+    .checklist-detail-row span:first-child { color:#647286; }
+    .check-status { font-weight:750; white-space:nowrap; }
+    .check-status.pass { color:var(--green); }
+    .check-status.fail { color:var(--red); }
+    .check-status.pending { color:#8290a2; }
+    .check-status.na { color:#98a3b2; }
+    @media (max-width:760px) { .checklist-items,.checklist-detail-list{grid-template-columns:1fr}.checklist-intro{flex-direction:column}.check-item{padding:8px}.check-select{flex-basis:122px;width:122px} }
+
+
+    .qr-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+    .qr-transfer-body { display:grid; grid-template-columns:minmax(230px,300px) 1fr; gap:22px; align-items:center; padding:22px 24px; }
+    .qr-canvas-wrap { display:grid; place-items:center; background:#f7f9fc; border:1px solid var(--line); border-radius:14px; padding:12px; min-height:280px; }
+    .qr-canvas-wrap canvas { width:100%; max-width:360px; height:auto; image-rendering:pixelated; background:#fff; border-radius:6px; }
+    .qr-instructions { color:#5f6d80; font-size:12px; line-height:1.65; }
+    .qr-instructions ol { padding-left:19px; margin:10px 0; }
+    .qr-instructions li { margin:5px 0; }
+    .qr-code-text { font-size:10px; color:#96a1af; overflow-wrap:anywhere; }
+    .online-config-card { background:#f7faff; border:1px solid #dce8fb; color:#526985; border-radius:11px; padding:12px 14px; font-size:11px; line-height:1.55; margin:0 24px 18px; }
+    .online-config-grid { display:grid; grid-template-columns:1fr; gap:13px; }
+    .online-config-status { font-size:11px; color:#65748a; margin-top:8px; line-height:1.5; }
+    .online-session-status { margin-top:9px; color:#64748b; font-size:11px; line-height:1.5; }
+    .online-session-status strong { color:#0f766e; }
+    .online-link { display:block; overflow-wrap:anywhere; font-size:11px; color:#2563eb; margin-top:9px; }
+    .qr-scanner-body { padding:20px 24px 24px; }
+    .qr-video-wrap { background:#111827; border-radius:14px; overflow:hidden; aspect-ratio:4/3; display:grid; place-items:center; }
+    .qr-video-wrap video { width:100%; height:100%; object-fit:cover; }
+    .qr-scan-status { color:#6c7a8e; font-size:11px; margin:10px 0 14px; line-height:1.5; }
+    .qr-manual { border-top:1px solid var(--line); padding-top:13px; margin-top:14px; }
+    .qr-manual textarea { min-height:68px; }
+    .mobile-test-meta { background:#f7f9fd; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:14px; }
+    .mobile-test-meta strong { display:block; color:#304056; font-size:13px; margin-bottom:4px; }
+    .mobile-test-meta span { color:#7d8a9d; font-size:11px; }
+    .mobile-test-group { margin-bottom:15px; }
+    .mobile-test-group h3 { color:#657489; font-size:11px; text-transform:uppercase; letter-spacing:.7px; margin:0 0 8px; }
+    .mobile-test-item { border:1px solid var(--line); border-radius:12px; padding:11px; margin:7px 0; background:#fff; }
+    .mobile-test-name { font-size:12px; font-weight:750; color:#37465a; }
+    .mobile-test-hint { color:#97a2b1; font-size:10px; margin-top:3px; }
+    .mobile-test-status { color:#7b899b; font-size:10px; font-weight:750; margin-top:8px; }
+    .mobile-test-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+    .mobile-test-buttons button { border:1px solid #e2e8f0; border-radius:8px; padding:8px 5px; background:#fff; color:#68778b; font-size:10px; font-weight:750; }
+    .mobile-test-buttons button[data-value="pass"].selected { background:var(--green-soft); border-color:#b9e5d0; color:var(--green); }
+    .mobile-test-buttons button[data-value="fail"].selected { background:var(--red-soft); border-color:#edc1c1; color:var(--red); }
+    .mobile-test-buttons button[data-value="na"].selected { background:#f1f3f6; border-color:#dce2e9; color:#657489; }
+    .mobile-progress { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
+    .qr-mobile-hint { border:1px solid #dbeafe; border-radius:10px; padding:10px 12px; background:#f5f9ff; color:#54708f; font-size:10px; line-height:1.5; margin-bottom:13px; }
+    @media (max-width:650px) {
+      .qr-transfer-body { grid-template-columns:1fr; padding:17px; }
+      .qr-canvas-wrap { min-height:unset; }
+      .qr-canvas-wrap canvas { max-width:360px; }
+      .online-config-card { margin:0 16px 16px; }
+      .qr-scanner-body { padding:16px; }
+      .mobile-test-buttons button { padding:10px 4px; }
+    }
+
+    .toast { position:fixed; bottom:22px; right:22px; z-index:50; background:#1e293b; color:#fff; padding:12px 16px; border-radius:11px; box-shadow:var(--shadow); font-size:12px; opacity:0; transform:translateY(10px); pointer-events:none; transition:.22s; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .mobile-menu { display:none; }
+    @media (max-width:1100px) { .main{padding:25px 22px 40px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.clients-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media (max-width:760px) {
+      .app{grid-template-columns:1fr}.sidebar{position:sticky;top:0;z-index:10;padding:12px 15px;border-right:0;border-bottom:1px solid var(--line);display:block}.brand{padding:0 2px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;gap:5px;margin-top:12px;overflow-x:auto}.nav-btn{white-space:nowrap;padding:8px 10px;font-size:11px}.nav-btn svg{width:15px;height:15px}.main{padding:22px 14px 35px}.topbar{align-items:flex-start}.today{display:none}h1{font-size:22px}.top-actions .btn:not(.btn-primary){display:none}.stats{gap:9px}.stat-card{padding:14px}.stat-number{font-size:24px}.panel-head{align-items:flex-start;flex-direction:column;padding:17px 15px 13px}.tools{width:100%}.search{min-width:0;flex:1}.tools .select-control{max-width:130px}.table-footer{padding:12px 15px}.clients-grid{grid-template-columns:1fr;padding:0 14px 14px}.modal-backdrop{padding:9px;align-items:flex-end}.modal{max-height:94vh;border-radius:17px 17px 12px 12px}.modal-head,.form-body{padding-left:17px;padding-right:17px}.modal-foot{padding:13px 17px 17px}.detail-grid{padding:16px;gap:10px}.detail-actions{padding:0 16px 17px}
+    }
+    @media (max-width:430px) { .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid,.detail-grid{grid-template-columns:1fr}.field.full,.detail-block.full{grid-column:auto}.modal-foot{align-items:stretch;flex-direction:column-reverse}.modal-foot-right{justify-content:flex-end}.top-actions .btn-primary{padding:9px 11px;font-size:12px}.stat-top{font-size:10px}.stat-icon{width:28px;height:28px} }
+    @media print {
+      body{background:#fff}.app,.modal-backdrop,.toast{display:none !important}#printArea{display:block !important;color:#111;font-family:Arial,sans-serif;padding:20px}.print-header{display:flex;justify-content:space-between;border-bottom:2px solid #222;padding-bottom:13px;margin-bottom:18px}.print-title{font-size:21px;font-weight:bold}.print-muted{font-size:11px;color:#555}.print-section{margin:18px 0}.print-section h3{font-size:12px;text-transform:uppercase;border-bottom:1px solid #bbb;padding-bottom:6px}.print-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.print-item{font-size:12px;line-height:1.55}.print-item b{display:block;font-size:10px;color:#555;text-transform:uppercase}.print-description{font-size:12px;white-space:pre-wrap;line-height:1.6}.print-signatures{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:70px}.print-signatures div{text-align:center;border-top:1px solid #333;padding-top:7px;font-size:10px}.print-footer{font-size:10px;color:#555;margin-top:24px}
+    }
+    #printArea{display:none}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/><path d="m16 5 3-3 3 3-3 3"/></svg></div>
+      <div><div class="brand-name">PontoOS</div><div class="brand-sub">Gestão de assistência técnica</div></div>
+    </div>
+    <div>
+      <div class="nav-label">Menu principal</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Painel geral</button>
+        <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/><path d="M4 7v14"/></svg>Ordens de serviço</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="tip-card"><strong>Seus dados ficam aqui</strong><p>As informações são salvas neste navegador. Faça uma cópia de segurança de tempos em tempos.</p><button class="text-button" id="exportBtn">Exportar backup →</button><button class="text-button" id="restoreSideBtn">Restaurar backup →</button></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow" id="pageEyebrow">Visão geral da oficina</div><h1 id="pageTitle">Painel geral</h1></div>
+      <div class="top-actions"><span class="today" id="todayLabel"></span><button class="btn" id="backupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>Exportar</button><button class="btn" id="restoreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/></svg>Restaurar</button><button class="btn btn-primary" id="newOrderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nova OS</button></div>
+    </header>
+
+    <section id="dashboardView">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-top">OS em aberto <span class="stat-icon" style="background:var(--orange-soft);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="stat-number" id="statOpen">0</div><div class="stat-note">Aguardando atendimento</div></div>
+        <div class="stat-card"><div class="stat-top">Em andamento <span class="stat-icon" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/></svg></span></div><div class="stat-number" id="statProgress">0</div><div class="stat-note">Em manutenção ou análise</div></div>
+        <div class="stat-card"><div class="stat-top">Aguardando peça <span class="stat-icon" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span></div><div class="stat-number" id="statWaiting">0</div><div class="stat-note">Dependem de peça ou aprovação</div></div>
+        <div class="stat-card"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div>
+        <div id="dashboardTable"></div>
+      </section>
+    </section>
+
+    <section id="ordersView" class="hidden">
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div><div id="ordersTable"></div></section>
+    </section>
+</main>
+</div>
+
+<div class="modal-backdrop hidden" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="formTitle">Nova ordem de serviço</h2><p>Preencha os dados principais do atendimento.</p></div><button class="icon-btn" data-close="formModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <form id="orderForm">
+      <div class="form-body">
+        <div class="section-label">Dados do cliente</div>
+        <div class="form-grid">
+          <div class="field"><label for="customer">Nome do cliente *</label><input id="customer" name="customer" required placeholder="Ex.: Maria Oliveira" /></div>
+          <div class="field"><label for="phone">Telefone / WhatsApp *</label><input id="phone" name="phone" required placeholder="(00) 00000-0000" /></div>
+          <div class="field full"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="cliente@email.com" /></div>
+        </div>
+        <div class="section-label">Equipamento</div>
+        <div class="form-grid">
+          <div class="field"><label for="device">Tipo de equipamento *</label><input id="device" name="device" required placeholder="Ex.: Notebook, celular, TV" /></div>
+          <div class="field"><label for="brandModel">Marca / modelo</label><input id="brandModel" name="brandModel" placeholder="Ex.: Dell Inspiron 15" /></div>
+          <div class="field"><label for="serial">Nº de série / IMEI</label><input id="serial" name="serial" placeholder="Identificação do equipamento" /></div>
+          <div class="field"><label for="accessories">Acessórios recebidos</label><input id="accessories" name="accessories" placeholder="Ex.: carregador, capa" /></div>
+        </div>
+        <div class="section-label">Atendimento</div>
+        <div class="form-grid">
+          <div class="field"><label for="entryDate">Data de entrada *</label><input id="entryDate" name="entryDate" type="date" required /></div>
+          <div class="field"><label for="deadline">Previsão de entrega</label><input id="deadline" name="deadline" type="date" /></div>
+          <div class="field"><label for="status">Status</label><select id="status" name="status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div>
+          <div class="field"><label for="technician">Técnico responsável</label><input id="technician" name="technician" placeholder="Nome do técnico" /></div>
+          <div class="field full"><label for="problem">Problema relatado pelo cliente *</label><textarea id="problem" name="problem" required placeholder="Descreva o defeito informado pelo cliente..."></textarea></div>
+          <div class="field full"><label for="diagnosis">Diagnóstico técnico</label><textarea id="diagnosis" name="diagnosis" placeholder="Informe o que foi identificado na avaliação..."></textarea></div>
+          <div class="field full"><label for="service">Serviço executado / observações</label><textarea id="service" name="service" placeholder="Descreva o reparo, peças utilizadas e observações..."></textarea></div>
+        </div>
+        <div class="section-label">Checklist de hardware</div>
+        <div class="checklist-intro">
+          <div class="checklist-help">Envie a OS por QR Code para abrir o checklist no navegador do celular. Os resultados voltam automaticamente para esta tela pela internet, sem precisar escanear um segundo QR.</div>
+          <div class="qr-actions">
+            <button class="btn btn-small btn-primary" type="button" id="sendChecklistQrBtn">Enviar para celular (QR online)</button>
+            <button class="btn btn-small" type="button" id="onlineSetupBtn">Configurar online</button>
+            <button class="btn btn-small" type="button" id="receiveChecklistQrBtn" title="Modo antigo de transferência por QR duplo">Ler QR da OS (manual)</button>
+            <button class="btn btn-small" type="button" id="scanChecklistResultBtn" title="Modo antigo de transferência por QR duplo">Importar retorno (manual)</button>
+            <button class="btn btn-small" type="button" id="resetChecklistBtn">Redefinir</button>
+          </div>
+        </div>
+        <div class="online-session-status" id="onlineSessionStatus" aria-live="polite">Modo online não configurado. Configure a hospedagem HTTPS e o banco online para usar o QR de um toque.</div>
+        <div class="checklist-summary" id="checklistSummary" aria-live="polite"></div>
+        <div id="hardwareChecklist"></div>
+        <div class="field checklist-note"><label for="checklistNotes">Observações dos testes</label><textarea id="checklistNotes" name="checklistNotes" placeholder="Detalhe ruídos, falhas intermitentes, peças danificadas ou outros pontos observados..."></textarea></div>
+        <div class="section-label" style="margin-top:22px">Valores</div>
+        <div class="form-grid" style="margin-bottom:0">
+          <div class="field"><label for="total">Valor total (R$)</label><input id="total" name="total" type="number" min="0" step="0.01" placeholder="0,00" /></div>
+          <div class="field"><label for="paid">Valor pago (R$)</label><input id="paid" name="paid" type="number" min="0" step="0.01" placeholder="0,00" /></div>
+        </div>
+      </div>
+      <div class="modal-foot"><div class="field-hint">* Campos obrigatórios</div><div class="modal-foot-right"><button class="btn" type="button" data-close="formModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar ordem</button></div></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="detailTitle">Ordem de serviço</h2><p id="detailSubtitle">Detalhes do atendimento</p></div><button class="icon-btn" data-close="detailModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="qrTransferModal" role="dialog" aria-modal="true" aria-labelledby="qrTransferTitle">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="qrTransferTitle">Checklist pelo celular</h2><p id="qrTransferSubtitle">Envie os dados temporários desta OS para o celular.</p></div><button class="icon-btn" data-close="qrTransferModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="qr-transfer-body">
+      <div class="qr-canvas-wrap"><canvas id="qrTransferCanvas" width="320" height="320" aria-label="QR Code do checklist"></canvas></div>
+      <div class="qr-instructions" id="qrTransferInstructions"></div>
+    </div>
+    <div class="modal-foot"><div class="field-hint" id="qrTransferFootnote">O QR contém apenas os dados necessários para identificar esta sessão de testes.</div><div class="modal-foot-right"><button class="btn" type="button" data-close="qrTransferModal">Fechar</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="qrScanModal" role="dialog" aria-modal="true" aria-labelledby="qrScanTitle">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="qrScanTitle">Ler QR Code</h2><p id="qrScanSubtitle">Aponte a câmera para o QR Code.</p></div><button class="icon-btn" data-close="qrScanModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="qr-scanner-body">
+      <div class="qr-video-wrap"><video id="qrScanVideo" playsinline muted></video></div>
+      <div class="qr-scan-status" id="qrScanStatus">Solicitando acesso à câmera...</div>
+      <div class="qr-manual">
+        <div class="field"><label for="qrManualText">Alternativa: cole aqui o conteúdo lido por outro leitor de QR</label><textarea id="qrManualText" placeholder="PONTOOS:REQ:... ou PONTOOS:RES:..."></textarea></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-small" type="button" id="processManualQrBtn">Processar código</button></div>
+      </div>
+    </div>
+    <div class="modal-foot"><div class="field-hint">A câmera funciona em navegadores compatíveis e com permissão liberada.</div><div class="modal-foot-right"><button class="btn" type="button" id="restartQrScanBtn">Reabrir câmera</button><button class="btn" type="button" id="stopQrScanBtn">Parar câmera</button><button class="btn" type="button" data-close="qrScanModal">Fechar</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="mobileChecklistModal" role="dialog" aria-modal="true" aria-labelledby="mobileChecklistTitle">
+  <div class="modal" style="width:min(760px,100%)">
+    <div class="modal-head"><div><h2 id="mobileChecklistTitle">Checklist de hardware</h2><p>Marque o resultado de cada teste no aparelho.</p></div><button class="icon-btn" data-close="mobileChecklistModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="form-body">
+      <div class="mobile-test-meta" id="mobileChecklistMeta"></div>
+      <div class="qr-mobile-hint">Faça cada verificação fisicamente no aparelho. O celular registra sua avaliação; ele não executa testes de hardware automaticamente. Com o modo online, os resultados são enviados diretamente para a OS aberta no computador.</div>
+      <div class="mobile-progress" id="mobileChecklistProgress"></div>
+      <div id="mobileChecklistGroups"></div>
+      <div class="field checklist-note"><label for="mobileChecklistNotes">Observações dos testes</label><textarea id="mobileChecklistNotes" maxlength="500" placeholder="Informe detalhes de falhas, ruídos, danos ou testes não realizados... (até 500 caracteres)"></textarea></div>
+    </div>
+    <div class="modal-foot"><div class="field-hint">No modo online, os resultados seguem diretamente para o computador. No modo manual antigo, será gerado um QR de retorno.</div><div class="modal-foot-right"><button class="btn" type="button" data-close="mobileChecklistModal">Fechar</button><button class="btn btn-primary" type="button" id="makeReturnQrBtn">Concluir e gerar QR</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="onlineConfigModal" role="dialog" aria-modal="true" aria-labelledby="onlineConfigTitle">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="onlineConfigTitle">Configurar checklist online</h2><p>Conecte o PontoOS a um banco online para o celular atualizar a OS em tempo real.</p></div><button class="icon-btn" data-close="onlineConfigModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="form-body">
+      <div class="online-config-card"><strong>Importante:</strong> o QR online só funciona quando este arquivo estiver publicado em um endereço <b>HTTPS</b> que o celular consiga abrir. Também é necessário criar o banco Supabase (gratuito para começar) usando o SQL fornecido no pacote. Não cole aqui uma chave secreta ou service_role; use apenas a chave pública/publishable.</div>
+      <div class="online-config-grid">
+        <div class="field"><label for="onlineAppUrl">Endereço público deste PontoOS (HTTPS) *</label><input id="onlineAppUrl" placeholder="https://seusite.com/ordens-assistencia-tecnica.html" /></div>
+        <div class="field"><label for="onlineSupabaseUrl">URL do projeto Supabase *</label><input id="onlineSupabaseUrl" placeholder="https://seuprojeto.supabase.co" /></div>
+        <div class="field"><label for="onlineSupabaseKey">Chave pública / publishable key *</label><input id="onlineSupabaseKey" autocomplete="off" placeholder="sb_publishable_... ou chave anon legada" /></div>
+      </div>
+      <div class="online-config-status" id="onlineConfigStatus">As configurações ficam salvas somente neste navegador. A chave pública pode aparecer no QR para permitir que o celular use a mesma sessão.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn btn-small" type="button" id="copyOnlineSqlBtn">Copiar SQL de instalação</button><button class="btn btn-small" type="button" id="testOnlineConfigBtn">Testar conexão</button></div>
+    </div>
+    <div class="modal-foot"><div class="field-hint">Nunca use a chave secreta do Supabase no navegador.</div><div class="modal-foot-right"><button class="btn" type="button" data-close="onlineConfigModal">Cancelar</button><button class="btn btn-primary" type="button" id="saveOnlineConfigBtn">Salvar configuração</button></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+
+<script>
+/* QR Code generator: Kazuhiko Arase, MIT License. Bundled locally for offline QR creation. */
+(function(global){
+  var definitions = {
+"./QR8bitByte": function(require, module, exports) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+"./QRBitBuffer": function(require, module, exports) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+"./QRErrorCorrectLevel": function(require, module, exports) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+"./QRMaskPattern": function(require, module, exports) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+"./QRMath": function(require, module, exports) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+"./QRMode": function(require, module, exports) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+"./QRPolynomial": function(require, module, exports) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+"./QRRSBlock": function(require, module, exports) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+"./QRUtil": function(require, module, exports) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+"./index": function(require, module, exports) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}
+  };
+  var cache = {};
+  function localRequire(id) {
+    if (cache[id]) return cache[id].exports;
+    if (!definitions[id]) throw new Error('QR module not found: ' + id);
+    var module = {exports:{}}; cache[id] = module;
+    definitions[id](localRequire, module, module.exports);
+    return module.exports;
+  }
+  var QRCode = localRequire('./index');
+  QRCode.ErrorCorrectLevel = localRequire('./QRErrorCorrectLevel');
+  global.PontoQRCode = QRCode;
+})(window);
+
+</script>
+<script>
+(() => {
+  const STORAGE_KEY = 'pontoos_ordens_v1';
+  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Concluída', 'Entregue', 'Cancelada'];
+  const CHECK_STATUS = [
+    {value:'pending',label:'Não testado',className:'pending'},
+    {value:'pass',label:'Aprovado',className:'pass'},
+    {value:'fail',label:'Reprovado',className:'fail'},
+    {value:'na',label:'Não se aplica',className:'na'}
+  ];
+  const HARDWARE_TESTS = [
+    {group:'Tela e imagem',items:[
+      {id:'display',label:'Tela / imagem',hint:'Manchas, linhas, pixels e brilho'},
+      {id:'touch',label:'Tela sensível ao toque',hint:'Verifique toda a área do touch'},
+      {id:'autoBrightness',label:'Brilho automático',hint:'Sensor de luminosidade'}
+    ]},
+    {group:'Câmeras e flash',items:[
+      {id:'rearCamera',label:'Câmera traseira',hint:'Foco, imagem e gravação'},
+      {id:'frontCamera',label:'Câmera frontal',hint:'Imagem, foco e gravação'},
+      {id:'flash',label:'Flash / lanterna',hint:'Acendimento e intensidade'}
+    ]},
+    {group:'Áudio',items:[
+      {id:'speaker',label:'Alto-falante',hint:'Som externo / viva-voz'},
+      {id:'receiver',label:'Receptor de chamadas',hint:'Áudio junto ao ouvido'},
+      {id:'microphone',label:'Microfone principal',hint:'Gravação de voz e chamadas'},
+      {id:'secondaryMic',label:'Microfone secundário',hint:'Áudio em vídeos e redução de ruído'},
+      {id:'audioJack',label:'Conexão de áudio / fone',hint:'Conector ou saída compatível'}
+    ]},
+    {group:'Botões e sensores',items:[
+      {id:'powerButton',label:'Botão liga / desliga',hint:'Resposta ao pressionar'},
+      {id:'volumeButtons',label:'Botões de volume',hint:'Aumentar e diminuir volume'},
+      {id:'vibration',label:'Vibração',hint:'Motor háptico'},
+      {id:'proximity',label:'Sensor de proximidade',hint:'Apagar tela durante chamada'},
+      {id:'fingerprint',label:'Leitor biométrico',hint:'Leitura de digital, se disponível'}
+    ]},
+    {group:'Energia e conectividade',items:[
+      {id:'charging',label:'Carregamento / USB',hint:'Conector, cabo e reconhecimento'},
+      {id:'battery',label:'Bateria',hint:'Aquecimento, descarga e autonomia'},
+      {id:'wifi',label:'Wi-Fi',hint:'Conexão e estabilidade'},
+      {id:'bluetooth',label:'Bluetooth',hint:'Pareamento e conexão'},
+      {id:'mobileNetwork',label:'Rede móvel / chip',hint:'SIM, sinal e chamadas'},
+      {id:'gps',label:'GPS / localização',hint:'Precisão e aquisição de sinal'}
+    ]}
+  ];
+  let orders = loadOrders();
+  let editingId = null;
+  let activeView = 'dashboard';
+  let toastTimer;
+
+  const $ = (id) => document.getElementById(id);
+  const money = (value) => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const dateBR = (value) => {
+    if (!value) return '—';
+    const parts = value.split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+  };
+  const todayISO = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  };
+  const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Concluída':'s-concluida','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
+  const statusHTML = (status) => `<span class="status ${statusClass(status)}">${escapeHTML(status)}</span>`;
+
+  function loadOrders() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch (error) { return []; }
+  }
+  function saveOrders() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    renderAll();
+  }
+  function nextOrderNumber() {
+    const year = new Date().getFullYear();
+    const max = orders.reduce((highest, order) => {
+      const match = String(order.number || '').match(/(\d+)$/);
+      return match ? Math.max(highest, Number(match[1])) : highest;
+    }, 0);
+    return `OS-${year}-${String(max + 1).padStart(4, '0')}`;
+  }
+  function showToast(message) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+  function openModal(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+  function closeModal(id) {
+    $(id).classList.add('hidden');
+    if (['formModal','detailModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
+    if (id === 'qrScanModal') stopQrCamera();
+  }
+  function setView(view) {
+    activeView = view;
+    ['dashboard','orders'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
+    document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === view));
+    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço']}[view];
+    $('pageEyebrow').textContent = meta[0];
+    $('pageTitle').textContent = meta[1];
+    renderAll();
+  }
+  function renderStats() {
+    $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
+    $('statProgress').textContent = orders.filter(o => o.status === 'Em andamento').length;
+    $('statWaiting').textContent = orders.filter(o => o.status === 'Aguardando peça').length;
+    $('statDone').textContent = orders.filter(o => ['Concluída','Entregue'].includes(o.status)).length;
+  }
+  function orderRows(list) {
+    if (!list.length) return `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/></svg></div><strong>Nenhuma ordem por aqui</strong><p>Cadastre sua primeira ordem de serviço para começar.</p><button class="btn btn-primary btn-small" onclick="document.getElementById('newOrderBtn').click()">Criar primeira OS</button></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>Nº da OS</th><th>Cliente</th><th>Equipamento</th><th>Entrada</th><th>Status</th><th>Valor</th><th></th></tr></thead><tbody>${list.map(order => `<tr>
+      <td><div class="os-number">${escapeHTML(order.number)}</div><div class="cell-sub">${escapeHTML(order.technician || 'Sem técnico')}</div></td>
+      <td><div class="cell-main">${escapeHTML(order.customer)}</div><div class="cell-sub">${escapeHTML(order.phone)}</div></td>
+      <td><div class="cell-main">${escapeHTML(order.device)}</div><div class="cell-sub">${escapeHTML(order.brandModel || 'Modelo não informado')}</div></td>
+      <td><div class="cell-main">${dateBR(order.entryDate)}</div><div class="cell-sub">${order.deadline ? 'Prev.: '+dateBR(order.deadline) : 'Sem previsão'}</div></td>
+      <td>${statusHTML(order.status)}</td><td><div class="cell-main">${money(order.total)}</div><div class="cell-sub">Pago: ${money(order.paid)}</div></td>
+      <td><button class="row-action" title="Ver detalhes" aria-label="Ver detalhes" onclick="window.openOrderDetail('${order.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></td>
+    </tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${list.length} ${list.length === 1 ? 'ordem encontrada' : 'ordens encontradas'}</span><span>Atualizado automaticamente</span></div>`;
+  }
+  function filterOrders(search, status) {
+    const term = (search || '').trim().toLocaleLowerCase('pt-BR');
+    return [...orders].sort((a,b) => (b.createdAt || '').localeCompare(a.createdAt || '')).filter(order => {
+      const searchable = [order.number,order.customer,order.phone,order.device,order.brandModel,order.serial].join(' ').toLocaleLowerCase('pt-BR');
+      return (!term || searchable.includes(term)) && (!status || order.status === status);
+    });
+  }
+  function renderTables() {
+    if ($('dashboardTable')) $('dashboardTable').innerHTML = orderRows(filterOrders($('dashboardSearch').value, $('dashboardStatus').value).slice(0,8));
+    if ($('ordersTable')) $('ordersTable').innerHTML = orderRows(filterOrders($('ordersSearch').value, $('ordersStatus').value));
+  }
+  function renderAll() { renderStats(); renderTables(); }
+
+  function allHardwareTests() { return HARDWARE_TESTS.flatMap(group => group.items.map(item => ({...item,group:group.group}))); }
+  function checklistStatus(value) { return CHECK_STATUS.find(status => status.value === value) || CHECK_STATUS[0]; }
+  function updateChecklistSummary() {
+    if (!$('hardwareChecklist')) return;
+    const values = [...$('hardwareChecklist').querySelectorAll('[data-check-item]')].map(select => select.value);
+    const counts = {pass:values.filter(v => v === 'pass').length,fail:values.filter(v => v === 'fail').length,pending:values.filter(v => v === 'pending').length,na:values.filter(v => v === 'na').length};
+    $('checklistSummary').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} com defeito</span><span class="check-count pending">${counts.pending} não testados</span><span class="check-count">${counts.na} não se aplicam</span>`;
+  }
+  function paintChecklistSelect(select) {
+    select.classList.remove('is-pass','is-fail','is-na');
+    const status = checklistStatus(select.value);
+    if (status.value === 'pass') select.classList.add('is-pass');
+    if (status.value === 'fail') select.classList.add('is-fail');
+    if (status.value === 'na') select.classList.add('is-na');
+  }
+  function renderHardwareChecklist(values = {}) {
+    $('hardwareChecklist').innerHTML = HARDWARE_TESTS.map(group => `<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item => `<label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint || '')}</span></span><select class="check-select" data-check-item="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(status => `<option value="${status.value}" ${((values || {})[item.id] || 'pending') === status.value ? 'selected' : ''}>${status.label}</option>`).join('')}</select></label>`).join('')}</div></section>`).join('');
+    $('hardwareChecklist').querySelectorAll('[data-check-item]').forEach(paintChecklistSelect);
+    updateChecklistSummary();
+  }
+  function getHardwareChecklist() {
+    return Object.fromEntries([...$('hardwareChecklist').querySelectorAll('[data-check-item]')].map(select => [select.dataset.checkItem,select.value]));
+  }
+
+  // QR exchange keeps this edition of PontoOS offline: request QR -> phone checklist -> return QR.
+  let activeQrSession = null;
+  let mobileQrSession = null;
+  let qrCameraStream = null;
+  let qrScanFrame = null;
+  let qrScanBusy = false;
+  let qrScanPurpose = 'request';
+  const ONLINE_CONFIG_KEY = 'pontoos_online_config_v1';
+  let onlineConfig = loadOnlineConfig();
+  let onlinePollTimer = null;
+  let onlineSessionId = null;
+  let mobileOnlineSessionId = null;
+  let mobileOnlineConfig = null;
+
+  const ONLINE_SQL = `create table if not exists public.pontoos_checklists (
+  id text primary key,
+  payload jsonb not null,
+  result jsonb,
+  status text not null default 'pending' check (status in ('pending','completed')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.pontoos_checklists enable row level security;
+grant select, insert, update, delete on public.pontoos_checklists to anon;
+
+drop policy if exists "PontoOS session token access" on public.pontoos_checklists;
+create policy "PontoOS session token access"
+on public.pontoos_checklists
+for all
+to anon
+using (
+  id = (coalesce(current_setting('request.headers', true), '{}')::json ->> 'x-pontoos-session')
+)
+with check (
+  id = (coalesce(current_setting('request.headers', true), '{}')::json ->> 'x-pontoos-session')
+);`;
+
+  function loadOnlineConfig() {
+    try { return JSON.parse(localStorage.getItem(ONLINE_CONFIG_KEY) || '{}'); }
+    catch (error) { return {}; }
+  }
+  function saveOnlineConfigLocal(config) {
+    onlineConfig = config;
+    localStorage.setItem(ONLINE_CONFIG_KEY, JSON.stringify(config));
+  }
+  function onlineConfigValid(config=onlineConfig) {
+    return !!(config && /^https:\/\//i.test(config.appUrl || '') && /^https:\/\//i.test(config.supabaseUrl || '') && (config.publishableKey || '').trim());
+  }
+  function randomSessionId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r=Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); });
+  }
+  function normalizedOnlineConfig(config) {
+    return {appUrl:String(config.appUrl||'').trim().replace(/#.*$/,''), supabaseUrl:String(config.supabaseUrl||'').trim().replace(/\/$/,''), publishableKey:String(config.publishableKey||'').trim()};
+  }
+  async function supabaseRequest(config, sessionId, path, options={}) {
+    const cfg = normalizedOnlineConfig(config);
+    // Supabase publishable keys (sb_publishable_...) are API keys, not JWTs:
+    // send them only via apikey. Legacy anon keys are JWTs and may also be sent as Bearer.
+    const headers = {apikey:cfg.publishableKey, 'Content-Type':'application/json', 'x-pontoos-session':sessionId, ...(options.headers||{})};
+    if (!cfg.publishableKey.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${cfg.publishableKey}`;
+    const response = await fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, {method:options.method||'GET', headers, body:options.body ? JSON.stringify(options.body) : undefined, cache:'no-store'});
+    const text = await response.text();
+    let data=null; try { data=text ? JSON.parse(text) : null; } catch { data=text; }
+    if (!response.ok) {
+      const msg = data && (data.message || data.details || data.hint) ? [data.message,data.details,data.hint].filter(Boolean).join(' — ') : `HTTP ${response.status}`;
+      throw new Error(msg);
+    }
+    return data;
+  }
+  function openOnlineConfig() {
+    $('onlineAppUrl').value = onlineConfig.appUrl || (location.protocol === 'https:' ? location.href.split('#')[0] : '');
+    $('onlineSupabaseUrl').value = onlineConfig.supabaseUrl || '';
+    $('onlineSupabaseKey').value = onlineConfig.publishableKey || '';
+    $('onlineConfigStatus').textContent = 'Preencha o endereço HTTPS publicado e as credenciais públicas do Supabase. Execute o SQL de instalação no SQL Editor do projeto.';
+    openModal('onlineConfigModal');
+  }
+  function updateOnlineStatus(message, success=false) {
+    const el=$('onlineSessionStatus');
+    if (!el) return;
+    el.innerHTML = success ? `<strong>${escapeHTML(message)}</strong>` : escapeHTML(message);
+  }
+  async function testOnlineConnection() {
+    const config=normalizedOnlineConfig({appUrl:$('onlineAppUrl').value,supabaseUrl:$('onlineSupabaseUrl').value,publishableKey:$('onlineSupabaseKey').value});
+    if (!onlineConfigValid(config)) throw new Error('Informe um endereço HTTPS do PontoOS, a URL do Supabase e a chave pública.');
+    const probe=randomSessionId();
+    await supabaseRequest(config,probe,'pontoos_checklists?select=id&limit=1');
+    return true;
+  }
+  async function saveOnlineConfigFromForm() {
+    const config=normalizedOnlineConfig({appUrl:$('onlineAppUrl').value,supabaseUrl:$('onlineSupabaseUrl').value,publishableKey:$('onlineSupabaseKey').value});
+    if (!onlineConfigValid(config)) { $('onlineConfigStatus').textContent='Confira os campos obrigatórios. O endereço do PontoOS e o Supabase devem começar com https://.'; return; }
+    if (location.protocol !== 'https:' && config.appUrl === location.href.split('#')[0]) { $('onlineConfigStatus').textContent='Este arquivo está aberto localmente. Primeiro publique o HTML em uma hospedagem HTTPS e informe o endereço público.'; return; }
+    saveOnlineConfigLocal(config);
+    $('onlineConfigStatus').textContent='Configuração salva neste navegador. Teste a conexão antes de gerar o QR.';
+    updateOnlineStatus('Configuração salva. Toque em “Enviar para celular (QR online)” para abrir uma sessão.');
+    showToast('Configuração online salva.');
+    closeModal('onlineConfigModal');
+  }
+  function buildMobileSessionUrl(sessionId, config) {
+    const url = new URL(normalizedOnlineConfig(config).appUrl);
+    const fragment = new URLSearchParams();
+    fragment.set('pontoos-session', sessionId);
+    fragment.set('dburl', normalizedOnlineConfig(config).supabaseUrl);
+    fragment.set('dbkey', normalizedOnlineConfig(config).publishableKey);
+    url.hash = fragment.toString();
+    return url.toString();
+  }
+  async function createOnlineChecklistRequest() {
+    const config=normalizedOnlineConfig(onlineConfig);
+    if (!onlineConfigValid(config) || location.protocol !== 'https:') {
+      openOnlineConfig();
+      $('onlineConfigStatus').textContent = location.protocol !== 'https:' ? 'Este PontoOS ainda está aberto como arquivo local ou HTTP. Publique o HTML em um endereço HTTPS antes de usar o QR online.' : 'Configure o endereço HTTPS e o Supabase.';
+      return;
+    }
+    try {
+      const meta=currentFormMeta();
+      const token=randomSessionId();
+      const payload={os:meta.os,d:meta.device,m:meta.model,r:getHardwareChecklist(),notes:$('checklistNotes').value.trim()};
+      await supabaseRequest(config,token,'pontoos_checklists',{method:'POST',headers:{Prefer:'return=minimal'},body:{id:token,payload,status:'pending'}});
+      onlineSessionId=token;
+      if (onlinePollTimer) clearInterval(onlinePollTimer);
+      const mobileUrl=buildMobileSessionUrl(token,config);
+      drawQr($('qrTransferCanvas'),mobileUrl);
+      $('qrTransferTitle').textContent='Escaneie para abrir no celular';
+      $('qrTransferSubtitle').textContent=`${meta.os} · ${meta.device || 'Equipamento não informado'}`;
+      $('qrTransferInstructions').innerHTML=`<strong>Agora é tudo online:</strong><ol><li>Abra a câmera normal do celular e aponte para o QR.</li><li>Toque no link que aparecer para abrir o checklist no navegador.</li><li>Faça os testes e pressione <b>Enviar resultados</b>.</li><li>Esta OS será preenchida automaticamente aqui no computador. Não precisa escanear outro QR.</li></ol><button class="btn btn-small" type="button" id="copyMobileSessionLinkBtn">Copiar link do celular</button><a class="online-link" href="${escapeHTML(mobileUrl)}" target="_blank" rel="noopener">${escapeHTML(mobileUrl)}</a>`;
+      $('qrTransferFootnote').textContent='Mantenha esta OS aberta. A tela do computador consulta o banco online automaticamente e recebe o checklist quando o celular enviar.';
+      openModal('qrTransferModal');
+      $('copyMobileSessionLinkBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(mobileUrl); showToast('Link copiado.'); } catch { showToast('Não foi possível copiar; use o link exibido abaixo do QR.'); } });
+      updateOnlineStatus('QR online criado. Aguardando o celular concluir os testes…');
+      onlinePollTimer=setInterval(()=>pollOnlineChecklist(token,config),1800);
+      showToast('QR online criado. Escaneie com a câmera do celular.');
+    } catch(error) {
+      $('onlineConfigStatus').textContent=error.message;
+      openOnlineConfig();
+      $('onlineConfigStatus').textContent=`Falha ao criar a sessão: ${error.message}. Confirme o SQL, a URL e a chave pública.`;
+    }
+  }
+  async function pollOnlineChecklist(sessionId,config) {
+    if (!sessionId) return;
+    try {
+      const rows=await supabaseRequest(config,sessionId,`pontoos_checklists?id=eq.${encodeURIComponent(sessionId)}&select=id,payload,result,status&limit=1`);
+      const row=Array.isArray(rows)?rows[0]:null;
+      if (!row) return;
+      if (row.status==='completed' && row.result) {
+        applyOnlineResults(row.result);
+        clearInterval(onlinePollTimer); onlinePollTimer=null;
+        updateOnlineStatus('Checklist recebido do celular e preenchido nesta OS. Salve a ordem para registrar os resultados.',true);
+        showToast('Checklist recebido automaticamente do celular!');
+        try { await supabaseRequest(config,sessionId,`pontoos_checklists?id=eq.${encodeURIComponent(sessionId)}`,{method:'DELETE'}); } catch {}
+        onlineSessionId=null;
+      }
+    } catch(error) {
+      updateOnlineStatus(`Conexão online temporariamente indisponível: ${error.message}`);
+    }
+  }
+  function applyOnlineResults(result) {
+    const values=result.r || {};
+    Object.entries(values).forEach(([id,value])=>{
+      const select=$('hardwareChecklist').querySelector(`[data-check-item="${CSS.escape(id)}"]`);
+      if (select && ['pending','pass','fail','na'].includes(value)) { select.value=value; paintChecklistSelect(select); }
+    });
+    $('checklistNotes').value=result.notes || '';
+    updateChecklistSummary();
+  }
+  async function loadOnlineMobileSessionFromUrl() {
+    const params=new URLSearchParams(location.hash.replace(/^#/,''));
+    const sessionId=params.get('pontoos-session');
+    if (!sessionId) return;
+    const config={appUrl:location.href.split('#')[0],supabaseUrl:params.get('dburl')||'',publishableKey:params.get('dbkey')||''};
+    if (!/^https:\/\//i.test(config.supabaseUrl) || !config.publishableKey) { showToast('Link online incompleto. Gere um novo QR no computador.'); return; }
+    saveOnlineConfigLocal(config);
+    try {
+      const rows=await supabaseRequest(config,sessionId,`pontoos_checklists?id=eq.${encodeURIComponent(sessionId)}&select=id,payload,status&limit=1`);
+      const row=Array.isArray(rows)?rows[0]:null;
+      if (!row || row.status!=='pending') throw new Error('Esta sessão não está mais disponível. Gere um novo QR no computador.');
+      mobileOnlineSessionId=sessionId;
+      mobileOnlineConfig=config;
+      mobileQrSession={t:'PON_REQ',s:sessionId,os:row.payload.os,d:row.payload.d,m:row.payload.m,r:row.payload.r||{},notes:row.payload.notes||''};
+      renderMobileChecklist();
+      $('mobileChecklistTitle').textContent='Checklist online · '+(row.payload.os||'OS');
+      $('makeReturnQrBtn').textContent='Enviar resultados para OS';
+      $('qrMobileHint');
+      $('mobileChecklistModal').classList.add('online-mode');
+      history.replaceState(null,'',location.pathname+location.search);
+      openModal('mobileChecklistModal');
+      $('mobileOnlineStatusText')?.remove();
+      showToast('OS conectada. Faça os testes e envie os resultados.');
+    } catch(error) {
+      showToast(error.message || 'Não foi possível abrir a sessão online.');
+    }
+  }
+  async function submitOnlineChecklistResults() {
+    if (!mobileOnlineSessionId || !mobileOnlineConfig || !mobileQrSession) { generateReturnQr(); return; }
+    const results=Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row=>[row.dataset.mobileItem,row.dataset.value||'pending']));
+    const pending=Object.values(results).filter(value=>value==='pending').length;
+    if (pending && !confirm(`Ainda há ${pending} teste(s) sem avaliação. Enviar mesmo assim?`)) return;
+    const result={r:results,notes:$('mobileChecklistNotes').value.trim(),completedAt:new Date().toISOString()};
+    try {
+      await supabaseRequest(mobileOnlineConfig,mobileOnlineSessionId,`pontoos_checklists?id=eq.${encodeURIComponent(mobileOnlineSessionId)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{result,status:'completed'}});
+      closeModal('mobileChecklistModal');
+      $('mobileChecklistTitle').textContent='Checklist de hardware';
+      $('makeReturnQrBtn').textContent='Concluir e gerar QR';
+      showToast('Resultados enviados! A OS será atualizada no computador.');
+      mobileOnlineSessionId=null; mobileOnlineConfig=null;
+    } catch(error) {
+      showToast(`Falha ao enviar resultados: ${error.message}`);
+    }
+  }
+
+  function bytesToBase64Url(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function base64UrlToText(value) {
+    const normalized = String(value).replace(/-/g,'+').replace(/_/g,'/');
+    const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function encodeQrEnvelope(prefix, payload) { return `PONTOOS:${prefix}:${bytesToBase64Url(JSON.stringify(payload))}`; }
+  function parseQrEnvelope(text) {
+    const raw = String(text || '').trim();
+    const match = raw.match(/^PONTOOS:(REQ|RES):([A-Za-z0-9_-]+)$/);
+    if (match) return {kind:match[1], payload:JSON.parse(base64UrlToText(match[2]))};
+    // Also accept a JSON payload pasted by a third-party QR reader.
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.t === 'PON_REQ') return {kind:'REQ',payload:parsed};
+    if (parsed && parsed.t === 'PON_RES') return {kind:'RES',payload:parsed};
+    throw new Error('Este QR não é um código do PontoOS.');
+  }
+  function drawQr(canvas, value) {
+    if (!window.PontoQRCode) throw new Error('O gerador de QR Code não foi carregado.');
+    const qr = new window.PontoQRCode(-1, window.PontoQRCode.ErrorCorrectLevel.L);
+    qr.addData(value);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 4;
+    const total = count + quiet * 2;
+    const size = 600;
+    const cell = size / total;
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,size,size);
+    ctx.fillStyle = '#111827';
+    for (let row=0; row<count; row++) for (let col=0; col<count; col++) {
+      if (qr.isDark(row,col)) {
+        const x = Math.round((col+quiet)*cell), y = Math.round((row+quiet)*cell);
+        const right = Math.round((col+quiet+1)*cell), bottom = Math.round((row+quiet+1)*cell);
+        ctx.fillRect(x,y,right-x,bottom-y);
+      }
+    }
+  }
+  function currentFormMeta() {
+    const os = editingId ? (orders.find(order => order.id === editingId)?.number || 'OS em edição') : nextOrderNumber();
+    return {os, customer:$('customer').value.trim(), device:$('device').value.trim(), model:$('brandModel').value.trim()};
+  }
+  function createChecklistRequestOffline() {
+    const meta = currentFormMeta();
+    const token = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    activeQrSession = {token, os:meta.os, createdAt:new Date().toISOString()};
+    const payload = {t:'PON_REQ',v:1,s:token,os:meta.os,c:meta.customer,d:meta.device,m:meta.model,r:getHardwareChecklist(),notes:$('checklistNotes').value.trim()};
+    const envelope = encodeQrEnvelope('REQ', payload);
+    drawQr($('qrTransferCanvas'), envelope);
+    $('qrTransferTitle').textContent = 'Enviar checklist para o celular';
+    $('qrTransferSubtitle').textContent = `${meta.os} · ${meta.device || 'Equipamento não informado'}`;
+    $('qrTransferInstructions').innerHTML = `<strong>Como fazer:</strong><ol><li>Abra uma cópia do PontoOS também no celular (envie o arquivo HTML para o aparelho e abra no navegador).</li><li>No celular, toque em <b>Nova OS</b> e depois em <b>Ler QR da OS</b>.</li><li>Aponte a câmera do celular para este código e realize os testes no aparelho.</li><li>Ao concluir, o celular mostrará um QR de retorno. No computador, clique em <b>Importar retorno</b> e escaneie esse segundo código.</li></ol><span class="qr-code-text">Esta versão trabalha sem servidor: a transferência é feita em duas leituras de QR Code.</span>`;
+    $('qrTransferFootnote').textContent = 'O computador mantém esta sessão aberta até receber o QR de retorno.';
+    openModal('qrTransferModal');
+  }
+  function renderMobileChecklist() {
+    const meta = mobileQrSession || {};
+    $('mobileChecklistMeta').innerHTML = `<strong>${escapeHTML(meta.os || 'Ordem de serviço')} · ${escapeHTML(meta.d || 'Equipamento')}</strong><span>${escapeHTML([meta.c,meta.m].filter(Boolean).join(' · ') || 'Checklist recebido por QR Code')}</span>`;
+    const values = meta.r || {};
+    $('mobileChecklistGroups').innerHTML = HARDWARE_TESTS.map(group => `<section class="mobile-test-group"><h3>${escapeHTML(group.group)}</h3>${group.items.map(item => {
+      const value = values[item.id] || 'pending';
+      return `<div class="mobile-test-item" data-mobile-item="${item.id}"><div class="mobile-test-name">${escapeHTML(item.label)}</div><div class="mobile-test-hint">${escapeHTML(item.hint || '')}</div><div class="mobile-test-status">${checklistStatus(value).label}</div><div class="mobile-test-buttons"><button type="button" data-value="pass" class="${value==='pass'?'selected':''}">✓ OK</button><button type="button" data-value="fail" class="${value==='fail'?'selected':''}">Defeito</button><button type="button" data-value="na" class="${value==='na'?'selected':''}">N/A</button><button type="button" data-value="pending" class="${value==='pending'?'selected':''}">Pendente</button></div></div>`;
+    }).join('')}</section>`).join('');
+    $('mobileChecklistNotes').value = meta.notes || '';
+    updateMobileChecklistProgress();
+  }
+  function updateMobileChecklistProgress() {
+    if (!mobileQrSession || !$('mobileChecklistGroups')) return;
+    const values = [...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row => row.dataset.value || 'pending');
+    const done = values.filter(value => value !== 'pending').length;
+    const counts = {pass:values.filter(v=>v==='pass').length,fail:values.filter(v=>v==='fail').length,na:values.filter(v=>v==='na').length,pending:values.filter(v=>v==='pending').length};
+    $('mobileChecklistProgress').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} defeitos</span><span class="check-count">${counts.na} N/A</span><span class="check-count pending">${counts.pending} pendentes</span><span class="check-count">${done}/${values.length} avaliados</span>`;
+  }
+  function startMobileChecklist(payload) {
+    if (!payload || payload.t !== 'PON_REQ' || !payload.s) throw new Error('QR de envio inválido ou incompleto.');
+    mobileQrSession = {...payload, r:{...(payload.r || {})}};
+    renderMobileChecklist();
+    closeModal('qrScanModal');
+    closeModal('qrTransferModal');
+    openModal('mobileChecklistModal');
+    showToast('OS recebida. Faça os testes no celular.');
+  }
+  function generateReturnQr() {
+    if (!mobileQrSession) { showToast('Nenhuma sessão de checklist recebida.'); return; }
+    const results = Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row => [row.dataset.mobileItem,row.dataset.value || 'pending']));
+    const pending = Object.values(results).filter(value => value === 'pending').length;
+    if (pending && !confirm(`Ainda há ${pending} teste(s) sem avaliação. Gerar o QR mesmo assim?`)) return;
+    const payload = {t:'PON_RES',v:1,s:mobileQrSession.s,os:mobileQrSession.os,r:results,notes:$('mobileChecklistNotes').value.trim()};
+    const envelope = encodeQrEnvelope('RES', payload);
+    drawQr($('qrTransferCanvas'), envelope);
+    $('qrTransferTitle').textContent = 'Resultados prontos para importar';
+    $('qrTransferSubtitle').textContent = `${mobileQrSession.os || 'OS'} · checklist realizado pelo celular`;
+    $('qrTransferInstructions').innerHTML = `<strong>Última etapa:</strong><ol><li>Mantenha este QR Code aberto no celular.</li><li>No computador onde a OS está sendo cadastrada, clique em <b>Importar retorno</b>.</li><li>Permita o uso da câmera do computador e aponte para este código.</li><li>Os resultados e as observações serão preenchidos no checklist da OS automaticamente. Depois, basta salvar a ordem.</li></ol><span class="qr-code-text">Você pode fechar esta tela depois de importar os resultados no computador.</span>`;
+    $('qrTransferFootnote').textContent = 'O QR contém os resultados de cada teste e as observações preenchidas no celular.';
+    closeModal('mobileChecklistModal');
+    openModal('qrTransferModal');
+  }
+  async function startQrCamera(purpose) {
+    stopQrCamera();
+    qrScanPurpose = purpose;
+    $('qrScanTitle').textContent = purpose === 'request' ? 'Ler QR da OS do computador' : 'Importar resultados do celular';
+    $('qrScanSubtitle').textContent = purpose === 'request' ? 'No celular, escaneie o QR que está aberto no computador.' : 'Aponte a câmera do computador para o QR de retorno exibido no celular.';
+    $('qrScanStatus').textContent = 'Iniciando câmera...';
+    $('qrManualText').value = '';
+    openModal('qrScanModal');
+    if (!('BarcodeDetector' in window)) {
+      $('qrScanStatus').textContent = 'Este navegador não oferece leitura de QR pela câmera. Use um navegador compatível ou cole abaixo o texto copiado de um leitor de QR externo.';
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('qrScanStatus').textContent = 'O acesso à câmera não está disponível neste contexto. Abra o PontoOS em um navegador com permissão de câmera ou cole o conteúdo do QR abaixo.';
+      return;
+    }
+    try {
+      qrCameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:purpose === 'request' ? 'environment' : 'user'},audio:false});
+      const video = $('qrScanVideo');
+      video.srcObject = qrCameraStream;
+      await video.play();
+      const detector = new BarcodeDetector({formats:['qr_code']});
+      $('qrScanStatus').textContent = 'Câmera ativa. Centralize o QR Code na imagem.';
+      const scan = async () => {
+        if (!qrCameraStream || $('qrScanModal').classList.contains('hidden')) return;
+        if (!qrScanBusy && video.readyState >= 2) {
+          qrScanBusy = true;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length && codes[0].rawValue) {
+              stopQrCamera();
+              handleQrPayload(codes[0].rawValue);
+              return;
+            }
+          } catch (error) { /* Keep scanning while the camera is active. */ }
+          qrScanBusy = false;
+        }
+        qrScanFrame = setTimeout(scan,220);
+      };
+      scan();
+    } catch (error) {
+      stopQrCamera();
+      $('qrScanStatus').textContent = 'Não foi possível abrir a câmera. Verifique a permissão do navegador ou use o campo para colar o texto lido por outro leitor de QR.';
+    }
+  }
+  function stopQrCamera() {
+    if (qrScanFrame) { clearTimeout(qrScanFrame); qrScanFrame = null; }
+    if (qrCameraStream) { qrCameraStream.getTracks().forEach(track => track.stop()); qrCameraStream = null; }
+    const video = $('qrScanVideo');
+    if (video) video.srcObject = null;
+    qrScanBusy = false;
+  }
+  function handleQrPayload(raw) {
+    try {
+      const parsed = parseQrEnvelope(raw);
+      if (parsed.kind === 'REQ') {
+        startMobileChecklist(parsed.payload);
+        return;
+      }
+      if (parsed.kind === 'RES') {
+        const payload = parsed.payload;
+        if (!activeQrSession || payload.s !== activeQrSession.token) {
+          throw new Error('Este QR de retorno não corresponde à sessão de checklist aberta neste computador. Gere um novo QR de envio e tente novamente.');
+        }
+        const values = payload.r || {};
+        Object.entries(values).forEach(([id,value]) => {
+          const select = $('hardwareChecklist').querySelector(`[data-check-item="${CSS.escape(id)}"]`);
+          if (select && ['pending','pass','fail','na'].includes(value)) { select.value = value; paintChecklistSelect(select); }
+        });
+        $('checklistNotes').value = payload.notes || '';
+        updateChecklistSummary();
+        closeModal('qrScanModal');
+        closeModal('qrTransferModal');
+        showToast('Checklist importado para esta OS. Salve a ordem para registrar os resultados.');
+        return;
+      }
+      throw new Error('Tipo de QR desconhecido.');
+    } catch (error) {
+      $('qrScanStatus').textContent = error.message || 'Não foi possível interpretar este QR.';
+      showToast(error.message || 'QR Code inválido.');
+    }
+  }
+  function checklistDetailHTML(order) {
+    const values = order.hardwareChecklist || {};
+    const rows = allHardwareTests().map(item => {
+      const status = checklistStatus(values[item.id] || 'pending');
+      return `<div class="checklist-detail-row"><span>${escapeHTML(item.label)}</span><span class="check-status ${status.className}">${status.label}</span></div>`;
+    }).join('');
+    const passed = Object.values(values).filter(value => value === 'pass').length;
+    const failed = Object.values(values).filter(value => value === 'fail').length;
+    const notes = order.checklistNotes ? `<div style="margin-top:12px"><div class="detail-label">Observações dos testes</div><div class="detail-value">${escapeHTML(order.checklistNotes)}</div></div>` : '';
+    return `<div class="detail-block full"><div class="detail-label">Checklist de hardware · ${passed} aprovados · ${failed} com defeito</div><div class="checklist-detail-list">${rows}</div>${notes}</div>`;
+  }
+
+  function resetForm() {
+    $('orderForm').reset();
+    $('entryDate').value = todayISO();
+    $('status').value = 'Aberta';
+    renderHardwareChecklist();
+    $('checklistNotes').value = '';
+    editingId = null;
+    $('formTitle').textContent = 'Nova ordem de serviço';
+    $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar ordem';
+  }
+  function createOrder() { resetForm(); openModal('formModal'); $('customer').focus(); }
+  function editOrder(id) {
+    const order = orders.find(o => o.id === id); if (!order) return;
+    resetForm(); editingId = id;
+    $('formTitle').textContent = `Editar ${order.number}`;
+    $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar alterações';
+    Object.keys(order).forEach(key => { const field = $(key); if (field && field.name) field.value = order[key] ?? ''; });
+    renderHardwareChecklist(order.hardwareChecklist || {});
+    $('checklistNotes').value = order.checklistNotes || '';
+    closeModal('detailModal'); openModal('formModal');
+  }
+  $('orderForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+    data.total = Number(data.total || 0); data.paid = Number(data.paid || 0);
+    data.hardwareChecklist = getHardwareChecklist();
+    data.checklistNotes = $('checklistNotes').value.trim();
+    if (data.paid > data.total && data.total > 0) { showToast('O valor pago não pode ser maior que o valor total.'); $('paid').focus(); return; }
+    if (editingId) {
+      const index = orders.findIndex(o => o.id === editingId);
+      if (index >= 0) orders[index] = {...orders[index], ...data, updatedAt:new Date().toISOString()};
+      showToast('Ordem de serviço atualizada.');
+    } else {
+      orders.push({id:(window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()), number:nextOrderNumber(), ...data, createdAt:new Date().toISOString()});
+      showToast('Ordem de serviço cadastrada.');
+    }
+    saveOrders(); closeModal('formModal'); resetForm();
+  });
+
+  function detailItem(label, value, full=false) { return `<div class="detail-block ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value ? escapeHTML(value) : '—'}</div></div>`; }
+  function openOrderDetail(id) {
+    const order = orders.find(o => o.id === id); if (!order) return;
+    $('detailTitle').textContent = order.number;
+    $('detailSubtitle').innerHTML = `${statusHTML(order.status)} &nbsp; · &nbsp; Entrada em ${dateBR(order.entryDate)}`;
+    const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
+    $('detailContent').innerHTML = `<div class="detail-grid">
+      ${detailItem('Cliente', order.customer)}${detailItem('Telefone / WhatsApp', order.phone)}
+      ${detailItem('E-mail', order.email)}${detailItem('Técnico responsável', order.technician)}
+      ${detailItem('Equipamento', order.device)}${detailItem('Marca / modelo', order.brandModel)}
+      ${detailItem('Nº de série / IMEI', order.serial)}${detailItem('Acessórios recebidos', order.accessories)}
+      ${detailItem('Previsão de entrega', dateBR(order.deadline))}${detailItem('Data de entrada', dateBR(order.entryDate))}
+      ${detailItem('Problema relatado', order.problem, true)}${detailItem('Diagnóstico técnico', order.diagnosis, true)}${detailItem('Serviço executado / observações', order.service, true)}
+      ${checklistDetailHTML(order)}
+      <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Valor pago</span><strong>${money(order.paid)}</strong></div><div class="money-line"><span>Saldo restante</span><strong>${money(balance)}</strong></div></div>
+    </div><div class="detail-actions"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')">Editar OS</button><button class="btn btn-small" onclick="window.printOrder('${order.id}')">Imprimir OS</button><button class="btn btn-small" onclick="window.changeOrderStatus('${order.id}')">Alterar status</button><button class="btn btn-small" style="margin-left:auto;color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir</button></div>`;
+    openModal('detailModal');
+  }
+  window.openOrderDetail = openOrderDetail;
+  window.editOrder = editOrder;
+  window.changeOrderStatus = (id) => {
+    const order = orders.find(o => o.id === id); if (!order) return;
+    const next = prompt(`Status atual: ${order.status}\n\nDigite um novo status:\n${STATUSES.join('\n')}`, order.status);
+    if (next === null) return;
+    const normalized = STATUSES.find(s => s.toLocaleLowerCase('pt-BR') === next.trim().toLocaleLowerCase('pt-BR'));
+    if (!normalized) { showToast('Status inválido. Use uma das opções exibidas.'); return; }
+    order.status = normalized; order.updatedAt = new Date().toISOString(); saveOrders(); openOrderDetail(id); showToast('Status atualizado.');
+  };
+  window.deleteOrder = (id) => {
+    const order = orders.find(o => o.id === id); if (!order) return;
+    if (!confirm(`Excluir a ${order.number} de ${order.customer}? Esta ação não pode ser desfeita.`)) return;
+    orders = orders.filter(o => o.id !== id); saveOrders(); closeModal('detailModal'); showToast('Ordem excluída.');
+  };
+  window.printOrder = (id) => {
+    const order = orders.find(o => o.id === id); if (!order) return;
+    const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
+    $('printArea').innerHTML = `<div class="print-header"><div><div class="print-title">ORDEM DE SERVIÇO</div><div class="print-muted">PontoOS · Assistência técnica</div></div><div style="text-align:right"><div style="font-size:18px;font-weight:bold">${escapeHTML(order.number)}</div><div class="print-muted">Status: ${escapeHTML(order.status)}</div></div></div>
+      <div class="print-section"><h3>Dados do cliente</h3><div class="print-grid"><div class="print-item"><b>Nome</b>${escapeHTML(order.customer)}</div><div class="print-item"><b>Telefone</b>${escapeHTML(order.phone)}</div><div class="print-item"><b>E-mail</b>${escapeHTML(order.email || '—')}</div><div class="print-item"><b>Técnico</b>${escapeHTML(order.technician || '—')}</div></div></div>
+      <div class="print-section"><h3>Equipamento</h3><div class="print-grid"><div class="print-item"><b>Tipo</b>${escapeHTML(order.device)}</div><div class="print-item"><b>Marca / modelo</b>${escapeHTML(order.brandModel || '—')}</div><div class="print-item"><b>Nº de série / IMEI</b>${escapeHTML(order.serial || '—')}</div><div class="print-item"><b>Acessórios</b>${escapeHTML(order.accessories || '—')}</div></div></div>
+      <div class="print-section"><h3>Atendimento</h3><div class="print-grid"><div class="print-item"><b>Entrada</b>${dateBR(order.entryDate)}</div><div class="print-item"><b>Previsão de entrega</b>${dateBR(order.deadline)}</div></div><div class="print-item" style="margin-top:12px"><b>Problema relatado</b><div class="print-description">${escapeHTML(order.problem)}</div></div><div class="print-item" style="margin-top:10px"><b>Diagnóstico técnico</b><div class="print-description">${escapeHTML(order.diagnosis || '—')}</div></div><div class="print-item" style="margin-top:10px"><b>Serviço executado / observações</b><div class="print-description">${escapeHTML(order.service || '—')}</div></div></div>
+      <div class="print-section"><h3>Checklist de hardware</h3><div class="print-grid">${allHardwareTests().map(item => { const status = checklistStatus((order.hardwareChecklist || {})[item.id] || 'pending'); return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}</div>`; }).join('')}</div>${order.checklistNotes ? `<div class="print-item" style="margin-top:10px"><b>Observações dos testes</b><div class="print-description">${escapeHTML(order.checklistNotes)}</div></div>` : ''}</div>
+      <div class="print-section"><h3>Valores</h3><div class="print-grid"><div class="print-item"><b>Valor total</b>${money(order.total)}</div><div class="print-item"><b>Valor pago</b>${money(order.paid)}</div><div class="print-item"><b>Saldo restante</b>${money(balance)}</div></div></div>
+      <div class="print-signatures"><div>Assinatura do cliente</div><div>Responsável técnico</div></div><div class="print-footer">Declaro que entreguei o equipamento e acessórios descritos nesta ordem de serviço para avaliação e/ou reparo.</div>`;
+    closeModal('detailModal'); window.print();
+  };
+
+  function exportBackup() {
+    const payload = {app:'PontoOS',version:2,exportedAt:new Date().toISOString(),orders};
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = `backup-pontoos-${todayISO()}.json`; link.click(); URL.revokeObjectURL(url);
+    showToast('Backup exportado com sucesso.');
+  }
+  function importBackup(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        const imported = Array.isArray(data) ? data : data.orders;
+        if (!Array.isArray(imported)) throw new Error('Formato inválido');
+        if (!confirm(`Importar ${imported.length} ordens? Isso substituirá os dados atuais deste navegador.`)) return;
+        orders = imported; saveOrders(); showToast('Backup importado com sucesso.');
+      } catch (error) { showToast('Não foi possível ler esse arquivo de backup.'); }
+      $('importFile').value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+  $('newOrderBtn').addEventListener('click', createOrder);
+  $('hardwareChecklist').addEventListener('change', event => {
+    if (event.target.matches('[data-check-item]')) { paintChecklistSelect(event.target); updateChecklistSummary(); }
+  });
+  $('resetChecklistBtn').addEventListener('click', () => { renderHardwareChecklist(); $('checklistNotes').value = ''; showToast('Checklist redefinido.'); });
+
+  $('sendChecklistQrBtn').addEventListener('click', createOnlineChecklistRequest);
+  $('onlineSetupBtn').addEventListener('click', openOnlineConfig);
+  $('saveOnlineConfigBtn').addEventListener('click', saveOnlineConfigFromForm);
+  $('testOnlineConfigBtn').addEventListener('click', async () => { try { await testOnlineConnection(); $('onlineConfigStatus').textContent='Conexão testada com sucesso. A tabela e as permissões estão configuradas.'; } catch(error) { $('onlineConfigStatus').textContent=`Não foi possível conectar: ${error.message}. Verifique se executou o SQL de instalação e copiou a chave pública correta.`; } });
+  $('copyOnlineSqlBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ONLINE_SQL); $('onlineConfigStatus').textContent='SQL copiado. Cole no SQL Editor do Supabase e execute.'; } catch { $('onlineConfigStatus').textContent='A cópia automática falhou. Use o arquivo PONTOOS-ONLINE-SUPABASE.sql incluído no ZIP.'; } });
+  $('receiveChecklistQrBtn').addEventListener('click', () => startQrCamera('request'));
+  $('scanChecklistResultBtn').addEventListener('click', () => startQrCamera('response'));
+  $('stopQrScanBtn').addEventListener('click', stopQrCamera);
+  $('restartQrScanBtn').addEventListener('click', () => startQrCamera(qrScanPurpose));
+  $('processManualQrBtn').addEventListener('click', () => handleQrPayload($('qrManualText').value));
+  $('mobileChecklistGroups').addEventListener('click', event => {
+    const button = event.target.closest('button[data-value]');
+    if (!button) return;
+    const row = button.closest('[data-mobile-item]');
+    if (!row) return;
+    row.dataset.value = button.dataset.value;
+    row.querySelector('.mobile-test-status').textContent = checklistStatus(button.dataset.value).label;
+    row.querySelectorAll('button[data-value]').forEach(item => item.classList.toggle('selected', item === button));
+    updateMobileChecklistProgress();
+  });
+  $('makeReturnQrBtn').addEventListener('click', submitOnlineChecklistResults);
+
+  ['backupBtn','exportBtn'].forEach(id => $(id).addEventListener('click', exportBackup));
+  $('restoreBtn').addEventListener('click', () => $('importFile').click());
+  $('restoreSideBtn').addEventListener('click', () => $('importFile').click());
+  $('dashboardSearch').addEventListener('input', renderTables);
+  $('dashboardStatus').addEventListener('change', renderTables);
+  $('ordersSearch').addEventListener('input', renderTables);
+  $('ordersStatus').addEventListener('change', renderTables);
+  $('importFile').addEventListener('change', event => { if (event.target.files[0]) importBackup(event.target.files[0]); });
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeModal(button.dataset.close)));
+  ['formModal','detailModal','onlineConfigModal'].forEach(id => $(id).addEventListener('click', event => { if (event.target === $(id)) closeModal(id); }));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal('formModal'); closeModal('detailModal'); } });
+  $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  $('entryDate').value = todayISO();
+  renderAll();
+  if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
+  loadOnlineMobileSessionFromUrl();
+})();
+</script>
+</body>
+</html>
