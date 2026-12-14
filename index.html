@@ -143,7 +143,7 @@
     .checklist-group { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
     .checklist-group-title { color:#56657a; font-size:11px; font-weight:800; margin:0 0 9px; }
     .checklist-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .check-item-wrap{min-width:0}.defect-description{display:none;margin:6px 2px 2px}.defect-description.visible{display:block}.defect-description textarea{min-height:54px;font-size:11px}
+    .check-item-wrap{min-width:0}.field.defect-description{display:none;margin:6px 2px 2px}.field.defect-description.visible{display:block}.defect-description textarea{min-height:54px;font-size:11px}
     .check-item { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; border:1px solid #edf1f6; border-radius:9px; padding:9px 10px; background:#fff; }
     .check-item-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
     .check-item-name { color:#48576a; font-size:11px; font-weight:650; line-height:1.35; }
@@ -254,6 +254,7 @@
       <div class="nav-label">Menu principal</div>
       <nav class="nav">
         <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Painel geral</button>
+        <button class="nav-btn" data-view="andamentos">Andamentos</button>
         <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/><path d="M4 7v14"/></svg>Ordens de serviço</button>
         <button class="nav-btn" data-view="profile">Perfil / Configurações</button>
       </nav>
@@ -276,15 +277,16 @@
         <div class="stat-card"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
       </div>
       <section class="panel">
-        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div>
+        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div>
         <div id="dashboardTable"></div>
       </section>
     </section>
 
     <section id="ordersView" class="hidden">
-      <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"><button class="btn btn-small btn-primary" id="lookupOrderQrBtn" type="button">Ler QR da OS impressa</button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div><div id="ordersTable"></div></section>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"><button class="btn btn-small btn-primary" id="lookupOrderQrBtn" type="button">Ler QR da OS impressa</button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div><div id="ordersTable"></div></section>
     </section>
-    <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px"><h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button></div></section></section>
+    <section id="andamentosView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Painel de andamentos</div><div class="panel-subtitle">Atualize a etapa de cada ordem de serviço</div></div></div><div id="progressBoard" class="form-body"></div></section></section>
+    <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px"><h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><div class="form-grid"><div class="field"><label for="newTechnician">Nome do técnico</label><input id="newTechnician" placeholder="Nome do técnico"></div><div class="field" style="align-self:end"><button class="btn btn-primary" type="button" id="addTechnicianBtn">Adicionar técnico</button></div></div><div id="technicianList"></div></div></section></section>
 </main>
 </div>
 
@@ -297,7 +299,6 @@
         <div class="form-grid">
           <div class="field"><label for="customer">Nome do cliente *</label><input id="customer" name="customer" required placeholder="Ex.: Maria Oliveira" /></div>
           <div class="field"><label for="phone">Telefone / WhatsApp *</label><input id="phone" name="phone" required placeholder="(00) 00000-0000" /></div>
-          <div class="field full"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="cliente@email.com" /></div>
         </div>
         <div class="section-label">Equipamento</div>
         <div class="form-grid">
@@ -309,9 +310,8 @@
         <div class="section-label">Atendimento</div>
         <div class="form-grid">
           <div class="field"><label for="entryDate">Data de entrada *</label><input id="entryDate" name="entryDate" type="date" required /></div>
-          <div class="field"><label for="deadline">Previsão de entrega</label><input id="deadline" name="deadline" type="date" /></div>
-          <div class="field"><label for="status">Status</label><select id="status" name="status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div>
-          <div class="field"><label for="technician">Técnico responsável</label><input id="technician" name="technician" placeholder="Nome do técnico" /></div>
+          <div class="field"><label for="status">Status</label><select id="status" name="status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div>
+          <div class="field"><label for="technician">Técnico responsável</label><select id="technician" name="technician"><option value="">Selecione o técnico</option></select></div>
           <div class="field full"><label for="problem">Problema relatado pelo cliente *</label><textarea id="problem" name="problem" required placeholder="Descreva o defeito informado pelo cliente..."></textarea></div>
           <div class="field full"><label for="diagnosis">Diagnóstico técnico</label><textarea id="diagnosis" name="diagnosis" placeholder="Informe o que foi identificado na avaliação..."></textarea></div>
           <div class="field full"><label for="service">Serviço executado / observações</label><textarea id="service" name="service" placeholder="Descreva o reparo, peças utilizadas e observações..."></textarea></div>
@@ -1679,7 +1679,7 @@ module.exports = QRCode;
 <script>
 (() => {
   const STORAGE_KEY = 'pontoos_ordens_v1';
-  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Concluída', 'Entregue', 'Cancelada'];
+  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Concluída', 'Entregue', 'Cancelada'];
   const CHECK_STATUS = [
     {value:'pending',label:'Não testado',className:'pending'},
     {value:'pass',label:'OK',className:'pass'},
@@ -1724,7 +1724,7 @@ module.exports = QRCode;
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Concluída':'s-concluida','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
+  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Aguardando aprovação':'s-aguardando','Concluída':'s-concluida','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
   const statusHTML = (status) => `<span class="status ${statusClass(status)}">${escapeHTML(status)}</span>`;
 
   function loadOrders() {
@@ -1760,12 +1760,14 @@ module.exports = QRCode;
   }
   function setView(view) {
     activeView = view;
-    ['dashboard','orders','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
+    ['dashboard','orders','andamentos','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
     document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === view));
-    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],profile:['Preferências do sistema','Perfil / Configurações']}[view];
+    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],andamentos:['Acompanhamento das ordens','Andamentos'],profile:['Preferências do sistema','Perfil / Configurações']}[view];
     $('pageEyebrow').textContent = meta[0];
     $('pageTitle').textContent = meta[1];
     renderAll();
+    if(view==='andamentos') renderProgressBoard();
+    if(view==='profile') renderTechnicians();
   }
   function renderStats() {
     $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
@@ -1779,7 +1781,7 @@ module.exports = QRCode;
       <td><div class="os-number">${escapeHTML(order.number)}</div><div class="cell-sub">${escapeHTML(order.technician || 'Sem técnico')}</div></td>
       <td><div class="cell-main">${escapeHTML(order.customer)}</div><div class="cell-sub">${escapeHTML(order.phone)}</div></td>
       <td><div class="cell-main">${escapeHTML(order.device)}</div><div class="cell-sub">${escapeHTML(order.brandModel || 'Modelo não informado')}</div></td>
-      <td><div class="cell-main">${dateBR(order.entryDate)}</div><div class="cell-sub">${order.deadline ? 'Prev.: '+dateBR(order.deadline) : 'Sem previsão'}</div></td>
+      <td><div class="cell-main">${dateBR(order.entryDate)}</div></td>
       <td>${statusHTML(order.status)}</td><td><div class="cell-main">${money(order.total)}</div><div class="cell-sub">Pago: ${money(order.paid)}</div></td>
       <td><button class="row-action" title="Ver detalhes" aria-label="Ver detalhes" onclick="window.openOrderDetail('${order.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></td>
     </tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${list.length} ${list.length === 1 ? 'ordem encontrada' : 'ordens encontradas'}</span><span>Atualizado automaticamente</span></div>`;
@@ -1795,7 +1797,18 @@ module.exports = QRCode;
     if ($('dashboardTable')) $('dashboardTable').innerHTML = orderRows(filterOrders($('dashboardSearch').value, $('dashboardStatus').value).slice(0,8));
     if ($('ordersTable')) $('ordersTable').innerHTML = orderRows(filterOrders($('ordersSearch').value, $('ordersStatus').value));
   }
-  function renderAll() { renderStats(); renderTables(); }
+  const PROGRESS_STATES = ['Em andamento','Aguardando peça','Aguardando aprovação','Pronto'];
+  function renderProgressBoard(){
+    const host=$('progressBoard'); if(!host)return;
+    if(!orders.length){host.innerHTML='<p>Nenhuma OS cadastrada.</p>';return;}
+    host.innerHTML=orders.slice().sort((a,b)=>(b.updatedAt||b.createdAt||'').localeCompare(a.updatedAt||a.createdAt||'')).map(o=>`<div class="panel" style="padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>${escapeHTML(o.number)} · ${escapeHTML(o.customer)}</b><div class="cell-sub">${escapeHTML(o.device)} · ${escapeHTML(o.phone)}</div></div><select class="select-control" data-progress-order="${o.id}">${PROGRESS_STATES.map(st=>`<option ${((o.progressStatus||o.status)===(st==='Pronto'?'Concluída':st))?'selected':''}>${st}</option>`).join('')}</select></div></div>`).join('');
+  }
+  function renderTechnicians(){
+    const names=JSON.parse(localStorage.getItem('pontoos_tecnicos_v1')||'[]');
+    const select=$('technician'); if(select){const current=select.value;select.innerHTML='<option value="">Selecione o técnico</option>'+names.map(n=>`<option>${escapeHTML(n)}</option>`).join('');if(names.includes(current))select.value=current;}
+    const list=$('technicianList');if(list)list.innerHTML=names.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${escapeHTML(n)}</div>`).join('')||'<p class="cell-sub">Nenhum técnico cadastrado.</p>';
+  }
+  function renderAll() { renderStats(); renderTables(); if(activeView==='andamentos')renderProgressBoard(); }
 
   function allHardwareTests() { return HARDWARE_TESTS.flatMap(group => group.items.map(item => ({...item,group:group.group}))); }
   function checklistStatus(value) { return CHECK_STATUS.find(status => status.value === value) || CHECK_STATUS[0]; }
@@ -2305,10 +2318,10 @@ with check (
     const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
     $('detailContent').innerHTML = `<div class="detail-grid">
       ${detailItem('Cliente', order.customer)}${detailItem('Telefone / WhatsApp', order.phone)}
-      ${detailItem('E-mail', order.email)}${detailItem('Técnico responsável', order.technician)}
+      ${detailItem('Técnico responsável', order.technician)}
       ${detailItem('Equipamento', order.device)}${detailItem('Marca / modelo', order.brandModel)}
       ${detailItem('Nº de série / IMEI', order.serial)}${detailItem('Acessórios recebidos', order.accessories)}
-      ${detailItem('Previsão de entrega', dateBR(order.deadline))}${detailItem('Data de entrada', dateBR(order.entryDate))}
+      ${detailItem('Data de entrada', dateBR(order.entryDate))}
       ${detailItem('Problema relatado', order.problem, true)}${detailItem('Diagnóstico técnico', order.diagnosis, true)}${detailItem('Serviço executado / observações', order.service, true)}
       ${checklistDetailHTML(order)}
       <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Valor pago</span><strong>${money(order.paid)}</strong></div><div class="money-line"><span>Saldo restante</span><strong>${money(balance)}</strong></div></div>
@@ -2334,9 +2347,9 @@ with check (
     const order = orders.find(o => o.id === id); if (!order) return;
     const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
     $('printArea').innerHTML = `<div class="print-header"><div><div class="print-title">ORDEM DE SERVIÇO</div><div class="print-muted">PontoOS · Assistência técnica</div></div><div style="text-align:right"><div style="font-size:18px;font-weight:bold">${escapeHTML(order.number)}</div><div class="print-muted">Status: ${escapeHTML(order.status)}</div></div></div>
-      <div class="print-section"><h3>Dados do cliente</h3><div class="print-grid"><div class="print-item"><b>Nome</b>${escapeHTML(order.customer)}</div><div class="print-item"><b>Telefone</b>${escapeHTML(order.phone)}</div><div class="print-item"><b>E-mail</b>${escapeHTML(order.email || '—')}</div><div class="print-item"><b>Técnico</b>${escapeHTML(order.technician || '—')}</div></div></div>
+      <div class="print-section"><h3>Dados do cliente</h3><div class="print-grid"><div class="print-item"><b>Nome</b>${escapeHTML(order.customer)}</div><div class="print-item"><b>Telefone</b>${escapeHTML(order.phone)}</div><div class="print-item"><b>Técnico</b>${escapeHTML(order.technician || '—')}</div></div></div>
       <div class="print-section"><h3>Equipamento</h3><div class="print-grid"><div class="print-item"><b>Tipo</b>${escapeHTML(order.device)}</div><div class="print-item"><b>Marca / modelo</b>${escapeHTML(order.brandModel || '—')}</div><div class="print-item"><b>Nº de série / IMEI</b>${escapeHTML(order.serial || '—')}</div><div class="print-item"><b>Acessórios</b>${escapeHTML(order.accessories || '—')}</div></div></div>
-      <div class="print-section"><h3>Atendimento</h3><div class="print-grid"><div class="print-item"><b>Entrada</b>${dateBR(order.entryDate)}</div><div class="print-item"><b>Previsão de entrega</b>${dateBR(order.deadline)}</div></div><div class="print-item" style="margin-top:12px"><b>Problema relatado</b><div class="print-description">${escapeHTML(order.problem)}</div></div><div class="print-item" style="margin-top:10px"><b>Diagnóstico técnico</b><div class="print-description">${escapeHTML(order.diagnosis || '—')}</div></div><div class="print-item" style="margin-top:10px"><b>Serviço executado / observações</b><div class="print-description">${escapeHTML(order.service || '—')}</div></div></div>
+      <div class="print-section"><h3>Atendimento</h3><div class="print-grid"><div class="print-item"><b>Entrada</b>${dateBR(order.entryDate)}</div></div><div class="print-item" style="margin-top:12px"><b>Problema relatado</b><div class="print-description">${escapeHTML(order.problem)}</div></div><div class="print-item" style="margin-top:10px"><b>Diagnóstico técnico</b><div class="print-description">${escapeHTML(order.diagnosis || '—')}</div></div><div class="print-item" style="margin-top:10px"><b>Serviço executado / observações</b><div class="print-description">${escapeHTML(order.service || '—')}</div></div></div>
       <div class="print-section"><h3>Checklist de hardware</h3><div class="print-grid">${allHardwareTests().map(item => { const status = checklistStatus((order.hardwareChecklist || {})[item.id] || 'pending'); const defect=(order.hardwareChecklist && order.hardwareChecklist._defects && order.hardwareChecklist._defects[item.id]) || ''; return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}${defect ? `<div class="print-description"><b>Defeito:</b> ${escapeHTML(defect)}</div>` : ''}</div>`; }).join('')}</div>${order.checklistNotes ? `<div class="print-item" style="margin-top:10px"><b>Observações dos testes</b><div class="print-description">${escapeHTML(order.checklistNotes)}</div></div>` : ''}</div>
       <div class="print-section"><h3>Valores</h3><div class="print-grid"><div class="print-item"><b>Valor total</b>${money(order.total)}</div><div class="print-item"><b>Valor pago</b>${money(order.paid)}</div><div class="print-item"><b>Saldo restante</b>${money(balance)}</div></div></div>
       <div class="print-signatures"><div>Assinatura do cliente</div><div>Responsável técnico</div></div><div class="print-footer">Declaro que entreguei o equipamento e acessórios descritos nesta ordem de serviço para avaliação e/ou reparo.</div><div style="display:flex;align-items:center;gap:14px;margin-top:22px;border-top:1px solid #bbb;padding-top:12px"><canvas id="printedOrderQr" width="180" height="180" style="width:105px;height:105px"></canvas><div style="font-size:10px"><b>CONSULTA DA ORDEM DE SERVIÇO</b><br>Leia este QR Code para localizar esta OS no PontoOS e consultar o checklist registrado.<br><b>${escapeHTML(order.number)}</b></div></div>`;
@@ -2374,6 +2387,8 @@ with check (
 
   $('sendChecklistQrBtn').addEventListener('click', createOnlineChecklistRequest);
   $('profileOnlineSetupBtn').addEventListener('click', openOnlineConfig);
+  $('addTechnicianBtn').addEventListener('click',()=>{const v=$('newTechnician').value.trim();if(!v)return;const a=JSON.parse(localStorage.getItem('pontoos_tecnicos_v1')||'[]');if(!a.includes(v))a.push(v);localStorage.setItem('pontoos_tecnicos_v1',JSON.stringify(a));$('newTechnician').value='';renderTechnicians();showToast('Técnico cadastrado.');});
+  $('progressBoard').addEventListener('change',e=>{const id=e.target.dataset.progressOrder;if(!id)return;const o=orders.find(x=>x.id===id);if(!o)return;const v=e.target.value;o.progressStatus=v;o.status=v==='Pronto'?'Concluída':v;o.updatedAt=new Date().toISOString();saveOrders();renderProgressBoard();showToast('Andamento atualizado.');});
   $('lookupOrderQrBtn').addEventListener('click', () => startQrCamera('lookup'));
   $('saveOnlineConfigBtn').addEventListener('click', saveOnlineConfigFromForm);
   $('testOnlineConfigBtn').addEventListener('click', async () => { try { await testOnlineConnection(); $('onlineConfigStatus').textContent='Conexão testada com sucesso. A tabela e as permissões estão configuradas.'; } catch(error) { $('onlineConfigStatus').textContent=`Não foi possível conectar: ${error.message}. Verifique se executou o SQL de instalação e copiou a chave pública correta.`; } });
