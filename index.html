@@ -193,7 +193,7 @@
     .mobile-test-name { font-size:12px; font-weight:750; color:#37465a; }
     .mobile-test-hint { color:#97a2b1; font-size:10px; margin-top:3px; }
     .mobile-test-status { color:#7b899b; font-size:10px; font-weight:750; margin-top:8px; }
-    .mobile-test-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+    .mobile-test-buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
     .mobile-test-buttons button { border:1px solid #e2e8f0; border-radius:8px; padding:8px 5px; background:#fff; color:#68778b; font-size:10px; font-weight:750; }
     .mobile-test-buttons button[data-value="pass"].selected { background:var(--green-soft); border-color:#b9e5d0; color:var(--green); }
     .mobile-test-buttons button[data-value="fail"].selected { background:var(--red-soft); border-color:#edc1c1; color:var(--red); }
@@ -205,6 +205,13 @@
     .hardware-stage.active{display:block}
     .hardware-stage video{width:100%;max-height:300px;background:#111;object-fit:contain;border-radius:8px}
     .hardware-stage canvas{width:100%;height:210px;touch-action:none;background:#fff;border:1px solid #cbd5e1;border-radius:8px}
+    #mobileChecklistModal.online-mode{padding:0;align-items:stretch}
+    #mobileChecklistModal.online-mode>.modal{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column}
+    #mobileChecklistModal.online-mode .form-body{overflow:auto;flex:1}
+    .touch-fullscreen{display:none;position:fixed;inset:0;z-index:1000;background:#fff;padding:10px;flex-direction:column;gap:8px}
+    .touch-fullscreen.active{display:flex}
+    .touch-fullscreen canvas{display:block;width:100%;height:calc(100dvh - 64px);background:#fff;border:1px solid #94a3b8;border-radius:4px;touch-action:none}
+    .touch-fullscreen button{align-self:flex-end;border:0;border-radius:9px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:700}
     .color-stage{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
     .color-stage button{height:54px;border:1px solid #cbd5e1;border-radius:7px}
     .volume-meter{height:14px;background:#e5e7eb;border-radius:20px;overflow:hidden;margin-top:8px}
@@ -1683,34 +1690,30 @@ module.exports = QRCode;
     {value:'pending',label:'Não testado',className:'pending'},
     {value:'pass',label:'Aprovado',className:'pass'},
     {value:'fail',label:'Reprovado',className:'fail'},
-    {value:'na',label:'Não se aplica',className:'na'}
+    {value:'na',label:'Impossibilitado de testar',className:'na'}
   ];
   const HARDWARE_TESTS = [
     {group:'Tela e toque',items:[
-      {id:'display',label:'Tela / cores',hint:'Mostra vermelho, verde, azul, branco e preto em tela cheia.'},
-      {id:'touch',label:'Tela sensível ao toque',hint:'Desenhe com o dedo em toda a grade.'}
+      {id:'touch',label:'Tela sensível ao toque',hint:'Abra o teste em tela cheia e desenhe por toda a superfície, incluindo cantos e bordas.'}
     ]},
-    {group:'Câmeras e flash',items:[
-      {id:'rearCamera',label:'Câmera traseira',hint:'Abre a câmera traseira; avalie foco e nitidez.'},
-      {id:'frontCamera',label:'Câmera frontal',hint:'Abre a câmera frontal; avalie foco e nitidez.'},
-      {id:'flash',label:'Flash / lanterna',hint:'Tente acender a lanterna do aparelho.'}
+    {group:'Câmeras',items:[
+      {id:'rearCamera',label:'Câmera traseira',hint:'Abre a câmera traseira; avalie foco, nitidez e manchas.'},
+      {id:'frontCamera',label:'Câmera frontal',hint:'Abre a câmera frontal; avalie foco, nitidez e manchas.'}
     ]},
     {group:'Áudio',items:[
-      {id:'speaker',label:'Alto-falante',hint:'Reproduz um som de teste.'},
-      {id:'microphone',label:'Microfone',hint:'Grave sua voz e reproduza para conferir.'},
-      {id:'audioJack',label:'Conexão de fone',hint:'Conecte o fone; confirme manualmente se foi reconhecido.'}
+      {id:'speaker',label:'Alto-falante',hint:'Reproduz um som para conferir o alto-falante.'},
+      {id:'auricular',label:'Auricular',hint:'Reproduz um tom de teste. Aproxime o aparelho do ouvido para avaliar o auricular.'},
+      {id:'microphone',label:'Microfone',hint:'Grave sua voz e reproduza para conferir.'}
     ]},
-    {group:'Botões e sensores',items:[
-      {id:'volumeButtons',label:'Botões de volume',hint:'Use os botões físicos e observe a barra; confirme manualmente.'},
-      {id:'proximity',label:'Sensor de proximidade',hint:'Aproxime o dedo do sensor; confirme se reagiu.'},
-      {id:'fingerprint',label:'Leitor biométrico',hint:'Toque no leitor e marque reconhecido ou desconhecido.'}
+    {group:'Botões',items:[
+      {id:'volumeButtons',label:'Botões de volume',hint:'Pressione volume + e −. O navegador normalmente não consegue ler esses botões físicos; confirme manualmente.'}
     ]},
     {group:'Energia e conectividade',items:[
       {id:'charging',label:'Carregamento',hint:'Conecte o cabo e confirme se o aparelho indica carga.'},
-      {id:'wifi',label:'Wi-Fi',hint:'Abra o seletor de rede quando disponível; a lista pode ser limitada pelo navegador.'},
-      {id:'bluetooth',label:'Bluetooth',hint:'Solicita dispositivos próximos; depende do navegador.'},
-      {id:'mobileNetwork',label:'Chip / operadora',hint:'Confira operadora e sinal nas configurações do aparelho.'},
-      {id:'gps',label:'GPS / localização',hint:'Solicita sua localização e oferece abrir o mapa.'}
+      {id:'wifi',label:'Wi-Fi',hint:'Confira a conexão Wi-Fi do aparelho e confirme o resultado.'},
+      {id:'bluetooth',label:'Bluetooth',hint:'Procure um dispositivo Bluetooth próximo, se o navegador permitir.'},
+      {id:'mobileNetwork',label:'Chip / operadora',hint:'Confira a operadora e o sinal exibidos pelo aparelho.'},
+      {id:'gps',label:'GPS / localização',hint:'Obtenha a localização e confira o ponto no mapa.'}
     ]}
   ];
   let orders = loadOrders();
@@ -1809,7 +1812,7 @@ module.exports = QRCode;
     if (!$('hardwareChecklist')) return;
     const values = [...$('hardwareChecklist').querySelectorAll('[data-check-item]')].map(select => select.value);
     const counts = {pass:values.filter(v => v === 'pass').length,fail:values.filter(v => v === 'fail').length,pending:values.filter(v => v === 'pending').length,na:values.filter(v => v === 'na').length};
-    $('checklistSummary').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} com defeito</span><span class="check-count pending">${counts.pending} não testados</span><span class="check-count">${counts.na} não se aplicam</span>`;
+    $('checklistSummary').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} com defeito</span><span class="check-count pending">${counts.pending} não testados</span><span class="check-count">${counts.na} impossibilitados de testar</span>`;
   }
   function paintChecklistSelect(select) {
     select.classList.remove('is-pass','is-fail','is-na');
@@ -2108,22 +2111,22 @@ with check (
     $('mobileChecklistGroups').innerHTML = HARDWARE_TESTS.map(group => `<section class="mobile-test-group"><h3>${escapeHTML(group.group)}</h3>${group.items.map(item => {
       const value = values[item.id] || 'pending';
       let actions='';
-      if(item.id==='display') actions='<div class="hardware-action"><button data-hw="colors">Testar cores</button></div><div class="hardware-stage" data-stage="colors"><div class="color-stage">'+[['#ff0000','Vermelho'],['#00c853','Verde'],['#0057ff','Azul'],['#fff','Branco'],['#000','Preto']].map(([c,n])=>`<button style="background:${c}" aria-label="${n}" data-color="${c}"></button>`).join('')+'</div><p>Toque em cada cor para ampliar. Toque novamente em “Fechar cores” para voltar.</p><button data-hw="close-colors">Fechar cores</button></div>';
-      if(item.id==='touch') actions='<div class="hardware-action"><button data-hw="touch">Abrir teste de toque</button><button data-hw="clear-touch">Limpar desenho</button></div><div class="hardware-stage" data-stage="touch"><p>Desenhe por toda a área, inclusive cantos e bordas.</p><canvas width="600" height="300"></canvas></div>';
+
+      if(item.id==='touch') actions='<div class="hardware-action"><button data-hw="touch">Iniciar teste em tela cheia</button></div><div class="touch-fullscreen" data-stage="touch"><canvas></canvas><button type="button" data-hw="close-touch">Concluir teste de toque</button></div>'; 
       if(['rearCamera','frontCamera'].includes(item.id)) actions=`<div class="hardware-action"><button data-hw="camera" data-facing="${item.id==='rearCamera'?'environment':'user'}">Abrir câmera ${item.id==='rearCamera'?'traseira':'frontal'}</button><button data-hw="stop-camera">Fechar câmera</button></div><div class="hardware-stage" data-stage="camera"><video playsinline autoplay muted></video><p>Confira foco, nitidez, manchas e cores. Depois marque OK ou Defeito.</p></div>`;
-      if(item.id==='flash') actions='<div class="hardware-action"><button data-hw="torch">Ligar / desligar lanterna</button></div><div class="hardware-stage" data-stage="torch"><p>Se o navegador e o aparelho oferecerem suporte à lanterna, ela será acionada. Caso contrário, use o atalho de lanterna do celular e confirme manualmente.</p></div>';
       if(item.id==='speaker') actions='<div class="hardware-action"><button data-hw="sound">Reproduzir som de teste</button></div>';
+      if(item.id==='auricular') actions='<div class="hardware-action"><button data-hw="earpiece">Testar auricular</button></div>';
       if(item.id==='microphone') actions='<div class="hardware-action"><button data-hw="record">Iniciar gravação</button><button data-hw="stop-record">Parar gravação</button><button data-hw="play-record">Ouvir gravação</button></div><div class="hardware-stage" data-stage="mic"><p data-mic-status>Permita o acesso ao microfone para gravar.</p></div>';
-      if(item.id==='audioJack') actions='<div class="hardware-action"><button data-hw="audio-detect">Verificar conexão</button></div>';
+
       if(item.id==='volumeButtons') actions='<div class="hardware-stage active"><p>Barra demonstrativa. Pressione volume + e − no aparelho; alguns navegadores não entregam esses botões à página.</p><div class="volume-meter"><span data-volume-meter></span></div><input aria-label="Barra demonstrativa de volume" type="range" min="0" max="100" value="50" data-volume-range></div>';
-      if(item.id==='proximity') actions='<div class="hardware-action"><button data-hw="proximity">Iniciar teste de proximidade</button></div><div class="hardware-stage" data-stage="proximity"><p data-proximity-status>Aproxime e afaste o dedo da região superior da tela. Se o navegador não disponibilizar o sensor, confirme manualmente.</p></div>';
-      if(item.id==='fingerprint') actions='<div class="hardware-action"><button data-hw="fingerprint">Iniciar verificação</button></div><div class="hardware-stage" data-stage="fingerprint"><p>O navegador não pode consultar o leitor biométrico diretamente. Faça o teste no sistema do aparelho e marque o resultado abaixo.</p></div>';
+
+
       if(item.id==='charging') actions='<div class="hardware-action"><button data-hw="charging">Verificar estado de carga</button></div>';
-      if(item.id==='wifi') actions='<div class="hardware-action"><button data-hw="wifi">Abrir configurações de Wi-Fi</button></div>';
+      if(item.id==='wifi') actions='<div class="hardware-action"><span>Verifique a conexão Wi-Fi nas configurações do aparelho.</span></div>'; 
       if(item.id==='bluetooth') actions='<div class="hardware-action"><button data-hw="bluetooth">Procurar dispositivo Bluetooth</button></div>';
       if(item.id==='mobileNetwork') actions='<div class="hardware-action"><button data-hw="network">Ver informações disponíveis</button></div>';
       if(item.id==='gps') actions='<div class="hardware-action"><button data-hw="gps">Obter localização</button></div><div class="hardware-stage" data-stage="gps"></div>';
-      return `<div class="mobile-test-item" data-mobile-item="${item.id}"><div class="mobile-test-name">${escapeHTML(item.label)}</div><div class="mobile-test-hint">${escapeHTML(item.hint || '')}</div>${actions}<div class="mobile-test-status">${checklistStatus(value).label}</div><div class="mobile-test-buttons"><button type="button" data-value="pass" class="${value==='pass'?'selected':''}">✓ OK</button><button type="button" data-value="fail" class="${value==='fail'?'selected':''}">Defeito</button><button type="button" data-value="na" class="${value==='na'?'selected':''}">N/A</button><button type="button" data-value="pending" class="${value==='pending'?'selected':''}">Pendente</button></div></div>`;
+      return `<div class="mobile-test-item" data-mobile-item="${item.id}"><div class="mobile-test-name">${escapeHTML(item.label)}</div><div class="mobile-test-hint">${escapeHTML(item.hint || '')}</div>${actions}<div class="mobile-test-status">${checklistStatus(value).label}</div><div class="mobile-test-buttons"><button type="button" data-value="pass" class="${value==='pass'?'selected':''}">✓ OK</button><button type="button" data-value="fail" class="${value==='fail'?'selected':''}">Defeito</button><button type="button" data-value="na" class="${value==='na'?'selected':''}">Impossibilitado de testar</button></div></div>`;
     }).join('')}</section>`).join('');
     $('mobileChecklistNotes').value = meta.notes || '';
     updateMobileChecklistProgress();
@@ -2134,7 +2137,7 @@ with check (
     const values = [...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row => row.dataset.value || 'pending');
     const done = values.filter(value => value !== 'pending').length;
     const counts = {pass:values.filter(v=>v==='pass').length,fail:values.filter(v=>v==='fail').length,na:values.filter(v=>v==='na').length,pending:values.filter(v=>v==='pending').length};
-    $('mobileChecklistProgress').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} defeitos</span><span class="check-count">${counts.na} N/A</span><span class="check-count pending">${counts.pending} pendentes</span><span class="check-count">${done}/${values.length} avaliados</span>`;
+    $('mobileChecklistProgress').innerHTML = `<span class="check-count pass">${counts.pass} aprovados</span><span class="check-count fail">${counts.fail} defeitos</span><span class="check-count">${counts.na} impossibilitados</span><span class="check-count pending">${counts.pending} pendentes</span><span class="check-count">${done}/${values.length} avaliados</span>`;
   }
   function startMobileChecklist(payload) {
     if (!payload || payload.t !== 'PON_REQ' || !payload.s) throw new Error('QR de envio inválido ou incompleto.');
@@ -2384,22 +2387,16 @@ with check (
     const row=button.closest('[data-mobile-item]'); if(!row)return;
     const action=button.dataset.hw, stage=row.querySelector('.hardware-stage');
     try{
-      if(action==='colors'){const st=row.querySelector('[data-stage="colors"]');st.classList.add('active');st.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{st.style.position='fixed';st.style.inset='0';st.style.zIndex='100';st.style.background=b.dataset.color;st.innerHTML=`<button data-hw="close-colors" style="position:absolute;top:20px;right:20px">Fechar cores</button>`;});}
-      if(action==='close-colors'){const st=row.querySelector('[data-stage="colors"]');st.removeAttribute('style');st.classList.remove('active');renderMobileChecklist();}
-      if(action==='touch'){row.querySelector('[data-stage="touch"]').classList.add('active');const c=row.querySelector('canvas'),ctx=c.getContext('2d');ctx.lineWidth=9;ctx.lineCap='round';let draw=false;const pos=e=>{const r=c.getBoundingClientRect(),t=e.touches?.[0]||e;return [(t.clientX-r.left)*c.width/r.width,(t.clientY-r.top)*c.height/r.height]};const down=e=>{draw=true;const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);e.preventDefault()};const move=e=>{if(!draw)return;const [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();e.preventDefault()};c.onpointerdown=down;c.onpointermove=move;c.onpointerup=c.onpointercancel=()=>draw=false;}
-      if(action==='clear-touch'){const c=row.querySelector('canvas');c?.getContext('2d').clearRect(0,0,c.width,c.height)}
+      if(action==='touch'){const st=row.querySelector('[data-stage="touch"]'),c=st.querySelector('canvas');st.classList.add('active');document.body.style.overflow='hidden';const resize=()=>{const dpr=window.devicePixelRatio||1;c.width=Math.floor(c.clientWidth*dpr);c.height=Math.floor(c.clientHeight*dpr);const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#2563eb'};resize();let drawing=false;const point=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId);const [x,y]=point(e);const ctx=c.getContext('2d');ctx.beginPath();ctx.moveTo(x,y);e.preventDefault()};c.onpointermove=e=>{if(!drawing)return;const [x,y]=point(e);const ctx=c.getContext('2d');ctx.lineTo(x,y);ctx.stroke();e.preventDefault()};c.onpointerup=c.onpointercancel=()=>drawing=false;window.addEventListener('resize',()=>{if(st.classList.contains('active')){const dpr=window.devicePixelRatio||1;const old=document.createElement('canvas');old.width=c.width;old.height=c.height;old.getContext('2d').drawImage(c,0,0);c.width=Math.floor(c.clientWidth*dpr);c.height=Math.floor(c.clientHeight*dpr);const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(old,0,0,old.width/dpr,old.height/dpr);ctx.lineWidth=5;ctx.lineCap='round';ctx.strokeStyle='#2563eb';}});st.dataset.touchActive='1';}
+      if(action==='close-touch'){const st=row.querySelector('[data-stage="touch"]');st.classList.remove('active');st.dataset.touchActive='0';document.body.style.overflow='';}
       if(action==='camera'){if(mobileTestStream)mobileTestStream.getTracks().forEach(t=>t.stop());mobileTestStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:button.dataset.facing}},audio:false});const v=row.querySelector('video');v.srcObject=mobileTestStream;row.querySelector('[data-stage="camera"]').classList.add('active');}
       if(action==='stop-camera'){if(mobileTestStream)mobileTestStream.getTracks().forEach(t=>t.stop());mobileTestStream=null;row.querySelector('[data-stage="camera"]')?.classList.remove('active')}
-      if(action==='torch'){if(!mobileTestStream){mobileTestStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});torchTrack=mobileTestStream.getVideoTracks()[0]}else torchTrack=mobileTestStream.getVideoTracks()[0];const caps=torchTrack.getCapabilities?.();if(!caps?.torch)throw new Error('Este navegador/aparelho não libera o controle da lanterna. Use a lanterna do sistema e marque o resultado.');const on=button.dataset.on!=='1';await torchTrack.applyConstraints({advanced:[{torch:on}]});button.dataset.on=on?'1':'0';button.textContent=on?'Desligar lanterna':'Ligar / desligar lanterna';row.querySelector('[data-stage="torch"]').classList.add('active')}
+      if(action==='earpiece'||action==='sound'){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Áudio de teste não suportado.');const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=action==='earpiece'?440:880;g.gain.value=.12;o.start();o.stop(c.currentTime+(action==='earpiece'?1.8:.65));o.onended=()=>c.close();if(action==='earpiece')showToast('Aproxime o aparelho do ouvido e confira o som do auricular. O navegador pode não controlar a rota de áudio.');}
       if(action==='sound'){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Áudio de teste não suportado.');const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.65);o.onended=()=>c.close()}
       if(action==='record'){const stream=await navigator.mediaDevices.getUserMedia({audio:true});mobileRecorder=new MediaRecorder(stream);const chunks=[];mobileRecorder.ondataavailable=e=>chunks.push(e.data);mobileRecorder.onstop=()=>{mobileRecordingUrl=URL.createObjectURL(new Blob(chunks,{type:mobileRecorder.mimeType||'audio/webm'}));stream.getTracks().forEach(t=>t.stop());row.querySelector('[data-mic-status]').textContent='Gravação pronta. Toque em “Ouvir gravação”.'};mobileRecorder.start();row.querySelector('[data-stage="mic"]').classList.add('active');row.querySelector('[data-mic-status]').textContent='Gravando... fale por alguns segundos.'}
       if(action==='stop-record'&&mobileRecorder?.state==='recording')mobileRecorder.stop();
       if(action==='play-record'){if(!mobileRecordingUrl)throw new Error('Faça uma gravação primeiro.');new Audio(mobileRecordingUrl).play()}
-      if(action==='audio-detect'){const supported='ondevicechange' in navigator.mediaDevices;showToast(supported?'O navegador permite observar mudanças de dispositivos; confirme se o fone foi reconhecido.':'O navegador não informa a conexão do fone. Confirme manualmente.');}
-      if(action==='proximity'){row.querySelector('[data-stage="proximity"]').classList.add('active');if('ProximitySensor' in window){const sensor=new ProximitySensor();sensor.addEventListener('reading',()=>row.querySelector('[data-proximity-status]').textContent=sensor.near?'Dedo próximo detectado':'Sensor livre');sensor.start()}else showToast('Sensor não disponível ao navegador; faça a verificação manual.')}
-      if(action==='fingerprint'){row.querySelector('[data-stage="fingerprint"]').classList.add('active');showToast('Faça o teste no leitor do aparelho e escolha OK ou Defeito.')}
       if(action==='charging'){if('getBattery' in navigator){const b=await navigator.getBattery();showToast(b.charging?'Carregamento detectado.':'Não está indicando carregamento.')}else showToast('O navegador não informa o estado de carga. Confira o ícone de bateria e confirme.')}
-      if(action==='wifi'){showToast('Por segurança, navegadores não podem listar redes Wi-Fi próximas. Abra as configurações do aparelho e confirme manualmente.')}
       if(action==='bluetooth'){if(!navigator.bluetooth)throw new Error('Bluetooth Web não suportado neste navegador.');const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});showToast('Dispositivo selecionado: '+(d.name||'sem nome'));}
       if(action==='network'){const n=navigator.connection;showToast(n?`Conexão: ${n.type||'desconhecida'} · ${n.effectiveType||'tipo não informado'}`:'O navegador não revela operadora, chip ou nível de sinal. Confira nas configurações do celular.')}
       if(action==='gps'){const st=row.querySelector('[data-stage="gps"]');st.classList.add('active');navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude,accuracy}=pos.coords;st.innerHTML=`<p>Localização obtida: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} · precisão aproximada ${Math.round(accuracy)} m.</p><a target="_blank" rel="noopener" href="https://maps.google.com/?q=${latitude},${longitude}">Abrir no mapa</a>`},e=>showToast('Não foi possível obter localização: '+e.message),{enableHighAccuracy:true,timeout:15000})}
@@ -2419,7 +2416,7 @@ with check (
   });
   $('makeReturnQrBtn').addEventListener('click', submitOnlineChecklistResults);
   $('mobileChecklistModal').addEventListener('click',e=>{if(e.target.matches('[data-close=\"mobileChecklistModal\"]')){if(mobileTestStream)mobileTestStream.getTracks().forEach(t=>t.stop());mobileTestStream=null;}});
-  $('mobileChecklistGroups').addEventListener('input',e=>{if(e.target.matches('[data-volume-range]')){const m=e.target.closest('.mobile-test-item').querySelector('[data-volume-meter]');m.style.width=e.target.value+'%';}});
+
 
   ['backupBtn','exportBtn'].forEach(id => $(id).addEventListener('click', exportBackup));
   $('restoreBtn').addEventListener('click', () => $('importFile').click());
