@@ -143,6 +143,7 @@
     .checklist-group { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
     .checklist-group-title { color:#56657a; font-size:11px; font-weight:800; margin:0 0 9px; }
     .checklist-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .check-item-wrap{min-width:0}.defect-description{display:none;margin:6px 2px 2px}.defect-description.visible{display:block}.defect-description textarea{min-height:54px;font-size:11px}
     .check-item { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; border:1px solid #edf1f6; border-radius:9px; padding:9px 10px; background:#fff; }
     .check-item-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
     .check-item-name { color:#48576a; font-size:11px; font-weight:650; line-height:1.35; }
@@ -192,6 +193,7 @@
     .mobile-test-item { border:1px solid var(--line); border-radius:12px; padding:11px; margin:7px 0; background:#fff; }
     .mobile-test-name { font-size:12px; font-weight:750; color:#37465a; }
     .mobile-test-hint { color:#97a2b1; font-size:10px; margin-top:3px; }
+    .mobile-defect-description{display:none;margin-top:9px}.mobile-defect-description.visible{display:block}.mobile-defect-description textarea{width:100%;min-height:60px;border:1px solid #e2e8f0;border-radius:8px;padding:9px;font:inherit;font-size:11px}
     .mobile-test-status { color:#7b899b; font-size:10px; font-weight:750; margin-top:8px; }
     .mobile-test-buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
     .mobile-test-buttons button { border:1px solid #e2e8f0; border-radius:8px; padding:8px 5px; background:#fff; color:#68778b; font-size:10px; font-weight:750; }
@@ -214,8 +216,6 @@
     .touch-fullscreen button{align-self:flex-end;border:0;border-radius:9px;padding:10px 16px;background:#2563eb;color:#fff;font-weight:700}
     .color-stage{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
     .color-stage button{height:54px;border:1px solid #cbd5e1;border-radius:7px}
-    .volume-meter{height:14px;background:#e5e7eb;border-radius:20px;overflow:hidden;margin-top:8px}
-    .volume-meter span{display:block;height:100%;width:50%;background:#2563eb}
     .hardware-stage p{font-size:11px;color:#64748b;line-height:1.5}
 
     .mobile-progress { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
@@ -255,6 +255,7 @@
       <nav class="nav">
         <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Painel geral</button>
         <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/><path d="M4 7v14"/></svg>Ordens de serviço</button>
+        <button class="nav-btn" data-view="profile">Perfil / Configurações</button>
       </nav>
     </div>
     <div class="sidebar-bottom">
@@ -281,8 +282,9 @@
     </section>
 
     <section id="ordersView" class="hidden">
-      <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div><div id="ordersTable"></div></section>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"><button class="btn btn-small btn-primary" id="lookupOrderQrBtn" type="button">Ler QR da OS impressa</button><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div><div id="ordersTable"></div></section>
     </section>
+    <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px"><h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button></div></section></section>
 </main>
 </div>
 
@@ -319,10 +321,6 @@
           <div class="checklist-help">Envie a OS por QR Code para abrir o checklist no navegador do celular. Os resultados voltam automaticamente para esta tela pela internet, sem precisar escanear um segundo QR.</div>
           <div class="qr-actions">
             <button class="btn btn-small btn-primary" type="button" id="sendChecklistQrBtn">Enviar para celular (QR online)</button>
-            <button class="btn btn-small" type="button" id="onlineSetupBtn">Configurar online</button>
-            <button class="btn btn-small" type="button" id="receiveChecklistQrBtn" title="Modo antigo de transferência por QR duplo">Ler QR da OS (manual)</button>
-            <button class="btn btn-small" type="button" id="scanChecklistResultBtn" title="Modo antigo de transferência por QR duplo">Importar retorno (manual)</button>
-            <button class="btn btn-small" type="button" id="resetChecklistBtn">Redefinir</button>
           </div>
         </div>
         <div class="online-session-status" id="onlineSessionStatus" aria-live="polite">Modo online não configurado. Configure a hospedagem HTTPS e o banco online para usar o QR de um toque.</div>
@@ -364,10 +362,6 @@
     <div class="qr-scanner-body">
       <div class="qr-video-wrap"><video id="qrScanVideo" playsinline muted></video></div>
       <div class="qr-scan-status" id="qrScanStatus">Solicitando acesso à câmera...</div>
-      <div class="qr-manual">
-        <div class="field"><label for="qrManualText">Alternativa: cole aqui o conteúdo lido por outro leitor de QR</label><textarea id="qrManualText" placeholder="PONTOOS:REQ:... ou PONTOOS:RES:..."></textarea></div>
-        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-primary btn-small" type="button" id="processManualQrBtn">Processar código</button></div>
-      </div>
     </div>
     <div class="modal-foot"><div class="field-hint">A câmera funciona em navegadores compatíveis e com permissão liberada.</div><div class="modal-foot-right"><button class="btn" type="button" id="restartQrScanBtn">Reabrir câmera</button><button class="btn" type="button" id="stopQrScanBtn">Parar câmera</button><button class="btn" type="button" data-close="qrScanModal">Fechar</button></div></div>
   </div>
@@ -1688,8 +1682,8 @@ module.exports = QRCode;
   const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Concluída', 'Entregue', 'Cancelada'];
   const CHECK_STATUS = [
     {value:'pending',label:'Não testado',className:'pending'},
-    {value:'pass',label:'Aprovado',className:'pass'},
-    {value:'fail',label:'Reprovado',className:'fail'},
+    {value:'pass',label:'OK',className:'pass'},
+    {value:'fail',label:'Defeito',className:'fail'},
     {value:'na',label:'Impossibilitado de testar',className:'na'}
   ];
   const HARDWARE_TESTS = [
@@ -1704,9 +1698,6 @@ module.exports = QRCode;
       {id:'speaker',label:'Alto-falante',hint:'Reproduz um som para conferir o alto-falante.'},
       {id:'auricular',label:'Auricular',hint:'Reproduz um tom de teste. Aproxime o aparelho do ouvido para avaliar o auricular.'},
       {id:'microphone',label:'Microfone',hint:'Grave sua voz e reproduza para conferir.'}
-    ]},
-    {group:'Botões',items:[
-      {id:'volumeButtons',label:'Botões de volume',hint:'Pressione volume + e −. O navegador normalmente não consegue ler esses botões físicos; confirme manualmente.'}
     ]},
     {group:'Energia e conectividade',items:[
       {id:'charging',label:'Carregamento',hint:'Conecte o cabo e confirme se o aparelho indica carga.'},
@@ -1769,9 +1760,9 @@ module.exports = QRCode;
   }
   function setView(view) {
     activeView = view;
-    ['dashboard','orders'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
+    ['dashboard','orders','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
     document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === view));
-    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço']}[view];
+    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],profile:['Preferências do sistema','Perfil / Configurações']}[view];
     $('pageEyebrow').textContent = meta[0];
     $('pageTitle').textContent = meta[1];
     renderAll();
@@ -1822,12 +1813,15 @@ module.exports = QRCode;
     if (status.value === 'na') select.classList.add('is-na');
   }
   function renderHardwareChecklist(values = {}) {
-    $('hardwareChecklist').innerHTML = HARDWARE_TESTS.map(group => `<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item => `<label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint || '')}</span></span><select class="check-select" data-check-item="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(status => `<option value="${status.value}" ${((values || {})[item.id] || 'pending') === status.value ? 'selected' : ''}>${status.label}</option>`).join('')}</select></label>`).join('')}</div></section>`).join('');
+    const defects = (values && values._defects) || {};
+    $('hardwareChecklist').innerHTML = HARDWARE_TESTS.map(group => `<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item => { const value=(values || {})[item.id] || 'pending'; return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint || '')}</span></span><select class="check-select" data-check-item="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(status => `<option value="${status.value}" ${value === status.value ? 'selected' : ''}>${status.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-defect-wrap="${item.id}"><label>Descreva o defeito</label><textarea data-defect-item="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defects[item.id] || '')}</textarea></div></div>`; }).join('')}</div></section>`).join('');
     $('hardwareChecklist').querySelectorAll('[data-check-item]').forEach(paintChecklistSelect);
     updateChecklistSummary();
   }
   function getHardwareChecklist() {
-    return Object.fromEntries([...$('hardwareChecklist').querySelectorAll('[data-check-item]')].map(select => [select.dataset.checkItem,select.value]));
+    const result=Object.fromEntries([...$('hardwareChecklist').querySelectorAll('[data-check-item]')].map(select => [select.dataset.checkItem,select.value]));
+    result._defects=Object.fromEntries([...$('hardwareChecklist').querySelectorAll('[data-defect-item]')].map(field=>[field.dataset.defectItem,field.value.trim()]).filter(([,value])=>value));
+    return result;
   }
 
   // QR exchange keeps this edition of PontoOS offline: request QR -> phone checklist -> return QR.
@@ -1991,8 +1985,9 @@ with check (
     const values=result.r || {};
     Object.entries(values).forEach(([id,value])=>{
       const select=$('hardwareChecklist').querySelector(`[data-check-item="${CSS.escape(id)}"]`);
-      if (select && ['pending','pass','fail','na'].includes(value)) { select.value=value; paintChecklistSelect(select); }
+      if (select && ['pending','pass','fail','na'].includes(value)) { select.value=value; paintChecklistSelect(select); const wrap=$('hardwareChecklist').querySelector(`[data-defect-wrap="${CSS.escape(id)}"]`);if(wrap)wrap.classList.toggle('visible',value==='fail'); }
     });
+    Object.entries(result.e || {}).forEach(([id,value])=>{const field=$('hardwareChecklist').querySelector(`[data-defect-item="${CSS.escape(id)}"]`);if(field)field.value=value;});
     $('checklistNotes').value=result.notes || '';
     updateChecklistSummary();
   }
@@ -2013,7 +2008,6 @@ with check (
       renderMobileChecklist();
       $('mobileChecklistTitle').textContent='Checklist online · '+(row.payload.os||'OS');
       $('makeReturnQrBtn').textContent='Enviar resultados para OS';
-      $('qrMobileHint');
       $('mobileChecklistModal').classList.add('online-mode');
       history.replaceState(null,'',location.pathname+location.search);
       openModal('mobileChecklistModal');
@@ -2028,7 +2022,8 @@ with check (
     const results=Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row=>[row.dataset.mobileItem,row.dataset.value||'pending']));
     const pending=Object.values(results).filter(value=>value==='pending').length;
     if (pending && !confirm(`Ainda há ${pending} teste(s) sem avaliação. Enviar mesmo assim?`)) return;
-    const result={r:results,notes:$('mobileChecklistNotes').value.trim(),completedAt:new Date().toISOString()};
+    const defects=Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row=>[row.dataset.mobileItem,row.querySelector('[data-defect-text]')?.value.trim()||'']).filter(([,value])=>value));
+    const result={r:results,e:defects,notes:$('mobileChecklistNotes').value.trim(),completedAt:new Date().toISOString()};
     try {
       await supabaseRequest(mobileOnlineConfig,mobileOnlineSessionId,`pontoos_checklists?id=eq.${encodeURIComponent(mobileOnlineSessionId)}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{result,status:'completed'}});
       closeModal('mobileChecklistModal');
@@ -2110,6 +2105,7 @@ with check (
     const values = meta.r || {};
     $('mobileChecklistGroups').innerHTML = HARDWARE_TESTS.map(group => `<section class="mobile-test-group"><h3>${escapeHTML(group.group)}</h3>${group.items.map(item => {
       const value = values[item.id] || 'pending';
+      const defectText = (meta.e && meta.e[item.id]) || '';
       let actions='';
 
       if(item.id==='touch') actions='<div class="hardware-action"><button data-hw="touch">Iniciar teste em tela cheia</button></div><div class="touch-fullscreen" data-stage="touch"><canvas></canvas><button type="button" data-hw="close-touch">Concluir teste de toque</button></div>'; 
@@ -2118,7 +2114,6 @@ with check (
       if(item.id==='auricular') actions='<div class="hardware-action"><button data-hw="earpiece">Testar auricular</button></div>';
       if(item.id==='microphone') actions='<div class="hardware-action"><button data-hw="record">Iniciar gravação</button><button data-hw="stop-record">Parar gravação</button><button data-hw="play-record">Ouvir gravação</button></div><div class="hardware-stage" data-stage="mic"><p data-mic-status>Permita o acesso ao microfone para gravar.</p></div>';
 
-      if(item.id==='volumeButtons') actions='<div class="hardware-stage active"><p>Barra demonstrativa. Pressione volume + e − no aparelho; alguns navegadores não entregam esses botões à página.</p><div class="volume-meter"><span data-volume-meter></span></div><input aria-label="Barra demonstrativa de volume" type="range" min="0" max="100" value="50" data-volume-range></div>';
 
 
       if(item.id==='charging') actions='<div class="hardware-action"><button data-hw="charging">Verificar estado de carga</button></div>';
@@ -2126,7 +2121,7 @@ with check (
       if(item.id==='bluetooth') actions='<div class="hardware-action"><button data-hw="bluetooth">Procurar dispositivo Bluetooth</button></div>';
       if(item.id==='mobileNetwork') actions='<div class="hardware-action"><button data-hw="network">Ver informações disponíveis</button></div>';
       if(item.id==='gps') actions='<div class="hardware-action"><button data-hw="gps">Obter localização</button></div><div class="hardware-stage" data-stage="gps"></div>';
-      return `<div class="mobile-test-item" data-mobile-item="${item.id}"><div class="mobile-test-name">${escapeHTML(item.label)}</div><div class="mobile-test-hint">${escapeHTML(item.hint || '')}</div>${actions}<div class="mobile-test-status">${checklistStatus(value).label}</div><div class="mobile-test-buttons"><button type="button" data-value="pass" class="${value==='pass'?'selected':''}">✓ OK</button><button type="button" data-value="fail" class="${value==='fail'?'selected':''}">Defeito</button><button type="button" data-value="na" class="${value==='na'?'selected':''}">Impossibilitado de testar</button></div></div>`;
+      return `<div class="mobile-test-item" data-mobile-item="${item.id}"><div class="mobile-test-name">${escapeHTML(item.label)}</div><div class="mobile-test-hint">${escapeHTML(item.hint || '')}</div>${actions}<div class="mobile-test-status">${checklistStatus(value).label}</div><div class="mobile-test-buttons"><button type="button" data-value="pass" class="${value==='pass'?'selected':''}">✓ OK</button><button type="button" data-value="fail" class="${value==='fail'?'selected':''}">Defeito</button><button type="button" data-value="na" class="${value==='na'?'selected':''}">Impossibilitado de testar</button></div><div class="mobile-defect-description ${value==='fail'?'visible':''}"><textarea data-defect-text placeholder="Descreva o defeito encontrado neste item...">${escapeHTML(defectText)}</textarea></div></div>`;
     }).join('')}</section>`).join('');
     $('mobileChecklistNotes').value = meta.notes || '';
     updateMobileChecklistProgress();
@@ -2153,7 +2148,8 @@ with check (
     const results = Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row => [row.dataset.mobileItem,row.dataset.value || 'pending']));
     const pending = Object.values(results).filter(value => value === 'pending').length;
     if (pending && !confirm(`Ainda há ${pending} teste(s) sem avaliação. Gerar o QR mesmo assim?`)) return;
-    const payload = {t:'PON_RES',v:1,s:mobileQrSession.s,os:mobileQrSession.os,r:results,notes:$('mobileChecklistNotes').value.trim()};
+    const defects = Object.fromEntries([...$('mobileChecklistGroups').querySelectorAll('[data-mobile-item]')].map(row => [row.dataset.mobileItem,row.querySelector('[data-defect-text]')?.value.trim() || '']).filter(([,value])=>value));
+    const payload = {t:'PON_RES',v:1,s:mobileQrSession.s,os:mobileQrSession.os,r:results,e:defects,notes:$('mobileChecklistNotes').value.trim()};
     const envelope = encodeQrEnvelope('RES', payload);
     drawQr($('qrTransferCanvas'), envelope);
     $('qrTransferTitle').textContent = 'Resultados prontos para importar';
@@ -2166,21 +2162,20 @@ with check (
   async function startQrCamera(purpose) {
     stopQrCamera();
     qrScanPurpose = purpose;
-    $('qrScanTitle').textContent = purpose === 'request' ? 'Ler QR da OS do computador' : 'Importar resultados do celular';
-    $('qrScanSubtitle').textContent = purpose === 'request' ? 'No celular, escaneie o QR que está aberto no computador.' : 'Aponte a câmera do computador para o QR de retorno exibido no celular.';
+    $('qrScanTitle').textContent = purpose === 'lookup' ? 'Localizar ordem pelo QR' : (purpose === 'request' ? 'Ler QR da OS do computador' : 'Importar resultados do celular');
+    $('qrScanSubtitle').textContent = purpose === 'lookup' ? 'Leia o QR impresso na ordem de serviço para abrir o cadastro.' : (purpose === 'request' ? 'No celular, escaneie o QR que está aberto no computador.' : 'Aponte a câmera do computador para o QR de retorno exibido no celular.');
     $('qrScanStatus').textContent = 'Iniciando câmera...';
-    $('qrManualText').value = '';
     openModal('qrScanModal');
     if (!('BarcodeDetector' in window)) {
-      $('qrScanStatus').textContent = 'Este navegador não oferece leitura de QR pela câmera. Use um navegador compatível ou cole abaixo o texto copiado de um leitor de QR externo.';
+      $('qrScanStatus').textContent = 'Este navegador não oferece leitura de QR pela câmera. Abra o PontoOS em um navegador compatível ou pesquise pelo número da OS na lista.';
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      $('qrScanStatus').textContent = 'O acesso à câmera não está disponível neste contexto. Abra o PontoOS em um navegador com permissão de câmera ou cole o conteúdo do QR abaixo.';
+      $('qrScanStatus').textContent = 'O acesso à câmera não está disponível. Abra o PontoOS em um navegador com permissão de câmera ou pesquise pelo número da OS na lista.';
       return;
     }
     try {
-      qrCameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:purpose === 'request' ? 'environment' : 'user'},audio:false});
+      qrCameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:purpose === 'response' ? 'user' : 'environment'},audio:false});
       const video = $('qrScanVideo');
       video.srcObject = qrCameraStream;
       await video.play();
@@ -2217,6 +2212,8 @@ with check (
   }
   function handleQrPayload(raw) {
     try {
+      const osMatch=String(raw||'').trim().match(/^PONTOOS:OS:([A-Za-z0-9_-]+)$/);
+      if(osMatch){const payload=JSON.parse(base64UrlToText(osMatch[1]));const found=orders.find(order=>String(order.number)===String(payload.n));closeModal('qrScanModal');if(found){openOrderDetail(found.id);showToast(`OS ${found.number} localizada. Checklist disponível nos detalhes.`);}else{setView('orders');$('ordersSearch').value=payload.n;renderTables();const summary=Object.entries(payload.r||{}).filter(([key])=>key!=='_defects').map(([id,value])=>`${allHardwareTests().find(item=>item.id===id)?.label||id}: ${checklistStatus(value).label}`).join('\n');alert(`QR da ${payload.n} lido, mas esta OS não está salva neste navegador.\n\nChecklist registrado no QR:\n${summary||'Sem resultados de checklist.'}`);}return;}
       const parsed = parseQrEnvelope(raw);
       if (parsed.kind === 'REQ') {
         startMobileChecklist(parsed.payload);
@@ -2233,6 +2230,8 @@ with check (
           if (select && ['pending','pass','fail','na'].includes(value)) { select.value = value; paintChecklistSelect(select); }
         });
         $('checklistNotes').value = payload.notes || '';
+        Object.entries(payload.e || {}).forEach(([id,value])=>{const field=$('hardwareChecklist').querySelector(`[data-defect-item="${CSS.escape(id)}"]`);if(field)field.value=value;});
+        $('hardwareChecklist').querySelectorAll('[data-check-item]').forEach(select=>{const wrap=$('hardwareChecklist').querySelector(`[data-defect-wrap="${CSS.escape(select.dataset.checkItem)}"]`);if(wrap)wrap.classList.toggle('visible',select.value==='fail');});
         updateChecklistSummary();
         closeModal('qrScanModal');
         closeModal('qrTransferModal');
@@ -2249,7 +2248,8 @@ with check (
     const values = order.hardwareChecklist || {};
     const rows = allHardwareTests().map(item => {
       const status = checklistStatus(values[item.id] || 'pending');
-      return `<div class="checklist-detail-row"><span>${escapeHTML(item.label)}</span><span class="check-status ${status.className}">${status.label}</span></div>`;
+      const defect=(values._defects && values._defects[item.id]) || '';
+      return `<div class="checklist-detail-row"><span>${escapeHTML(item.label)}${defect ? `<div class="detail-value" style="color:#bd4545;font-size:10px">Defeito: ${escapeHTML(defect)}</div>` : ''}</span><span class="check-status ${status.className}">${status.label}</span></div>`;
     }).join('');
     const passed = Object.values(values).filter(value => value === 'pass').length;
     const failed = Object.values(values).filter(value => value === 'fail').length;
@@ -2337,9 +2337,10 @@ with check (
       <div class="print-section"><h3>Dados do cliente</h3><div class="print-grid"><div class="print-item"><b>Nome</b>${escapeHTML(order.customer)}</div><div class="print-item"><b>Telefone</b>${escapeHTML(order.phone)}</div><div class="print-item"><b>E-mail</b>${escapeHTML(order.email || '—')}</div><div class="print-item"><b>Técnico</b>${escapeHTML(order.technician || '—')}</div></div></div>
       <div class="print-section"><h3>Equipamento</h3><div class="print-grid"><div class="print-item"><b>Tipo</b>${escapeHTML(order.device)}</div><div class="print-item"><b>Marca / modelo</b>${escapeHTML(order.brandModel || '—')}</div><div class="print-item"><b>Nº de série / IMEI</b>${escapeHTML(order.serial || '—')}</div><div class="print-item"><b>Acessórios</b>${escapeHTML(order.accessories || '—')}</div></div></div>
       <div class="print-section"><h3>Atendimento</h3><div class="print-grid"><div class="print-item"><b>Entrada</b>${dateBR(order.entryDate)}</div><div class="print-item"><b>Previsão de entrega</b>${dateBR(order.deadline)}</div></div><div class="print-item" style="margin-top:12px"><b>Problema relatado</b><div class="print-description">${escapeHTML(order.problem)}</div></div><div class="print-item" style="margin-top:10px"><b>Diagnóstico técnico</b><div class="print-description">${escapeHTML(order.diagnosis || '—')}</div></div><div class="print-item" style="margin-top:10px"><b>Serviço executado / observações</b><div class="print-description">${escapeHTML(order.service || '—')}</div></div></div>
-      <div class="print-section"><h3>Checklist de hardware</h3><div class="print-grid">${allHardwareTests().map(item => { const status = checklistStatus((order.hardwareChecklist || {})[item.id] || 'pending'); return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}</div>`; }).join('')}</div>${order.checklistNotes ? `<div class="print-item" style="margin-top:10px"><b>Observações dos testes</b><div class="print-description">${escapeHTML(order.checklistNotes)}</div></div>` : ''}</div>
+      <div class="print-section"><h3>Checklist de hardware</h3><div class="print-grid">${allHardwareTests().map(item => { const status = checklistStatus((order.hardwareChecklist || {})[item.id] || 'pending'); const defect=(order.hardwareChecklist && order.hardwareChecklist._defects && order.hardwareChecklist._defects[item.id]) || ''; return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}${defect ? `<div class="print-description"><b>Defeito:</b> ${escapeHTML(defect)}</div>` : ''}</div>`; }).join('')}</div>${order.checklistNotes ? `<div class="print-item" style="margin-top:10px"><b>Observações dos testes</b><div class="print-description">${escapeHTML(order.checklistNotes)}</div></div>` : ''}</div>
       <div class="print-section"><h3>Valores</h3><div class="print-grid"><div class="print-item"><b>Valor total</b>${money(order.total)}</div><div class="print-item"><b>Valor pago</b>${money(order.paid)}</div><div class="print-item"><b>Saldo restante</b>${money(balance)}</div></div></div>
-      <div class="print-signatures"><div>Assinatura do cliente</div><div>Responsável técnico</div></div><div class="print-footer">Declaro que entreguei o equipamento e acessórios descritos nesta ordem de serviço para avaliação e/ou reparo.</div>`;
+      <div class="print-signatures"><div>Assinatura do cliente</div><div>Responsável técnico</div></div><div class="print-footer">Declaro que entreguei o equipamento e acessórios descritos nesta ordem de serviço para avaliação e/ou reparo.</div><div style="display:flex;align-items:center;gap:14px;margin-top:22px;border-top:1px solid #bbb;padding-top:12px"><canvas id="printedOrderQr" width="180" height="180" style="width:105px;height:105px"></canvas><div style="font-size:10px"><b>CONSULTA DA ORDEM DE SERVIÇO</b><br>Leia este QR Code para localizar esta OS no PontoOS e consultar o checklist registrado.<br><b>${escapeHTML(order.number)}</b></div></div>`;
+    const qrData=bytesToBase64Url(JSON.stringify({t:'PON_OS',n:order.number,r:order.hardwareChecklist || {},notes:order.checklistNotes || ''}));drawQr($('printedOrderQr'),`PONTOOS:OS:${qrData}`);
     closeModal('detailModal'); window.print();
   };
 
@@ -2368,20 +2369,17 @@ with check (
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   $('newOrderBtn').addEventListener('click', createOrder);
   $('hardwareChecklist').addEventListener('change', event => {
-    if (event.target.matches('[data-check-item]')) { paintChecklistSelect(event.target); updateChecklistSummary(); }
+    if (event.target.matches('[data-check-item]')) { paintChecklistSelect(event.target); const wrap=$('hardwareChecklist').querySelector(`[data-defect-wrap="${CSS.escape(event.target.dataset.checkItem)}"]`); if(wrap)wrap.classList.toggle('visible',event.target.value==='fail'); updateChecklistSummary(); }
   });
-  $('resetChecklistBtn').addEventListener('click', () => { renderHardwareChecklist(); $('checklistNotes').value = ''; showToast('Checklist redefinido.'); });
 
   $('sendChecklistQrBtn').addEventListener('click', createOnlineChecklistRequest);
-  $('onlineSetupBtn').addEventListener('click', openOnlineConfig);
+  $('profileOnlineSetupBtn').addEventListener('click', openOnlineConfig);
+  $('lookupOrderQrBtn').addEventListener('click', () => startQrCamera('lookup'));
   $('saveOnlineConfigBtn').addEventListener('click', saveOnlineConfigFromForm);
   $('testOnlineConfigBtn').addEventListener('click', async () => { try { await testOnlineConnection(); $('onlineConfigStatus').textContent='Conexão testada com sucesso. A tabela e as permissões estão configuradas.'; } catch(error) { $('onlineConfigStatus').textContent=`Não foi possível conectar: ${error.message}. Verifique se executou o SQL de instalação e copiou a chave pública correta.`; } });
   $('copyOnlineSqlBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ONLINE_SQL); $('onlineConfigStatus').textContent='SQL copiado. Cole no SQL Editor do Supabase e execute.'; } catch { $('onlineConfigStatus').textContent='A cópia automática falhou. Use o arquivo PONTOOS-ONLINE-SUPABASE.sql incluído no ZIP.'; } });
-  $('receiveChecklistQrBtn').addEventListener('click', () => startQrCamera('request'));
-  $('scanChecklistResultBtn').addEventListener('click', () => startQrCamera('response'));
   $('stopQrScanBtn').addEventListener('click', stopQrCamera);
   $('restartQrScanBtn').addEventListener('click', () => startQrCamera(qrScanPurpose));
-  $('processManualQrBtn').addEventListener('click', () => handleQrPayload($('qrManualText').value));
   let mobileTestStream=null, mobileRecorder=null, mobileRecordingUrl=null, torchTrack=null;
   async function runMobileHardwareAction(button){
     const row=button.closest('[data-mobile-item]'); if(!row)return;
@@ -2412,6 +2410,7 @@ with check (
     row.dataset.value = button.dataset.value;
     row.querySelector('.mobile-test-status').textContent = checklistStatus(button.dataset.value).label;
     row.querySelectorAll('button[data-value]').forEach(item => item.classList.toggle('selected', item === button));
+    const defectBox=row.querySelector('.mobile-defect-description'); if(defectBox) defectBox.classList.toggle('visible',button.dataset.value==='fail');
     updateMobileChecklistProgress();
   });
   $('makeReturnQrBtn').addEventListener('click', submitOnlineChecklistResults);
