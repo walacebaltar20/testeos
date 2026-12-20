@@ -527,6 +527,10 @@
           <div class="field"><label for="customer">Nome do cliente *</label><input id="customer" name="customer" required placeholder="Ex.: Maria Oliveira" /></div>
           <div class="field"><label for="phone">Telefone / WhatsApp *</label><input id="phone" name="phone" required placeholder="(00) 00000-0000" /></div>
         </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px">
+          <button class="btn btn-secondary" type="button" id="chooseSavedCustomer">Adicionar cliente salvo</button>
+          <select id="savedCustomerSelect" class="select-control hidden" aria-label="Selecionar cliente salvo" style="min-width:220px;max-width:100%"><option value="">Selecione um cliente</option></select>
+        </div>
         <div class="section-label">Equipamento</div>
         <div class="form-grid">
           <div class="field"><label for="device">Tipo de equipamento *</label><input id="device" name="device" required placeholder="Ex.: Notebook, celular, TV" /></div>
@@ -2658,6 +2662,17 @@ with check (
     $('formTitle').textContent = 'Nova ordem de serviço';
     $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar ordem';
   }
+  $('chooseSavedCustomer').addEventListener('click',()=>{
+    const select=$('savedCustomerSelect'),records=customerRecords();
+    select.innerHTML='<option value="">Selecione um cliente</option>'+records.map((c,i)=>'<option value="'+i+'">'+escapeHTML(c.name||'Cliente')+' · '+escapeHTML(c.phone||'sem telefone')+'</option>').join('');
+    if(!records.length){showToast('Ainda não há clientes salvos. Salve uma OS com os dados do cliente primeiro.');select.classList.add('hidden');return;}
+    select.classList.toggle('hidden');select.value='';
+  });
+  $('savedCustomerSelect').addEventListener('change',()=>{
+    const c=customerRecords()[$('savedCustomerSelect').value];if(!c)return;
+    $('customer').value=c.name||'';$('phone').value=c.phone||'';
+    $('savedCustomerSelect').classList.add('hidden');showToast('Dados do cliente preenchidos.');
+  });
   function createOrder() { resetForm(); openModal('formModal'); $('customer').focus(); }
   function editOrder(id) {
     const order = orders.find(o => o.id === id); if (!order) return;
