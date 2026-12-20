@@ -63,8 +63,10 @@
     .btn-small { padding:7px 10px; font-size:12px; border-radius:8px; }
     .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; margin-bottom:24px; }
     .stat-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 19px; box-shadow:0 2px 7px rgba(30,50,80,.02); }
-    .stat-card.stat-done { background:rgba(19,138,97,.10); border-color:rgba(19,138,97,.22); }
-    .stat-card.stat-rejected { background:rgba(220,38,38,.09); border-color:rgba(220,38,38,.22); }
+    .stat-card.stat-done { background:rgba(22,163,74,.10) !important; border-color:rgba(22,163,74,.22) !important; }
+    .stat-card.stat-progress { background:rgba(37,99,235,.10) !important; border-color:rgba(37,99,235,.22) !important; }
+    .stat-card.stat-waiting { background:rgba(234,179,8,.10) !important; border-color:rgba(234,179,8,.22) !important; }
+    .stat-card.stat-rejected { background:rgba(220,38,38,.10) !important; border-color:rgba(220,38,38,.22) !important; }
     .stat-top { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:12px; font-weight:600; }
     .stat-icon { display:grid; place-items:center; width:33px; height:33px; border-radius:10px; }
     .stat-icon svg { width:17px; height:17px; }
@@ -319,8 +321,8 @@
     <section id="dashboardView">
       <div class="stats">
         <div class="stat-card"><div class="stat-top">OS em aberto <span class="stat-icon" style="background:var(--orange-soft);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="stat-number" id="statOpen">0</div><div class="stat-note">Aguardando atendimento</div></div>
-        <div class="stat-card"><div class="stat-top">Em andamento <span class="stat-icon" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/></svg></span></div><div class="stat-number" id="statProgress">0</div><div class="stat-note">Em manutenção ou análise</div></div>
-        <div class="stat-card"><div class="stat-top">Aguardando peça <span class="stat-icon" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span></div><div class="stat-number" id="statWaiting">0</div><div class="stat-note">Dependem de peça ou aprovação</div></div>
+        <div class="stat-card stat-progress"><div class="stat-top">Em andamento <span class="stat-icon" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/></svg></span></div><div class="stat-number" id="statProgress">0</div><div class="stat-note">Em manutenção ou análise</div></div>
+        <div class="stat-card stat-waiting"><div class="stat-top">Aguardando peça <span class="stat-icon" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span></div><div class="stat-number" id="statWaiting">0</div><div class="stat-note">Dependem de peça ou aprovação</div></div>
         <div class="stat-card stat-done"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
         <div class="stat-card stat-rejected"><div class="stat-top">Não aprovado / devolução <span class="stat-icon" style="background:#fee2e2;color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div><div class="stat-number" id="statRejected" style="color:#dc2626">0</div><div class="stat-note">Aparelhos não aprovados ou devolvidos</div></div>
       </div>
