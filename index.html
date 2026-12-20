@@ -2597,6 +2597,12 @@ with check (
   });
   document.addEventListener('blur',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes'))autosaveOutputChecklistField(e.target);},true);
   document.addEventListener('input',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes')){const badge=$('outputAutosaveState');if(badge)badge.textContent='Salvando...';}},true);
+  // Mantém os filtros sincronizados com as opções do modal Finalizar OS.
+  const refreshStatusFilters = () => {
+    const options = '<option value="">Todos os status</option>' + FINAL_STATUSES.map(status => '<option value="'+escapeHTML(status)+'">'+escapeHTML(status)+'</option>').join('');
+    ['dashboardStatus','ordersStatus'].forEach(id => { const select=$(id); if(select){ const selected=select.value; select.innerHTML=options; select.value=FINAL_STATUSES.includes(selected)?selected:''; } });
+  };
+  refreshStatusFilters();
   $('dashboardSearch').addEventListener('input', renderTables);
   $('dashboardStatus').addEventListener('change', renderTables);
   $('ordersSearch').addEventListener('input', renderTables);
