@@ -2038,7 +2038,12 @@ module.exports = QRCode;
       <td><div class="cell-main">${escapeHTML(order.device)}</div><div class="cell-sub">${escapeHTML(order.brandModel || 'Modelo não informado')}</div></td>
       <td><div class="cell-main">${dateBR(order.entryDate)}</div></td>
       <td>${statusHTML(order.status)}</td><td><div class="cell-main">${money(order.total)}</div><div class="cell-sub">Pago: ${money(order.paid)}</div></td>
-      <td><button class="btn btn-small" title="Visualizar OS" aria-label="Visualizar OS" onclick="window.openOrderDetail('${order.id}')">Visualizar OS</button></td>
+      <td><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;white-space:nowrap">
+<button class="stock-icon-action" type="button" title="Visualizar OS" aria-label="Visualizar OS" onclick="window.openOrderDetail('${order.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="stock-icon-action" type="button" title="Editar informações" aria-label="Editar informações" onclick="window.editOrder('${order.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11Z"/></svg></button>
+<button class="stock-icon-action stock-icon-delete" type="button" title="Excluir OS" aria-label="Excluir OS" onclick="window.deleteOrder('${order.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
+<button class="stock-icon-action" type="button" title="Informar cliente via WhatsApp" aria-label="Informar cliente via WhatsApp" style="color:#16a34a" onclick="window.notifyCustomerWhatsApp('${order.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 8c.5 3.5 2.5 5.5 6 6"/></svg></button>
+</div></td>
     </tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${list.length} ${list.length === 1 ? 'ordem encontrada' : 'ordens encontradas'}</span><span>Atualizado automaticamente</span></div>`;
   }
   function filterOrders(search, status) {
