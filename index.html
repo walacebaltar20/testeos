@@ -491,14 +491,7 @@
     </section>
     <section id="stockView" class="hidden">
       <section class="panel"><div class="panel-head"><div><div class="panel-title">Estoque de peças</div><div class="panel-subtitle">Cadastre peças, quantidades, custos e preços de venda.</div></div></div>
-        <form id="stockForm" class="form-grid" style="padding:18px">
-          <div class="field"><label for="stockName">Nome da peça</label><input id="stockName" required placeholder="Ex.: Tela iPhone 11"></div>
-          <div class="field"><label for="stockCode">Código / referência</label><input id="stockCode" placeholder="Opcional"></div>
-          <div class="field"><label for="stockQuantity">Quantidade</label><input id="stockQuantity" type="number" min="0" step="1" required></div>
-          <div class="field"><label for="stockCost">Custo unitário (R$)</label><input id="stockCost" type="number" min="0" step="0.01" required></div>
-          <div class="field"><label for="stockPrice">Preço de venda (R$)</label><input id="stockPrice" type="number" min="0" step="0.01"></div>
-          <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Cadastrar peça</button></div>
-        </form><div id="stockList"></div>
+        <div style="padding:18px 20px"><button class="btn btn-primary" type="button" id="openStockEditor">Cadastrar peça</button></div><div id="stockList"></div>
       </section>
     </section>
     <section id="customersView" class="hidden">
@@ -526,6 +519,7 @@
         <div class="form-grid">
           <div class="field"><label for="customer">Nome do cliente *</label><input id="customer" name="customer" required placeholder="Ex.: Maria Oliveira" /></div>
           <div class="field"><label for="phone">Telefone / WhatsApp *</label><input id="phone" name="phone" required placeholder="(00) 00000-0000" /></div>
+          <div class="field"><label for="customerDocument">CPF / CNPJ</label><input id="customerDocument" name="customerDocument" placeholder="Documento do cliente (opcional)" /></div>
           <div id="existingCustomerNotice" class="field full hidden" style="grid-column:1/-1;border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px;color:#1e40af"><div id="existingCustomerMessage" style="font-size:12px;margin-bottom:9px"></div><button type="button" class="btn btn-primary" id="fillExistingCustomer">Completar dados do cliente</button><button type="button" class="btn btn-secondary" id="dismissExistingCustomer" style="margin-left:6px">Agora não</button></div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px">
@@ -579,6 +573,8 @@
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="stockEditorModal" role="dialog" aria-modal="true" aria-labelledby="stockEditorTitle"><div class="modal" style="max-width:560px"><div class="modal-head"><div><h2 id="stockEditorTitle">Cadastrar peça</h2><p>Informe os dados e, se desejar, adicione uma foto.</p></div><button class="icon-btn" type="button" data-close="stockEditorModal">×</button></div><form id="stockForm"><div class="form-body"><div class="form-grid"><div class="field full"><label for="stockName">Nome da peça *</label><input id="stockName" required></div><div class="field"><label for="stockCode">Código / referência</label><input id="stockCode"></div><div class="field"><label for="stockQuantity">Quantidade *</label><input id="stockQuantity" type="number" min="0" step="1" required></div><div class="field"><label for="stockCost">Custo unitário (R$) *</label><input id="stockCost" type="number" min="0" step="0.01" required></div><div class="field"><label for="stockPrice">Preço de venda (R$)</label><input id="stockPrice" type="number" min="0" step="0.01"></div><div class="field full"><label for="stockPhoto">Foto do produto</label><input id="stockPhoto" type="file" accept="image/*"><div id="stockPhotoPreview" style="margin-top:8px"></div></div></div><input id="stockEditId" type="hidden"></div><div class="modal-foot"><span></span><div class="modal-foot-right"><button class="btn btn-secondary" type="button" data-close="stockEditorModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar peça</button></div></div></form></div></div>
+<div class="modal-backdrop hidden" id="customerEditorModal" role="dialog" aria-modal="true" aria-labelledby="customerEditorTitle"><div class="modal" style="max-width:520px"><div class="modal-head"><div><h2 id="customerEditorTitle">Editar cliente</h2><p>Os dados serão atualizados em todas as OS deste cliente.</p></div><button class="icon-btn" type="button" data-close="customerEditorModal">×</button></div><form id="customerEditorForm"><div class="form-body"><div class="form-grid"><div class="field full"><label for="editCustomerName">Nome do cliente *</label><input id="editCustomerName" required></div><div class="field"><label for="editCustomerPhone">Telefone / WhatsApp *</label><input id="editCustomerPhone" required></div><div class="field"><label for="editCustomerDocument">CPF / CNPJ</label><input id="editCustomerDocument"></div></div><input id="editCustomerKey" type="hidden"></div><div class="modal-foot"><span></span><div class="modal-foot-right"><button class="btn btn-secondary" type="button" data-close="customerEditorModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar alterações</button></div></div></form></div></div>
 <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
   <div class="modal">
     <div class="modal-head"><div><h2 id="detailTitle">Ordem de serviço</h2><p id="detailSubtitle">Detalhes do atendimento</p></div><button class="icon-btn" data-close="detailModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
@@ -2004,7 +2000,7 @@ module.exports = QRCode;
   function openModal(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
   function closeModal(id) {
     $(id).classList.add('hidden');
-    if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
+    if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal','savedCustomersModal','stockEditorModal','customerEditorModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
     if (id === 'qrScanModal') stopQrCamera();
     if (id === 'mobileChecklistModal' && mobilePublicSessionMode) { mobilePublicSessionMode=false; document.getElementById('authGate').style.display='flex'; document.getElementById('appShell').style.display='none'; }
   }
@@ -2057,12 +2053,12 @@ module.exports = QRCode;
   }
   function customerRecords(){
     const map=new Map();
-    orders.forEach(o=>{const name=String(o.customer||'').trim();const phone=String(o.phone||'').trim();if(!name&&!phone)return;const key=(phone.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'));const current=map.get(key)||{name,phone,orders:0,lastDate:''};current.name=name||current.name;current.phone=phone||current.phone;current.orders++;if((o.entryDate||'')>current.lastDate)current.lastDate=o.entryDate||'';map.set(key,current);});
+    orders.forEach(o=>{const name=String(o.customer||'').trim(),phone=String(o.phone||'').trim(),document=String(o.customerDocument||'').trim();if(!name&&!phone)return;const key=phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR');const c=map.get(key)||{key,name,phone,document,orders:0,lastDate:''};c.name=name||c.name;c.phone=phone||c.phone;c.document=document||c.document;c.orders++;if((o.entryDate||'')>c.lastDate)c.lastDate=o.entryDate||'';map.set(key,c);});
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
   function renderCustomers(){
     const list=$('customersList');if(!list)return;const records=customerRecords();
-    list.innerHTML=records.length?'<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone / WhatsApp</th><th>Ordens de serviço</th><th>Última entrada</th></tr></thead><tbody>'+records.map(c=>'<tr><td>'+escapeHTML(c.name||'—')+'</td><td>'+escapeHTML(c.phone||'—')+'</td><td>'+c.orders+'</td><td>'+dateBR(c.lastDate)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente cadastrado. Ao salvar uma OS com os dados do cliente, ele aparecerá automaticamente aqui.</div>';
+    list.innerHTML=records.length?'<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone / WhatsApp</th><th>CPF / CNPJ</th><th>Ordens de serviço</th><th>Última entrada</th><th></th></tr></thead><tbody>'+records.map((c,i)=>'<tr><td>'+escapeHTML(c.name||'—')+'</td><td>'+escapeHTML(c.phone||'—')+'</td><td>'+escapeHTML(c.document||'—')+'</td><td>'+c.orders+'</td><td>'+dateBR(c.lastDate)+'</td><td><button class="btn btn-small" type="button" data-edit-customer="'+i+'">Editar</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente cadastrado. Ao salvar uma OS com os dados do cliente, ele aparecerá automaticamente aqui.</div>';
   }
   function renderDashboardShortcuts(){
     const records=customerRecords();const units=inventory.reduce((n,p)=>n+Number(p.quantity||0),0);
@@ -2074,7 +2070,7 @@ module.exports = QRCode;
     const bars=(fn,color)=>{const vals=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');vals.push(fn(k));}const max=Math.max(1,...vals);return vals.map((v,i)=>'<span title="'+money(v)+'" style="height:'+Math.max(5,Math.round(v/max*30))+'px"></span>').join('');};
     $('dashEntryChart').innerHTML=bars(incomeFor);$('dashExitChart').innerHTML=bars(expenseFor);
   }
-  function renderAll() { renderStats(); renderTables(); renderDashboardShortcuts(); if(activeView==='customers')renderCustomers(); }
+  function renderAll() { renderStats(); renderTables(); renderDashboardShortcuts(); if(activeView==='customers')renderCustomers(); if(activeView==='finance')renderFinance(); }
 
   function allHardwareTests() { return HARDWARE_TESTS.flatMap(group => group.items.map(item => ({...item,group:group.group}))); }
   function checklistStatus(value) { return CHECK_STATUS.find(status => status.value === value) || CHECK_STATUS[0]; }
@@ -2148,7 +2144,7 @@ module.exports = QRCode;
     $('expenseList').innerHTML=expenses.filter(e=>monthKey(e.date)===key).map(e=>'<div class="table-footer"><span>'+escapeHTML(dateBR(e.date))+' · '+escapeHTML(e.description)+'</span><strong>'+money(e.amount)+' <button class="btn btn-small" type="button" data-expense-delete="'+e.id+'">Excluir</button></strong></div>').join('')||'<div class="empty">Nenhuma despesa cadastrada neste mês.</div>';
   }
   function renderStock(){
-    $('stockList').innerHTML=inventory.length?'<div class="table-wrap"><table><thead><tr><th>Peça</th><th>Código</th><th>Qtd.</th><th>Custo unit.</th><th>Venda</th><th></th></tr></thead><tbody>'+inventory.map(p=>'<tr><td>'+escapeHTML(p.name)+'</td><td>'+escapeHTML(p.code||'—')+'</td><td>'+p.quantity+'</td><td>'+money(p.cost)+'</td><td>'+money(p.price)+'</td><td><button class="btn btn-small" data-stock-delete="'+p.id+'">Excluir</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma peça cadastrada no estoque.</div>';
+    $('stockList').innerHTML=inventory.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0 18px 18px">'+inventory.map(p=>'<article style="border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;align-items:center;min-width:0">'+(p.photo?'<img src="'+p.photo+'" alt="" style="width:68px;height:68px;object-fit:cover;border-radius:9px;background:#f1f5f9">':'<div style="width:68px;height:68px;border-radius:9px;background:#f1f5f9;display:grid;place-items:center;color:#94a3b8;font-size:22px">□</div>')+'<div style="min-width:0;flex:1"><strong style="display:block;font-size:13px;overflow-wrap:anywhere">'+escapeHTML(p.name)+'</strong><div style="font-size:11px;color:var(--muted);margin:4px 0">Qtd. '+Number(p.quantity||0)+' · '+money(p.cost)+' custo</div><div style="font-size:11px;color:var(--muted)">Venda: '+money(p.price)+'</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-small" type="button" data-stock-edit="'+p.id+'">Editar informações</button><button class="btn btn-small" type="button" data-stock-delete="'+p.id+'">Excluir</button></div></div></article>').join('')+'</div>':'<div class="empty" style="margin:0 18px 18px">Nenhuma peça cadastrada no estoque.</div>';
   }
   function showApp(){document.getElementById('authGate').style.display='none';document.getElementById('appShell').style.display='';}
   function hideApp(){document.getElementById('authGate').style.display='flex';document.getElementById('appShell').style.display='none';}
@@ -2679,7 +2675,7 @@ with check (
     $('savedCustomersResults').innerHTML=records.length?records.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;flex-wrap:wrap"><div style="min-width:0"><strong style="display:block;font-size:13px;color:var(--text)">'+escapeHTML(c.name||'Cliente sem nome')+'</strong><span style="font-size:11px;color:var(--muted)">'+escapeHTML(c.phone||'Sem telefone')+' · '+c.orders+' OS</span></div><button type="button" class="btn btn-primary" data-pick-saved-customer="'+i+'">Selecionar</button></div>').join(''):'<div class="empty">'+(query?'Nenhum cliente encontrado para essa pesquisa.':'Nenhum cliente salvo ainda. Salve uma OS com os dados do cliente primeiro.')+'</div>';
     $('savedCustomersResults').querySelectorAll('[data-pick-saved-customer]').forEach(btn=>btn.addEventListener('click',()=>{
       const chosen=records[Number(btn.dataset.pickSavedCustomer)];if(!chosen)return;
-      $('customer').value=chosen.name||'';$('phone').value=chosen.phone||'';
+      $('customer').value=chosen.name||'';$('phone').value=chosen.phone||'';$('customerDocument').value=chosen.document||'';
       $('existingCustomerNotice').classList.add('hidden');closeModal('savedCustomersModal');showToast('Dados do cliente preenchidos.');
     }));
   }
@@ -2702,7 +2698,7 @@ with check (
   $('fillExistingCustomer').addEventListener('click',()=>{
     if(!detectedSavedCustomer)return;
     $('customer').value=detectedSavedCustomer.name||$('customer').value;
-    $('phone').value=detectedSavedCustomer.phone||$('phone').value;
+    $('phone').value=detectedSavedCustomer.phone||$('phone').value;$('customerDocument').value=detectedSavedCustomer.document||$('customerDocument').value;
     $('existingCustomerNotice').classList.add('hidden');showToast('Dados do cliente preenchidos automaticamente.');
   });
   $('dismissExistingCustomer').addEventListener('click',()=>{$('existingCustomerNotice').classList.add('hidden');detectedSavedCustomer=null;});
@@ -2743,7 +2739,7 @@ with check (
     $('detailSubtitle').innerHTML = `${statusHTML(order.status)} &nbsp; · &nbsp; Entrada em ${dateBR(order.entryDate)}`;
     const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
     $('detailContent').innerHTML = `<div class="detail-grid">
-      ${detailItem('Cliente', order.customer)}${detailItem('Telefone / WhatsApp', order.phone)}
+      ${detailItem('Cliente', order.customer)}${detailItem('Telefone / WhatsApp', order.phone)}${detailItem('CPF / CNPJ', order.customerDocument)}
       ${detailItem('Técnico responsável', order.technician)}
       ${detailItem('Equipamento', order.device)}${detailItem('Marca / modelo', order.brandModel)}
       ${detailItem('Nº de série / IMEI', order.serial)}${detailItem('Acessórios recebidos', order.accessories)}
@@ -2878,8 +2874,14 @@ with check (
   $('expenseStockQty').addEventListener('input',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p)$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);});
   $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const itemId=$('expenseStockItem').value,item=inventory.find(x=>x.id===itemId),qty=item?Math.max(1,Math.floor(Number($('expenseStockQty').value||1))):0;if(item&&Number(item.quantity||0)<qty){showToast('Quantidade insuficiente no estoque.');return;}const amount=Number($('expenseAmount').value);if(item&&Math.abs(amount-Number(item.cost||0)*qty)>0.009){showToast('O valor da peça deve corresponder ao custo unitário multiplicado pela quantidade.');return;}const expense={id:crypto.randomUUID(),description:$('expenseDescription').value.trim(),amount,date:$('expenseDate').value,...(item?{stockItemId:item.id,stockItemName:item.name,stockQuantity:qty,unitCost:Number(item.cost||0)}:{})};expenses.push(expense);if(item)item.quantity=Number(item.quantity||0)-qty;try{await saveExtraData();e.target.reset();$('expenseDate').value=todayISO();$('expenseStockQty').value='1';renderFinance();renderStock();renderDashboardShortcuts();showToast('Saída registrada e estoque atualizado.');}catch(err){expenses=expenses.filter(x=>x.id!==expense.id);if(item)item.quantity+=qty;showToast(err.message);}});
   $('expenseList').addEventListener('click',async e=>{const b=e.target.closest('[data-expense-delete]');if(!b)return;const removed=expenses.find(x=>x.id===b.dataset.expenseDelete);expenses=expenses.filter(x=>x.id!==b.dataset.expenseDelete);const item=removed?.stockItemId?inventory.find(x=>x.id===removed.stockItemId):null;if(item)item.quantity=Number(item.quantity||0)+Number(removed.stockQuantity||0);try{await saveExtraData();renderFinance();renderStock();renderDashboardShortcuts();}catch(err){if(removed)expenses.push(removed);if(item)item.quantity=Number(item.quantity||0)-Number(removed.stockQuantity||0);showToast(err.message);}});
-  $('stockForm').addEventListener('submit',async e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),quantity:Number($('stockQuantity').value),cost:Number($('stockCost').value),price:Number($('stockPrice').value||0)});try{await saveExtraData();e.target.reset();renderStock();showToast('Peça cadastrada no estoque.');}catch(err){showToast(err.message);}});
-  $('stockList').addEventListener('click',async e=>{const b=e.target.closest('[data-stock-delete]');if(!b)return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();}catch(err){showToast(err.message);}});
+  let stockPhotoData='';
+  function resetStockEditor(){$('stockForm').reset();$('stockEditId').value='';stockPhotoData='';$('stockPhotoPreview').innerHTML='';$('stockEditorTitle').textContent='Cadastrar peça';}
+  $('openStockEditor').addEventListener('click',()=>{resetStockEditor();openModal('stockEditorModal');});
+  $('stockPhoto').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){showToast('Selecione uma imagem.');return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas'),scale=Math.min(1,500/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);stockPhotoData=canvas.toDataURL('image/jpeg',0.55);$('stockPhotoPreview').innerHTML='<img alt="Prévia da peça" src="'+stockPhotoData+'" style="max-width:140px;max-height:110px;object-fit:contain;border-radius:8px">';};img.src=reader.result;};reader.readAsDataURL(file);});
+  $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('stockEditId').value,old=id?inventory.find(x=>x.id===id):null,item={...(old||{}),id:id||crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),quantity:Number($('stockQuantity').value),cost:Number($('stockCost').value),price:Number($('stockPrice').value||0),photo:stockPhotoData||old?.photo||''};if(id){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=item;}else inventory.push(item);try{await saveExtraData();closeModal('stockEditorModal');renderStock();renderFinance();renderDashboardShortcuts();showToast(id?'Peça atualizada.':'Peça cadastrada no estoque.');}catch(err){if(id&&old){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=old;}else inventory=inventory.filter(x=>x.id!==item.id);showToast(err.message);}});
+  $('stockList').addEventListener('click',async e=>{const edit=e.target.closest('[data-stock-edit]');if(edit){const p=inventory.find(x=>x.id===edit.dataset.stockEdit);if(!p)return;resetStockEditor();$('stockEditId').value=p.id;$('stockName').value=p.name||'';$('stockCode').value=p.code||'';$('stockQuantity').value=p.quantity??0;$('stockCost').value=p.cost??0;$('stockPrice').value=p.price??0;stockPhotoData=p.photo||'';if(stockPhotoData)$('stockPhotoPreview').innerHTML='<img alt="Prévia da peça" src="'+stockPhotoData+'" style="max-width:140px;max-height:110px;object-fit:contain;border-radius:8px">';$('stockEditorTitle').textContent='Editar peça';openModal('stockEditorModal');return;}const b=e.target.closest('[data-stock-delete]');if(!b)return;const removed=inventory.find(x=>x.id===b.dataset.stockDelete);inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();renderFinance();renderDashboardShortcuts();}catch(err){if(removed)inventory.push(removed);showToast(err.message);}});
+  $('customersList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-customer]');if(!b)return;const c=customerRecords()[Number(b.dataset.editCustomer)];if(!c)return;$('editCustomerKey').value=c.key;$('editCustomerName').value=c.name||'';$('editCustomerPhone').value=c.phone||'';$('editCustomerDocument').value=c.document||'';openModal('customerEditorModal');});
+  $('customerEditorForm').addEventListener('submit',e=>{e.preventDefault();const key=$('editCustomerKey').value,old=customerRecords().find(c=>c.key===key);if(!old)return;const name=$('editCustomerName').value.trim(),phone=$('editCustomerPhone').value.trim(),document=$('editCustomerDocument').value.trim(),digits=String(old.phone||'').replace(/\D/g,'');orders=orders.map(o=>{const same=digits?String(o.phone||'').replace(/\D/g,'')===digits:String(o.customer||'').trim()===old.name;return same?{...o,customer:name,phone,customerDocument:document,updatedAt:new Date().toISOString()}:o;});saveOrders();closeModal('customerEditorModal');renderCustomers();showToast('Dados atualizados em todas as OS deste cliente.');});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('[data-dashboard-go]').forEach(card=>{const go=()=>setView(card.dataset.dashboardGo);card.addEventListener('click',go);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
   $('newOrderBtn').addEventListener('click', createOrder);
