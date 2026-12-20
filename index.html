@@ -244,7 +244,32 @@
   </style>
 </head>
 <body>
-<div class="app">
+
+<style>
+#authGate{position:fixed;inset:0;z-index:99999;background:#f4f6fb;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}
+#authGate .auth-card{width:min(100%,470px);background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:28px;box-shadow:0 18px 60px #17255418}
+#authGate h2{margin:0 0 7px;font-size:23px;color:#172033}#authGate p{color:#64748b;font-size:13px;line-height:1.55}
+#authGate .auth-field{display:block;margin:13px 0}#authGate label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#475569}
+#authGate input{width:100%;padding:12px;border:1px solid #d9dfeb;border-radius:9px;font:inherit;font-size:14px;box-sizing:border-box}
+#authGate .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}#authGate button{border:0;border-radius:9px;padding:12px 16px;font-weight:650;cursor:pointer;background:#2563eb;color:#fff}#authGate button.secondary{background:#eef2f8;color:#334155}#authGate [data-auth-mode="login"] #signupFields{display:none}
+#authMessage{min-height:20px;font-size:12px;color:#475569;margin-top:12px;white-space:pre-wrap}
+#cloudIndicator{font-size:11px;color:#64748b;margin-right:8px}
+</style>
+<div id="authGate"><div class="auth-card" data-auth-mode="login">
+  <div style="font-weight:800;color:#2563eb;font-size:13px;letter-spacing:.08em;margin-bottom:18px">PONTOOS · ACESSO SEGURO</div>
+  <h2 id="authTitle">Entrar no PontoOS</h2><p id="authIntro">Entre com seu e-mail para acessar suas ordens de serviço em qualquer dispositivo.</p>
+  <div id="signupFields">
+    <label class="auth-field">Nome da oficina / empresa<input id="authCompany" autocomplete="organization" placeholder="Ex.: Assistência Central"></label>
+    <label class="auth-field">Nome do responsável<input id="authResponsible" autocomplete="name" placeholder="Seu nome"></label>
+  </div>
+  <label class="auth-field">E-mail<input id="authEmail" type="email" autocomplete="email" placeholder="voce@email.com"></label>
+  <label class="auth-field" id="authPasswordWrap">Senha<input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></label>
+  <div class="auth-actions"><button id="authPrimary">Entrar</button><button class="secondary" id="authSwitch">Criar conta</button><button class="secondary" id="authRecover">Esqueci a senha</button></div>
+  <div id="authMessage" role="status"></div>
+  <p style="font-size:11px;margin-top:17px">Seus dados da oficina são privados e separados dos dados de outras contas.</p>
+</div></div>
+
+<div class="app" id="appShell" style="display:none">
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/><path d="m16 5 3-3 3 3-3 3"/></svg></div>
@@ -266,7 +291,7 @@
   <main class="main">
     <header class="topbar">
       <div><div class="eyebrow" id="pageEyebrow">Visão geral da oficina</div><h1 id="pageTitle">Painel geral</h1></div>
-      <div class="top-actions"><span class="today" id="todayLabel"></span><button class="btn" id="backupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>Exportar</button><button class="btn" id="restoreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/></svg>Restaurar</button><button class="btn btn-primary" id="newOrderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nova OS</button></div>
+      <div class="top-actions"><span id="cloudIndicator">Nuvem: conectando…</span><button class="btn" id="logoutBtn" type="button">Sair</button><span class="today" id="todayLabel"></span><button class="btn" id="backupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>Exportar</button><button class="btn" id="restoreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 17v3h14v-3"/></svg>Restaurar</button><button class="btn btn-primary" id="newOrderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nova OS</button></div>
     </header>
 
     <section id="dashboardView">
@@ -1736,6 +1761,7 @@ module.exports = QRCode;
   function saveOrders() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
     renderAll();
+    queueCloudSave();
   }
   function nextOrderNumber() {
     const year = new Date().getFullYear();
@@ -1845,6 +1871,30 @@ module.exports = QRCode;
   let qrScanBusy = false;
   let qrScanPurpose = 'request';
   const ONLINE_CONFIG_KEY = 'pontoos_online_config_v1';
+  // Configuração única do proprietário: clientes finais nunca precisam preencher estes dados.
+  const PONTOOS_SUPABASE_URL = 'https://aupostgiomaomermcath.supabase.co';
+  const PONTOOS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t';
+  const AUTH_KEY='pontoos_auth_session_v1';
+  const CLOUD_TABLE='pontoos_cloud_state';
+  let authSession=null, cloudReady=false, cloudTimer=null, cloudBusy=false, lastCloudUpdated='';
+  let authMode='login';
+  const authConfig=()=>normalizedOnlineConfig(loadOnlineConfig());
+  const authHeaders=(token)=>({'apikey':authConfig().publishableKey,'Authorization':'Bearer '+token,'Content-Type':'application/json'});
+  function authMessage(msg){const el=document.getElementById('authMessage');if(el)el.textContent=msg;}
+  function setAuthMode(mode){authMode=mode;const gate=document.querySelector('#authGate .auth-card');gate.dataset.authMode=mode;document.getElementById('authTitle').textContent=mode==='signup'?'Criar conta da oficina':mode==='recover'?'Recuperar senha':mode==='reset'?'Definir nova senha':'Entrar no PontoOS';document.getElementById('authIntro').textContent=mode==='signup'?'Cadastre a oficina. Enviaremos um e-mail para confirmar o endereço.':mode==='recover'?'Informe seu e-mail para receber o link de redefinição.':mode==='reset'?'Digite uma nova senha para sua conta.':'Entre com seu e-mail para acessar suas ordens em qualquer dispositivo.';document.getElementById('authPrimary').textContent=mode==='signup'?'Criar conta':mode==='recover'?'Enviar link':mode==='reset'?'Salvar nova senha':'Entrar';document.getElementById('authSwitch').style.display=['recover','reset'].includes(mode)?'none':'';document.getElementById('authRecover').style.display=['recover','reset'].includes(mode)?'none':'';document.getElementById('authPasswordWrap').style.display=mode==='recover'?'none':'';document.getElementById('authPassword').autocomplete=mode==='reset'?'new-password':'current-password';document.getElementById('authPassword').placeholder=mode==='reset'?'Digite a nova senha (mínimo 8 caracteres)':'Mínimo de 8 caracteres';authMessage('');}
+  async function authFetch(path,body,token){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey)throw new Error('Configure a URL e a chave pública do Supabase primeiro.');const r=await fetch(c.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Falha na autenticação ('+r.status+').');return data;}
+  async function cloudRequest(method,body){const c=authConfig();const r=await fetch(c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?on_conflict=user_id',{method,headers:{...authHeaders(authSession.access_token),Prefer:'resolution=merge-duplicates,return=representation'},body:body?JSON.stringify(body):undefined});const t=await r.text();if(!r.ok)throw new Error(t||'Falha ao sincronizar dados.');return t?JSON.parse(t):[];}
+  function showApp(){document.getElementById('authGate').style.display='none';document.getElementById('appShell').style.display='';}
+  function hideApp(){document.getElementById('authGate').style.display='flex';document.getElementById('appShell').style.display='none';}
+  function currentTechnicians(){try{return JSON.parse(localStorage.getItem('pontoos_tecnicos_v1')||'[]')}catch{return []}}
+  function queueCloudSave(){if(!authSession||!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(syncCloudNow,900);}
+  async function syncCloudNow(){if(!authSession||!cloudReady||cloudBusy)return;cloudBusy=true;try{const saved=await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders,technicians:currentTechnicians(),updated_at:new Date().toISOString()});lastCloudUpdated=saved?.[0]?.updated_at||new Date().toISOString();document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: erro ao sincronizar';console.error(e);}finally{cloudBusy=false;}}
+  async function loadCloudState(){const c=authConfig();const url=c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?select=orders,technicians,updated_at&user_id=eq.'+encodeURIComponent(authSession.user.id)+'&limit=1';const r=await fetch(url,{headers:authHeaders(authSession.access_token)});const t=await r.text();if(!r.ok)throw new Error(t||'Não foi possível carregar os dados da nuvem.');const row=t?JSON.parse(t)[0]||null:null;if(row?.updated_at)lastCloudUpdated=row.updated_at;return row;}
+  async function pollCloudChanges(){if(!authSession||!cloudReady||cloudBusy)return;try{const previous=lastCloudUpdated;const remote=await loadCloudState();if(remote?.updated_at&&previous&&remote.updated_at>previous){orders=Array.isArray(remote.orders)?remote.orders:[];localStorage.setItem(STORAGE_KEY,JSON.stringify(orders));if(Array.isArray(remote.technicians))localStorage.setItem('pontoos_tecnicos_v1',JSON.stringify(remote.technicians));renderAll();if(activeView==='profile')renderTechnicians();document.getElementById('cloudIndicator').textContent='Nuvem: atualizado';}}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: reconectando…';}}
+  async function enterWithSession(session){authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();const localOrders=loadOrders(),localTech=currentTechnicians();if(localOrders.length||localTech.length)localStorage.setItem('pontoos_precloud_backup_'+session.user.id,JSON.stringify({orders:localOrders,technicians:localTech,savedAt:new Date().toISOString()}));if(remote){const remoteOrders=Array.isArray(remote.orders)?remote.orders:[];if(localOrders.length && remoteOrders.length && !localStorage.getItem('pontoos_cloud_migrated_'+session.user.id)){const choice=confirm('Encontramos OS neste navegador e na nuvem.\n\nOK = mesclar os registros (sem duplicar IDs).\nCancelar = manter os dados da nuvem neste dispositivo.\n\nSeu backup local continua preservado no navegador.');if(choice){const merged=new Map(remoteOrders.map(o=>[String(o.id),o]));localOrders.forEach(o=>merged.set(String(o.id),o));orders=[...merged.values()];}else orders=remoteOrders;localStorage.setItem('pontoos_cloud_migrated_'+session.user.id,'1');}else orders=remoteOrders.length?remoteOrders:localOrders;if(Array.isArray(remote.technicians)&&remote.technicians.length){const tech=[...new Set([...remote.technicians,...localTech])];localStorage.setItem('pontoos_tecnicos_v1',JSON.stringify(tech));}}else{const hasLocal=localOrders.length||localTech.length;if(hasLocal){if(confirm('Há dados locais neste navegador. Deseja enviar OS e técnicos para sua nova conta na nuvem?')){orders=localOrders;}else{orders=[];localStorage.setItem('pontoos_tecnicos_v1','[]');}}await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians:currentTechnicians(),updated_at:new Date().toISOString()});}localStorage.setItem(STORAGE_KEY,JSON.stringify(orders));cloudReady=true;renderAll();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';if(remote)queueCloudSave();}catch(e){cloudReady=false;document.getElementById('cloudIndicator').textContent='Nuvem: não conectada';showToast('Falha ao carregar a nuvem: '+e.message);}}
+  async function startAuth(){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey||c.publishableKey==='COLE_AQUI_SUA_CHAVE_SB_PUBLISHABLE'){setAuthMode('login');authMessage('O PontoOS ainda não foi configurado pelo administrador. Entre em contato com o suporte da ferramenta.');return;}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;try{if(authMode==='reset'){if(password.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Não foi possível alterar a senha.');localStorage.removeItem(AUTH_KEY);authSession=null;history.replaceState(null,'',location.pathname+location.search);setAuthMode('login');authMessage('Senha alterada. Entre com a nova senha.');return;}else if(authMode==='signup'){const company=document.getElementById('authCompany').value.trim(),responsible=document.getElementById('authResponsible').value.trim();if(!company||!responsible)throw new Error('Informe o nome da oficina e do responsável.');if(password.length<8)throw new Error('A senha deve ter pelo menos 8 caracteres.');const d=await authFetch('signup',{email,password,data:{company_name:company,responsible_name:responsible},email_redirect_to:location.href.split('#')[0]});if(d.access_token)await enterWithSession(d);else authMessage('Cadastro iniciado! Confira seu e-mail e confirme o endereço. Depois volte aqui e entre com sua senha.');}else if(authMode==='recover'){await authFetch('recover?redirect_to='+encodeURIComponent(location.href.split('#')[0]),{email,gotrue_meta_security:{}});authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com as instruções de recuperação.');}else{const d=await authFetch('token?grant_type=password',{email,password});await enterWithSession(d);}}catch(e){authMessage(e.message);}}
+  async function logout(){try{if(authSession?.access_token)await authFetch('logout',{},authSession.access_token);}catch{}authSession=null;cloudReady=false;lastCloudUpdated='';localStorage.removeItem(AUTH_KEY);hideApp();setAuthMode('login');authMessage('Você saiu da sua conta.');}
+  async function restoreAuth(){try{const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.get('type')==='recovery'&&hash.get('access_token')){const token=hash.get('access_token');const rr=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:{apikey:authConfig().publishableKey,Authorization:'Bearer '+token}});const u=await rr.json();if(rr.ok){authSession={access_token:token,refresh_token:hash.get('refresh_token')||'',user:u};hideApp();setAuthMode('reset');authMessage('Link validado. Defina sua nova senha.');return;}}let s=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(s?.refresh_token){const d=await authFetch('token?grant_type=refresh_token',{refresh_token:s.refresh_token});s=d;localStorage.setItem(AUTH_KEY,JSON.stringify(s));}if(s?.access_token&&s?.user){await enterWithSession(s);return;}}catch(e){localStorage.removeItem(AUTH_KEY);}hideApp();setAuthMode('login');}
   let onlineConfig = loadOnlineConfig();
   let onlinePollTimer = null;
   let onlineSessionId = null;
@@ -1875,8 +1925,17 @@ with check (
 );`;
 
   function loadOnlineConfig() {
-    try { return JSON.parse(localStorage.getItem(ONLINE_CONFIG_KEY) || '{}'); }
-    catch (error) { return {}; }
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(ONLINE_CONFIG_KEY) || '{}') || {}; }
+    catch (error) { saved = {}; }
+    return {
+      appUrl: location.href.split('#')[0],
+      supabaseUrl: PONTOOS_SUPABASE_URL,
+      publishableKey: PONTOOS_SUPABASE_PUBLISHABLE_KEY,
+      ...saved,
+      supabaseUrl: PONTOOS_SUPABASE_URL,
+      publishableKey: PONTOOS_SUPABASE_PUBLISHABLE_KEY
+    };
   }
   function saveOnlineConfigLocal(config) {
     onlineConfig = config;
@@ -2386,8 +2445,13 @@ with check (
   });
 
   $('sendChecklistQrBtn').addEventListener('click', createOnlineChecklistRequest);
+  $('authPrimary').addEventListener('click',startAuth);
+  $('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='signup'?'login':'signup'));
+  $('authRecover').addEventListener('click',()=>setAuthMode('recover'));
+  $('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')startAuth()});
+  $('logoutBtn').addEventListener('click',logout);
   $('profileOnlineSetupBtn').addEventListener('click', openOnlineConfig);
-  $('addTechnicianBtn').addEventListener('click',()=>{const v=$('newTechnician').value.trim();if(!v)return;const a=JSON.parse(localStorage.getItem('pontoos_tecnicos_v1')||'[]');if(!a.includes(v))a.push(v);localStorage.setItem('pontoos_tecnicos_v1',JSON.stringify(a));$('newTechnician').value='';renderTechnicians();showToast('Técnico cadastrado.');});
+  $('addTechnicianBtn').addEventListener('click',()=>{const v=$('newTechnician').value.trim();if(!v)return;const a=JSON.parse(localStorage.getItem('pontoos_tecnicos_v1')||'[]');if(!a.includes(v))a.push(v);localStorage.setItem('pontoos_tecnicos_v1',JSON.stringify(a));queueCloudSave();$('newTechnician').value='';renderTechnicians();showToast('Técnico cadastrado.');});
   $('progressBoard').addEventListener('change',e=>{const id=e.target.dataset.progressOrder;if(!id)return;const o=orders.find(x=>x.id===id);if(!o)return;const v=e.target.value;o.progressStatus=v;o.status=v==='Pronto'?'Concluída':v;o.updatedAt=new Date().toISOString();saveOrders();renderProgressBoard();showToast('Andamento atualizado.');});
   $('lookupOrderQrBtn').addEventListener('click', () => startQrCamera('lookup'));
   $('saveOnlineConfigBtn').addEventListener('click', saveOnlineConfigFromForm);
@@ -2446,6 +2510,7 @@ with check (
   $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
   $('entryDate').value = todayISO();
   renderAll();
+  restoreAuth();
   if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
   loadOnlineMobileSessionFromUrl();
 })();
