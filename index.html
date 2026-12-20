@@ -1731,6 +1731,7 @@ module.exports = QRCode;
 (() => {
   const STORAGE_KEY = 'pontoos_ordens_v1'; // chave legada: removida após login; OS ficam somente na nuvem.
   const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Devolvido', 'Cancelada', 'Concluída'];
+  const FINAL_STATUSES = ['Pronto', 'Entregue', 'Devolvido', 'Não aprovado'];
   const displayOrderNumber = n => String(n||'').match(/(\d+)$/)?.[1] || String(n||'');
   const CHECK_STATUS = [
     {value:'pending',label:'Não testado',className:'pending'},
@@ -2416,11 +2417,11 @@ with check (
     const o=orders.find(x=>x.id===id);if(!o)return;
     statusOrderId=id;
     $('statusModalTitle').textContent=o.outputDate?'Alterar status da OS':'Finalizar OS';
-    $('statusOptions').innerHTML=STATUSES.map(v=>'<button type="button" class="btn '+(v===o.status?'btn-primary':'')+'" style="min-height:44px" onclick="window.applyOrderStatus(\''+v+'\')">'+escapeHTML(v)+'</button>').join('');
+    $('statusOptions').innerHTML=FINAL_STATUSES.map(v=>'<button type="button" class="btn '+(v===o.status?'btn-primary':'')+'" style="min-height:44px" onclick="window.applyOrderStatus(\''+v+'\')">'+escapeHTML(v)+'</button>').join('');
     openModal('statusModal');
   };
   window.applyOrderStatus = (v) => {
-    const id=statusOrderId,o=orders.find(x=>x.id===id);if(!o||!STATUSES.includes(v))return;
+    const id=statusOrderId,o=orders.find(x=>x.id===id);if(!o||!FINAL_STATUSES.includes(v))return;
     o.status=v;
     if(['Pronto','Entregue'].includes(v)&&!o.outputDate){o.outputDate=todayISO();o.outputChecklist=Object.fromEntries(allHardwareTests().map(x=>[x.id,'pending']));o.outputChecklistNotes='';}
     o.updatedAt=new Date().toISOString();saveOrders();closeModal('statusModal');openOrderDetail(id);
