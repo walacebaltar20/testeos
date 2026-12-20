@@ -279,6 +279,40 @@
 #authGate .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}#authGate button{border:0;border-radius:9px;padding:12px 16px;font-weight:650;cursor:pointer;background:#2563eb;color:#fff}#authGate button.secondary{background:#eef2f8;color:#334155}#authGate [data-auth-mode="login"] #signupFields{display:none}#authGate .auth-card[data-auth-mode="signup"] #authBack{display:inline-flex!important;align-items:center;gap:6px;margin:0 0 14px!important;padding:8px 11px!important;visibility:visible!important;position:relative;z-index:2}
 #authMessage{min-height:20px;font-size:12px;color:#475569;margin-top:12px;white-space:pre-wrap}
 #cloudIndicator{font-size:11px;color:#64748b;margin-right:8px}
+
+/* Identidade visual clean para o acesso e cadastro PontoOS */
+#authGate{
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(96,165,250,.34),transparent 38%),
+    radial-gradient(ellipse at 82% 78%,rgba(37,99,235,.20),transparent 42%),
+    linear-gradient(135deg,#eaf3ff 0%,#f8fbff 48%,#e8f1ff 100%);
+  justify-content:flex-end;padding:clamp(14px,4vw,56px);
+}
+#authGate:before{
+  content:"PontoOS\\A\\A Sua oficina mais organizada,\\A seu atendimento mais eficiente.\\A\\A ⚙  REPARO  •  TECNOLOGIA  •  GESTÃO";
+  white-space:pre-line;position:absolute;left:clamp(24px,8vw,130px);top:50%;
+  transform:translateY(-50%);width:min(38vw,440px);min-height:390px;
+  display:flex;align-items:center;justify-content:center;text-align:left;
+  padding:30px 24px 30px 0;box-sizing:border-box;
+  color:#17345e;font-size:clamp(19px,2vw,27px);font-weight:650;line-height:1.55;
+  text-shadow:0 1px 0 #ffffffaa;
+  background:
+    radial-gradient(circle at 72% 20%,#60a5fa55 0 2px,transparent 3px),
+    radial-gradient(circle at 78% 25%,#2563eb33 0 75px,transparent 77px),
+    radial-gradient(circle at 65% 72%,#93c5fd55 0 115px,transparent 117px);
+  pointer-events:none;
+}
+#authGate:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:linear-gradient(90deg,#0f3b78,#1684f8,#7dd3fc,#2563eb);
+  opacity:.7;pointer-events:none;
+}
+#authGate .auth-card{position:relative;z-index:1;width:min(100%,470px);max-height:calc(100vh - 36px);overflow:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 70px rgba(30,64,120,.17)}
+@media(max-width:760px){
+  #authGate{justify-content:center;padding:12px}
+  #authGate:before{display:none}
+  #authGate .auth-card{max-height:calc(100vh - 24px);padding:22px}
+}
 </style>
 <div id="authGate"><div class="auth-card" data-auth-mode="login">
   <div style="font-weight:800;color:#2563eb;font-size:13px;letter-spacing:.08em;margin-bottom:18px">PONTOOS · ACESSO SEGURO</div>
