@@ -301,6 +301,25 @@
 @media(max-width:900px){.finance-overview{grid-template-columns:1fr}.finance-overview .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-chart{min-height:145px}}
 @media(max-width:600px){.finance-overview{padding:10px;gap:9px}.finance-overview .stats{gap:6px}.finance-overview .stat-card{padding:9px 8px}.finance-overview .stat-number{font-size:14px}.finance-overview .stat-note{font-size:8px}.finance-history{padding:0 8px 8px}.finance-order-detail{display:none}.quick-profile-menu{right:-4px}}
 
+
+/* Perfil e configurações mais leves; impressão com tipografia mais legível */
+#profileView>.panel>div[style*="padding:20px 24px"]{padding:14px 18px!important}
+#profileView h3{font-size:14px!important}
+#profileView .account-menu{gap:6px;max-width:460px}
+#profileView .account-menu-btn{min-height:46px;padding:8px 11px;border-radius:9px}
+#profileView .account-menu-btn strong{font-size:12px}
+#profileView .account-menu-btn small{font-size:10px}
+#profileView hr{margin:14px 0!important}
+#printArea .print-copy{font-size:10px;line-height:1.42}
+#printArea .print-title{font-size:18px;line-height:1.2}
+#printArea .print-section h3{font-size:9px;padding-bottom:4px;margin-bottom:6px}
+#printArea .print-item{font-size:9.5px;line-height:1.42}
+#printArea .print-item b{font-size:8px}
+#printArea .print-description{font-size:9.5px;line-height:1.42}
+#printArea .print-signatures div{font-size:9px}
+#printArea .print-footer{font-size:8px;line-height:1.4}
+#printArea .print-copy-label{font-size:8.5px}
+
 </style>
 </head>
 <body>
@@ -2782,7 +2801,7 @@ with check (
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
-    data.total = Number(data.total || 0); data.paid = data.paymentStatus === 'paid' ? data.total : 0; data.paymentMethod = data.paymentMethod || 'pix';
+    data.total = Number(data.total || 0); data.paid = data.paymentStatus === 'paid' ? data.total : 0; data.paymentMethod = data.paymentMethod || 'pix'; if(data.paymentStatus==='paid')data.paymentDate=data.entryDate||todayISO();
     data.hardwareChecklist = getHardwareChecklist();
     data.checklistNotes = $('checklistNotes').value.trim();
     
