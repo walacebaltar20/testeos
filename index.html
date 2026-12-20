@@ -2207,7 +2207,7 @@ with check (
       drawQr($('qrTransferCanvas'),mobileUrl);
       $('qrTransferTitle').textContent='Escaneie para abrir no celular';
       $('qrTransferSubtitle').textContent=`${meta.os} · ${meta.device || 'Equipamento não informado'}`;
-      $('qrTransferInstructions').innerHTML=`<strong>Agora é tudo online:</strong><ol><li>Abra a câmera normal do celular e aponte para o QR.</li><li>Toque no link que aparecer para abrir o checklist no navegador.</li><li>Faça os testes e pressione <b>Enviar resultados</b>.</li><li>Esta OS será preenchida automaticamente aqui no computador. Não precisa escanear outro QR.</li></ol><button class="btn btn-small" type="button" id="copyMobileSessionLinkBtn">Copiar link do celular</button><a class="online-link" href="${escapeHTML(mobileUrl)}" target="_blank" rel="noopener">${escapeHTML(mobileUrl)}</a>`;
+      $('qrTransferInstructions').innerHTML='<strong>Como preencher:</strong><ol><li>Abra a câmera do celular e leia o QR Code.</li><li>Faça os testes no checklist de entrada.</li><li>Toque em Enviar resultados.</li><li>O checklist desta OS será atualizado automaticamente no computador.</li></ol>';
       $('qrTransferFootnote').textContent='Mantenha esta OS aberta. A tela do computador consulta o banco online automaticamente e recebe o checklist quando o celular enviar.';
       openModal('qrTransferModal');
       $('copyMobileSessionLinkBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(mobileUrl); showToast('Link copiado.'); } catch { showToast('Não foi possível copiar; use o link exibido abaixo do QR.'); } });
