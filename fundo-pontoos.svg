@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071b49"/><stop offset=".52" stop-color="#073b91"/><stop offset="1" stop-color="#0879df"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#09b8ff" stop-opacity=".85"/><stop offset="1" stop-color="#1455c8" stop-opacity="0"/></linearGradient>
+ <radialGradient id="spot"><stop stop-color="#168bff" stop-opacity=".42"/><stop offset="1" stop-color="#168bff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<ellipse cx="260" cy="110" rx="700" ry="480" fill="url(#spot)"/>
+<ellipse cx="1450" cy="780" rx="620" ry="470" fill="url(#spot)"/>
+<path d="M0 0H530C390 120 270 210 0 300Z" fill="#078fff" opacity=".28"/>
+<path d="M0 0H390C270 110 160 185 0 235Z" fill="url(#glow)" opacity=".8"/>
+<path d="M0 900C350 760 520 840 790 900Z" fill="#06163b" opacity=".48"/>
+<path d="M700 900C1020 770 1200 840 1600 620V900Z" fill="#06163b" opacity=".42"/>
+<path d="M870 900C1170 790 1330 720 1600 565" fill="none" stroke="#16a9ff" stroke-width="2" opacity=".65"/>
+<path d="M0 235C190 150 260 70 390 0" fill="none" stroke="#1bbcff" stroke-width="3" opacity=".7"/>
+<circle cx="1260" cy="160" r="210" fill="none" stroke="#5dbbff" stroke-width="1" opacity=".12"/>
+<circle cx="1260" cy="160" r="280" fill="none" stroke="#5dbbff" stroke-width="1" opacity=".08"/>
+</svg>
