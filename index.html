@@ -526,10 +526,10 @@
         <div class="form-grid">
           <div class="field"><label for="customer">Nome do cliente *</label><input id="customer" name="customer" required placeholder="Ex.: Maria Oliveira" /></div>
           <div class="field"><label for="phone">Telefone / WhatsApp *</label><input id="phone" name="phone" required placeholder="(00) 00000-0000" /></div>
+          <div id="existingCustomerNotice" class="field full hidden" style="grid-column:1/-1;border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px;color:#1e40af"><div id="existingCustomerMessage" style="font-size:12px;margin-bottom:9px"></div><button type="button" class="btn btn-primary" id="fillExistingCustomer">Completar dados do cliente</button><button type="button" class="btn btn-secondary" id="dismissExistingCustomer" style="margin-left:6px">Agora não</button></div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px">
           <button class="btn btn-secondary" type="button" id="chooseSavedCustomer">Adicionar cliente salvo</button>
-          <select id="savedCustomerSelect" class="select-control hidden" aria-label="Selecionar cliente salvo" style="min-width:220px;max-width:100%"><option value="">Selecione um cliente</option></select>
         </div>
         <div class="section-label">Equipamento</div>
         <div class="form-grid">
@@ -566,6 +566,16 @@
       </div>
       <div class="modal-foot"><div class="field-hint">* Campos obrigatórios</div><div class="modal-foot-right"><button class="btn" type="button" data-close="formModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar ordem</button></div></div>
     </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="savedCustomersModal" role="dialog" aria-modal="true" aria-labelledby="savedCustomersTitle">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head"><div><h2 id="savedCustomersTitle">Clientes salvos</h2><p>Pesquise por nome, telefone ou WhatsApp.</p></div><button class="icon-btn" type="button" data-close="savedCustomersModal" aria-label="Fechar">×</button></div>
+    <div class="form-body">
+      <div class="field"><label for="savedCustomerSearch">Pesquisar cliente</label><input id="savedCustomerSearch" type="search" placeholder="Digite nome, número ou qualquer palavra-chave..." autocomplete="off"></div>
+      <div id="savedCustomersResults" style="display:grid;gap:9px;margin-top:16px"></div>
+    </div>
   </div>
 </div>
 
@@ -2662,17 +2672,40 @@ with check (
     $('formTitle').textContent = 'Nova ordem de serviço';
     $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar ordem';
   }
+  function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
+  function renderSavedCustomerResults(){
+    const query=normalizeCustomerSearch($('savedCustomerSearch').value);
+    const records=customerRecords().filter(c=>!query||normalizeCustomerSearch([c.name,c.phone,c.orders,c.lastDate].join(' ')).includes(query));
+    $('savedCustomersResults').innerHTML=records.length?records.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;flex-wrap:wrap"><div style="min-width:0"><strong style="display:block;font-size:13px;color:var(--text)">'+escapeHTML(c.name||'Cliente sem nome')+'</strong><span style="font-size:11px;color:var(--muted)">'+escapeHTML(c.phone||'Sem telefone')+' · '+c.orders+' OS</span></div><button type="button" class="btn btn-primary" data-pick-saved-customer="'+i+'">Selecionar</button></div>').join(''):'<div class="empty">'+(query?'Nenhum cliente encontrado para essa pesquisa.':'Nenhum cliente salvo ainda. Salve uma OS com os dados do cliente primeiro.')+'</div>';
+    $('savedCustomersResults').querySelectorAll('[data-pick-saved-customer]').forEach(btn=>btn.addEventListener('click',()=>{
+      const chosen=records[Number(btn.dataset.pickSavedCustomer)];if(!chosen)return;
+      $('customer').value=chosen.name||'';$('phone').value=chosen.phone||'';
+      $('existingCustomerNotice').classList.add('hidden');closeModal('savedCustomersModal');showToast('Dados do cliente preenchidos.');
+    }));
+  }
   $('chooseSavedCustomer').addEventListener('click',()=>{
-    const select=$('savedCustomerSelect'),records=customerRecords();
-    select.innerHTML='<option value="">Selecione um cliente</option>'+records.map((c,i)=>'<option value="'+i+'">'+escapeHTML(c.name||'Cliente')+' · '+escapeHTML(c.phone||'sem telefone')+'</option>').join('');
-    if(!records.length){showToast('Ainda não há clientes salvos. Salve uma OS com os dados do cliente primeiro.');select.classList.add('hidden');return;}
-    select.classList.toggle('hidden');select.value='';
+    $('savedCustomerSearch').value='';renderSavedCustomerResults();openModal('savedCustomersModal');$('savedCustomerSearch').focus();
   });
-  $('savedCustomerSelect').addEventListener('change',()=>{
-    const c=customerRecords()[$('savedCustomerSelect').value];if(!c)return;
-    $('customer').value=c.name||'';$('phone').value=c.phone||'';
-    $('savedCustomerSelect').classList.add('hidden');showToast('Dados do cliente preenchidos.');
+  $('savedCustomerSearch').addEventListener('input',renderSavedCustomerResults);
+  let detectedSavedCustomer=null;
+  function detectExistingCustomer(){
+    const digits=String($('phone').value||'').replace(/\\D/g,'');
+    const notice=$('existingCustomerNotice');
+    if(digits.length<8){detectedSavedCustomer=null;notice.classList.add('hidden');return;}
+    const match=customerRecords().find(c=>{const saved=String(c.phone||'').replace(/\\D/g,'');return saved.length>=8&&(saved===digits||saved.endsWith(digits)||digits.endsWith(saved));});
+    if(!match){detectedSavedCustomer=null;notice.classList.add('hidden');return;}
+    detectedSavedCustomer=match;
+    $('existingCustomerMessage').textContent='Este WhatsApp já está cadastrado para '+(match.name||'um cliente salvo')+'. Deseja completar os dados automaticamente?';
+    notice.classList.remove('hidden');
+  }
+  $('phone').addEventListener('input',detectExistingCustomer);
+  $('fillExistingCustomer').addEventListener('click',()=>{
+    if(!detectedSavedCustomer)return;
+    $('customer').value=detectedSavedCustomer.name||$('customer').value;
+    $('phone').value=detectedSavedCustomer.phone||$('phone').value;
+    $('existingCustomerNotice').classList.add('hidden');showToast('Dados do cliente preenchidos automaticamente.');
   });
+  $('dismissExistingCustomer').addEventListener('click',()=>{$('existingCustomerNotice').classList.add('hidden');detectedSavedCustomer=null;});
   function createOrder() { resetForm(); openModal('formModal'); $('customer').focus(); }
   function editOrder(id) {
     const order = orders.find(o => o.id === id); if (!order) return;
