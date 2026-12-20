@@ -2584,7 +2584,13 @@ with check (
   $('mobileChecklistModal').addEventListener('click',e=>{if(e.target.matches('[data-close=\"mobileChecklistModal\"]')){if(mobileTestStream)mobileTestStream.getTracks().forEach(t=>t.stop());mobileTestStream=null;}});
 
 
-   document.addEventListener('change',e=>{if(e.target.matches('[data-output-check],[data-output-defect]'))autosaveOutputChecklistField(e.target);});
+   document.addEventListener('change',e=>{
+    if(e.target.matches('[data-output-check]')){
+      const wrap=e.target.closest('.check-item-wrap')?.querySelector('[data-output-defect-wrap]');
+      if(wrap)wrap.classList.toggle('visible',e.target.value==='fail');
+      autosaveOutputChecklistField(e.target);
+    }else if(e.target.matches('[data-output-defect]'))autosaveOutputChecklistField(e.target);
+  });
   document.addEventListener('blur',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes'))autosaveOutputChecklistField(e.target);},true);
   document.addEventListener('input',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes')){const badge=$('outputAutosaveState');if(badge)badge.textContent='Salvando...';}},true);
   $('dashboardSearch').addEventListener('input', renderTables);
