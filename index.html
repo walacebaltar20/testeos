@@ -321,7 +321,7 @@
         <div class="stat-card"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
       </div>
       <section class="panel">
-        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div></div>
+        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Devolvido</option><option>Cancelada</option><option>Concluída</option></select></div></div>
         <div id="dashboardTable"></div>
       </section>
     </section>
@@ -1722,7 +1722,7 @@ module.exports = QRCode;
 <script>
 (() => {
   const STORAGE_KEY = 'pontoos_ordens_v1'; // chave legada: removida após login; OS ficam somente na nuvem.
-  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Devolvido', 'Cancelada'];
+  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Devolvido', 'Cancelada', 'Concluída'];
   const displayOrderNumber = n => String(n||'').match(/(\d+)$/)?.[1] || String(n||'');
   const CHECK_STATUS = [
     {value:'pending',label:'Não testado',className:'pending'},
@@ -1769,7 +1769,7 @@ module.exports = QRCode;
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Aguardando aprovação':'s-aguardando','Concluída':'s-concluida','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
+  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Aguardando aprovação':'s-aguardando','Pronto':'s-concluida','Concluída':'s-concluida','Devolvido':'s-entregue','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
   const statusHTML = (status) => `<span class="status ${statusClass(status)}">${escapeHTML(status)}</span>`;
 
   function loadOrders() { return []; }
@@ -1812,7 +1812,7 @@ module.exports = QRCode;
     $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
     $('statProgress').textContent = orders.filter(o => o.status === 'Em andamento').length;
     $('statWaiting').textContent = orders.filter(o => o.status === 'Aguardando peça').length;
-    $('statDone').textContent = orders.filter(o => ['Concluída','Entregue'].includes(o.status)).length;
+    $('statDone').textContent = orders.filter(o => ['Pronto','Concluída','Entregue','Devolvido'].includes(o.status)).length;
   }
   function orderRows(list) {
     if (!list.length) return `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/></svg></div><strong>Nenhuma ordem por aqui</strong><p>Cadastre sua primeira ordem de serviço para começar.</p><button class="btn btn-primary btn-small" onclick="document.getElementById('newOrderBtn').click()">Criar primeira OS</button></div>`;
