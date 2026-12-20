@@ -306,21 +306,19 @@
 }
 
 
-/* Layout de acesso PontoOS: apresentação fixa ao lado do formulário */
+/* Fundo fotográfico em tela cheia, com apresentação e acesso sobrepostos */
 #authGate{
-  background:linear-gradient(135deg,#eaf1fb 0%,#dbe7f5 100%);
+  background:linear-gradient(90deg,rgba(5,18,38,.38),rgba(5,18,38,.12) 58%,rgba(5,18,38,.28)),url("fundo.png") center center/cover no-repeat;
   display:flex;align-items:center;justify-content:center;padding:28px;
 }
 #authGate .auth-layout{
-  width:min(100%,1120px);display:flex;align-items:stretch;justify-content:center;
-  gap:28px;max-height:calc(100vh - 56px);
+  width:100%;max-width:1320px;min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:space-between;
+  gap:36px;max-height:none;
 }
 #authGate .auth-showcase{
-  flex:1;min-width:0;min-height:590px;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:flex-end;padding:42px;
-  border-radius:22px;color:#fff;
-  background:linear-gradient(180deg,rgba(5,18,38,.08) 10%,rgba(5,18,38,.88) 100%),url("fundo.png") center/cover no-repeat;
-  box-shadow:0 18px 55px rgba(15,35,65,.20);
+  flex:1;min-width:0;min-height:0;position:relative;overflow:visible;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);
+  border-radius:0;color:#fff;background:transparent;box-shadow:none;
 }
 #authGate .auth-showcase h1{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0 0 16px;color:#fff;max-width:620px}
 #authGate .auth-showcase p{font-size:16px;line-height:1.65;color:#f1f5f9;margin:0;max-width:570px}
@@ -344,7 +342,7 @@
 @media(max-width:850px){
   #authGate{padding:14px;align-items:flex-start}
   #authGate .auth-layout{flex-direction:column;gap:14px;max-height:none;width:min(100%,520px)}
-  #authGate .auth-showcase{flex:none;min-height:220px;padding:24px;border-radius:16px}
+  #authGate .auth-showcase{flex:none;min-height:220px;padding:24px;border-radius:0;background:transparent;box-shadow:none}
   #authGate .auth-showcase h1{font-size:28px;margin-bottom:9px}
   #authGate .auth-showcase p{font-size:13px}
   #authGate .auth-card{flex:none;width:100%;max-height:none;padding:22px}
