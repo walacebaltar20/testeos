@@ -2806,10 +2806,18 @@ with check (
   renderAll();
   // Primeiro restaura a autenticação normal; só depois processa o QR público.
   // Isso evita que restoreAuth() reexiba a tela de login por cima do checklist.
-  restoreAuth().then(async () => {
-    if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
-    await loadOnlineMobileSessionFromUrl();
-  });
+  const mobileQrParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (mobileQrParams.has('pontoos-session')) {
+    // QR público não deve iniciar/restaurar autenticação: abre somente o checklist da sessão.
+    document.getElementById('authGate').style.display='none';
+    document.getElementById('appShell').style.display='none';
+    mobilePublicSessionMode=true;
+    loadOnlineMobileSessionFromUrl();
+  } else {
+    restoreAuth().then(() => {
+      if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
+    });
+  }
 })();
 </script>
 </body>
