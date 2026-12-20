@@ -2006,8 +2006,8 @@ module.exports = QRCode;
     $('statWaiting').textContent = orders.filter(o => o.status === 'Aguardando peça').length;
     $('statDone').textContent = orders.filter(o => ['Pronto','Concluída','Entregue'].includes(o.status)).length;
     $('statRejected').textContent = orders.filter(o => {
-      const status = String(o.status || '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
-      return status.includes('nao aprovado') || status === 'devolvido' || status === 'devolucao' || status.includes('nao aprovado/devolucao');
+      const status = String(o.status || '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+      return status.includes('nao aprovado') || status.includes('devolu') || status === 'reprovado' || status === 'reprovada';
     }).length;
   }
   function orderRows(list) {
