@@ -183,7 +183,6 @@
     .online-config-status { font-size:11px; color:#65748a; margin-top:8px; line-height:1.5; }
     .online-session-status { margin-top:9px; color:#64748b; font-size:11px; line-height:1.5; }
     .online-session-status strong { color:#0f766e; }
-    .online-link { display:block; overflow-wrap:anywhere; font-size:11px; color:#2563eb; margin-top:9px; }
     .qr-scanner-body { padding:20px 24px 24px; }
     .qr-video-wrap { background:#111827; border-radius:14px; overflow:hidden; aspect-ratio:4/3; display:grid; place-items:center; }
     .qr-video-wrap video { width:100%; height:100%; object-fit:cover; }
@@ -2210,7 +2209,6 @@ with check (
       $('qrTransferInstructions').innerHTML='<strong>Como preencher:</strong><ol><li>Abra a câmera do celular e leia o QR Code.</li><li>Faça os testes no checklist de entrada.</li><li>Toque em Enviar resultados.</li><li>O checklist desta OS será atualizado automaticamente no computador.</li></ol>';
       $('qrTransferFootnote').textContent='Mantenha esta OS aberta. A tela do computador consulta o banco online automaticamente e recebe o checklist quando o celular enviar.';
       openModal('qrTransferModal');
-      $('copyMobileSessionLinkBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(mobileUrl); showToast('Link copiado.'); } catch { showToast('Não foi possível copiar; use o link exibido abaixo do QR.'); } });
       updateOnlineStatus('QR online criado. Aguardando o celular concluir os testes…');
       onlinePollTimer=setInterval(()=>pollOnlineChecklist(token,config),1800);
       showToast('QR online criado. Escaneie com a câmera do celular.');
