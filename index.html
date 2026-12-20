@@ -430,6 +430,7 @@
         <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/><path d="M4 7v14"/></svg>Ordens de serviço</button>
         <button class="nav-btn" data-view="finance">Lucros e entradas</button>
         <button class="nav-btn" data-view="stock">Estoque</button>
+        <button class="nav-btn" data-view="customers">Clientes</button>
         <button class="nav-btn" data-view="profile">Perfil / Configurações</button>
       </nav>
     </div>
@@ -444,6 +445,11 @@
     </header>
 
     <section id="dashboardView">
+      <div class="stats dashboard-shortcuts">
+        <div class="stat-card" data-dashboard-go="stock" role="button" tabindex="0"><div class="stat-top">Estoque <span class="stat-icon">📦</span></div><div class="stat-number" id="dashStockCount">0</div><div class="stat-note">Peças cadastradas</div></div>
+        <div class="stat-card" data-dashboard-go="finance" role="button" tabindex="0"><div class="stat-top">Lucros <span class="stat-icon">💰</span></div><div class="stat-number" id="dashProfit">R$ 0,00</div><div class="stat-note">Resultado estimado no mês</div></div>
+        <div class="stat-card" data-dashboard-go="customers" role="button" tabindex="0"><div class="stat-top">Clientes <span class="stat-icon">👥</span></div><div class="stat-number" id="dashCustomers">0</div><div class="stat-note">Clientes registrados nas OS</div></div>
+      </div>
       <section class="panel">
         <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Não aprovado/devolução</option></select></div></div>
         <div id="dashboardTable"></div>
@@ -490,6 +496,9 @@
           <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Cadastrar peça</button></div>
         </form><div id="stockList"></div>
       </section>
+    </section>
+    <section id="customersView" class="hidden">
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Clientes</div><div class="panel-subtitle">Clientes identificados automaticamente pelos dados informados nas ordens de serviço.</div></div></div><div id="customersList"></div></section>
     </section>
     <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><h3 style="margin:0 0 4px">Gerenciar conta</h3><p style="font-size:12px;color:#718096;margin:0">Atualize seus dados e mantenha seu acesso protegido.</p></div><span style="font-size:11px;color:#64748b">Conta PontoOS</span></div>
@@ -1983,13 +1992,13 @@ module.exports = QRCode;
   }
   function setView(view) {
     activeView = view;
-    ['dashboard','orders','finance','stock','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
+    ['dashboard','orders','finance','stock','customers','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
     document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === view));
-    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],finance:['Gestão financeira','Lucros e entradas'],stock:['Controle de peças','Estoque'],profile:['Preferências do sistema','Perfil / Configurações']}[view] || ['Organização dos atendimentos','Ordens de serviço'];
+    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],finance:['Gestão financeira','Lucros e entradas'],stock:['Controle de peças','Estoque'],customers:['Relacionamento e cadastro','Clientes'],profile:['Preferências do sistema','Perfil / Configurações']}[view] || ['Organização dos atendimentos','Ordens de serviço'];
     $('pageEyebrow').textContent = meta[0];
     $('pageTitle').textContent = meta[1];
     renderAll();
-    if(view==='profile'){renderTechnicians();renderAccountManager();} if(view==='finance')renderFinance(); if(view==='stock')renderStock();
+    if(view==='profile'){renderTechnicians();renderAccountManager();} if(view==='finance')renderFinance(); if(view==='stock')renderStock(); if(view==='customers')renderCustomers();
   }
   function renderStats() {
     $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
@@ -2028,7 +2037,23 @@ module.exports = QRCode;
     const select=$('technician'); if(select){const current=select.value;select.innerHTML='<option value="">Selecione o técnico</option>'+names.map(n=>`<option>${escapeHTML(n)}</option>`).join('');if(names.includes(current))select.value=current;}
     const list=$('technicianList');if(list)list.innerHTML=names.map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${escapeHTML(n)}</div>`).join('')||'<p class="cell-sub">Nenhum técnico cadastrado.</p>';
   }
-  function renderAll() { renderStats(); renderTables(); }
+  function customerRecords(){
+    const map=new Map();
+    orders.forEach(o=>{const name=String(o.customer||'').trim();const phone=String(o.phone||'').trim();if(!name&&!phone)return;const key=(phone.replace(/\\D/g,'')||name.toLocaleLowerCase('pt-BR'));const current=map.get(key)||{name,phone,orders:0,lastDate:''};current.name=name||current.name;current.phone=phone||current.phone;current.orders++;if((o.entryDate||'')>current.lastDate)current.lastDate=o.entryDate||'';map.set(key,current);});
+    return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  }
+  function renderCustomers(){
+    const list=$('customersList');if(!list)return;const records=customerRecords();
+    list.innerHTML=records.length?'<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone / WhatsApp</th><th>Ordens de serviço</th><th>Última entrada</th></tr></thead><tbody>'+records.map(c=>'<tr><td>'+escapeHTML(c.name||'—')+'</td><td>'+escapeHTML(c.phone||'—')+'</td><td>'+c.orders+'</td><td>'+dateBR(c.lastDate)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente cadastrado. Ao salvar uma OS com os dados do cliente, ele aparecerá automaticamente aqui.</div>';
+  }
+  function renderDashboardShortcuts(){
+    const records=customerRecords();const units=inventory.reduce((n,p)=>n+Number(p.quantity||0),0);
+    const now=new Date();const ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    const income=orders.filter(o=>(o.entryDate||'').startsWith(ym)).reduce((n,o)=>n+Number(o.paid||0),0);
+    const spent=expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((n,e)=>n+Number(e.amount||0),0);
+    $('dashStockCount').textContent=units;$('dashProfit').textContent=money(income-spent);$('dashCustomers').textContent=records.length;
+  }
+  function renderAll() { renderStats(); renderTables(); renderDashboardShortcuts(); if(activeView==='customers')renderCustomers(); }
 
   function allHardwareTests() { return HARDWARE_TESTS.flatMap(group => group.items.map(item => ({...item,group:group.group}))); }
   function checklistStatus(value) { return CHECK_STATUS.find(status => status.value === value) || CHECK_STATUS[0]; }
@@ -2652,7 +2677,7 @@ with check (
       orders.push({id:(window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()), number:nextOrderNumber(), ...data, createdAt:new Date().toISOString()});
       showToast('Ordem de serviço cadastrada.');
     }
-    saveOrders(); closeModal('formModal'); resetForm();
+    saveOrders(); closeModal('formModal'); resetForm(); setView('customers');
   });
 
   function detailItem(label, value, full=false) { return `<div class="detail-block ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value ? escapeHTML(value) : '—'}</div></div>`; }
@@ -2798,6 +2823,7 @@ with check (
   $('stockForm').addEventListener('submit',async e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),quantity:Number($('stockQuantity').value),cost:Number($('stockCost').value),price:Number($('stockPrice').value||0)});try{await saveExtraData();e.target.reset();renderStock();showToast('Peça cadastrada no estoque.');}catch(err){showToast(err.message);}});
   $('stockList').addEventListener('click',async e=>{const b=e.target.closest('[data-stock-delete]');if(!b)return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();}catch(err){showToast(err.message);}});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+  document.querySelectorAll('[data-dashboard-go]').forEach(card=>{const go=()=>setView(card.dataset.dashboardGo);card.addEventListener('click',go);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
   $('newOrderBtn').addEventListener('click', createOrder);
   $('hardwareChecklist').addEventListener('change', event => {
     if (event.target.matches('[data-check-item]')) { paintChecklistSelect(event.target); const wrap=$('hardwareChecklist').querySelector(`[data-defect-wrap="${CSS.escape(event.target.dataset.checkItem)}"]`); if(wrap)wrap.classList.toggle('visible',event.target.value==='fail'); updateChecklistSummary(); }
