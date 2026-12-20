@@ -2090,9 +2090,9 @@ module.exports = QRCode;
   function renderFinance(){
     const select=$('financeMonth');if(!select)return;
     const now=new Date(), options=[];
-    for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=monthKey(d.toISOString().slice(0,7));options.push({key,label:d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})});}
+    for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');options.push({key,label:d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})});}
     const chosen=select.value||options[0].key;select.innerHTML=options.map(o=>'<option value="'+o.key+'">'+o.label+'</option>').join('');select.value=options.some(o=>o.key===chosen)?chosen:options[0].key;
-    const key=select.value,prevDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1),prev=monthKey(prevDate.toISOString().slice(0,7));
+    const key=select.value,prevDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1),prev=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0');
     const income=k=>orders.filter(o=>monthKey(o.entryDate)===k).reduce((sum,o)=>sum+Number(o.paid||0),0);
     const costs=k=>expenses.filter(e=>monthKey(e.date)===k).reduce((sum,e)=>sum+Number(e.amount||0),0);
     const inc=income(key),exp=costs(key),profit=inc-exp,old=income(prev)-costs(prev);
