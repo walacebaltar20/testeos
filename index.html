@@ -281,14 +281,28 @@
 #cloudIndicator{font-size:11px;color:#64748b;margin-right:8px}
 .account-menu{display:flex;flex-direction:column;gap:8px;max-width:520px}
 .account-menu-btn{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer}
-.account-menu-btn>svg{width:21px;height:21px;flex:0 0 21px;color:#2563eb}
-.account-menu-btn>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
-.account-menu-btn strong{font-size:13px;line-height:1.25}
-.account-menu-btn small{font-size:10px;font-weight:400;color:#718096;line-height:1.35}
-.account-menu-btn>b{font-size:21px;font-weight:400;color:#94a3b8}
-.account-menu-primary{background:#eff6ff;border-color:#bfdbfe;color:#174ea6}
-.account-menu-primary>svg,.account-menu-primary>b{color:#2563eb}
-#accountDataModal,#accountSecurityModal{overflow-y:auto;align-items:flex-start;padding:14px}
+.account-menu-btn>svg{width:21px;height:21px;flex:0 0 21px;color:#fff;order:3;margin-left:8px}
+.account-menu-btn>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;order:1}
+.account-menu-btn strong{font-size:13px;line-height:1.3}
+.account-menu-btn small{font-size:11px;font-weight:400;color:rgba(255,255,255,.84);line-height:1.4}
+.account-menu-btn>b{font-size:21px;font-weight:400;color:#fff;order:2}
+.account-menu-btn,.account-menu-primary{background:#2563eb;border:1px solid #1d4ed8;color:#fff;transition:background .15s ease}
+.account-menu-btn:hover,.account-menu-primary:hover{background:#1d4ed8}
+.account-menu-primary>svg,.account-menu-primary>b{color:#fff}
+#accountDataModal,#accountSecurityModal{overflow-y:auto;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#accountSecurityModal>.modal{width:min(520px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;margin:auto;box-sizing:border-box;padding-bottom:22px}
+#accountSecurityModal .modal-head{padding:22px 24px 18px;gap:16px;align-items:flex-start}
+#accountSecurityModal .modal-head>div{min-width:0;flex:1}
+#accountSecurityModal .modal-head h2{font-size:20px;line-height:1.3}
+#accountSecurityModal .modal-head p{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#accountSecurityModal .field{margin:18px 24px 0}
+#accountSecurityModal .field label{display:block;font-size:13px;line-height:1.45;margin-bottom:8px}
+#accountSecurityModal .field input{width:100%;min-height:44px;padding:11px 12px;box-sizing:border-box}
+#accountSecurityModal #accountSendOtp,#accountSecurityModal #accountChangePassword{display:block;width:calc(100% - 48px);min-height:44px;margin:14px 24px 0!important;white-space:normal;line-height:1.4}
+#accountSecurityModal .form-grid{display:grid;grid-template-columns:1fr;gap:14px!important;padding:0;margin:16px 24px 0!important}
+#accountSecurityModal .form-grid .field{margin:0}
+#accountSecurityModal #accountPasswordMessage{margin:14px 24px 0!important;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+
 #accountDataModal>.modal,#accountSecurityModal>.modal{width:min(620px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;margin:auto 0;flex:0 0 auto}
 #accountDataModal .modal-head,#accountSecurityModal .modal-head{padding:16px 18px 13px}
 #accountDataModal .form-grid,#accountSecurityModal .form-grid{padding:15px 18px 0;gap:9px 12px;margin-bottom:10px}
@@ -297,8 +311,13 @@
 #accountDataModal .field input,#accountDataModal .field select,#accountSecurityModal .field input{min-width:0;width:100%;box-sizing:border-box}
 #accountDataModal .modal-head,#accountSecurityModal .modal-head{z-index:3}
 @media(max-width:560px){
- #accountDataModal,#accountSecurityModal{padding:8px}
- #accountDataModal>.modal,#accountSecurityModal>.modal{max-height:calc(100dvh - 16px)}
+ #accountDataModal,#accountSecurityModal{padding:10px}
+ #accountDataModal>.modal,#accountSecurityModal>.modal{max-height:calc(100dvh - 20px)}
+ #accountSecurityModal .modal-head{padding:18px 16px 15px}
+ #accountSecurityModal .field{margin-left:16px;margin-right:16px}
+ #accountSecurityModal #accountSendOtp,#accountSecurityModal #accountChangePassword{width:calc(100% - 32px);margin-left:16px!important;margin-right:16px!important}
+ #accountSecurityModal .form-grid{margin-left:16px!important;margin-right:16px!important}
+ #accountSecurityModal #accountPasswordMessage{margin-left:16px!important;margin-right:16px!important}
  #accountDataModal .form-grid{grid-template-columns:1fr}
  #accountDataModal .form-grid .field[style*="grid-column"]{grid-column:auto!important}
  #accountDataModal .modal-head,#accountSecurityModal .modal-head{padding:14px}
