@@ -1911,6 +1911,7 @@ module.exports = QRCode;
     $(id).classList.add('hidden');
     if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
     if (id === 'qrScanModal') stopQrCamera();
+    if (id === 'mobileChecklistModal' && mobilePublicSessionMode) { mobilePublicSessionMode=false; document.getElementById('authGate').style.display='flex'; document.getElementById('appShell').style.display='none'; }
   }
   function setView(view) {
     activeView = view;
@@ -2083,6 +2084,7 @@ module.exports = QRCode;
   let onlineSessionId = null;
   let mobileOnlineSessionId = null;
   let mobileOnlineConfig = null;
+  let mobilePublicSessionMode = false;
 
   const ONLINE_SQL = `create table if not exists public.pontoos_checklists (
   id text primary key,
@@ -2264,6 +2266,9 @@ with check (
       if (!row || row.status!=='pending') throw new Error('Esta sessão não está mais disponível. Gere um novo QR no computador.');
       mobileOnlineSessionId=sessionId;
       mobileOnlineConfig=config;
+      mobilePublicSessionMode=true;
+      document.getElementById('authGate').style.display='none';
+      document.getElementById('appShell').style.display='none';
       mobileQrSession={t:'PON_REQ',s:sessionId,os:row.payload.os,d:row.payload.d,m:row.payload.m,r:row.payload.r||{},notes:row.payload.notes||''};
       renderMobileChecklist();
       $('mobileChecklistTitle').textContent='Checklist online · '+(row.payload.os||'OS');
