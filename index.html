@@ -388,6 +388,14 @@
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="statusModal" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><div><h2 id="statusModalTitle">Finalizar OS</h2><p>Selecione o novo status da ordem de serviço.</p></div><button class="icon-btn" type="button" data-close="statusModal" aria-label="Fechar">×</button></div>
+    <div class="form-body"><div id="statusOptions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div></div>
+    <div class="modal-foot"><div class="modal-foot-right"><button class="btn" type="button" data-close="statusModal">Cancelar</button></div></div>
+  </div>
+</div>
+
 <div class="modal-backdrop hidden" id="qrTransferModal" role="dialog" aria-modal="true" aria-labelledby="qrTransferTitle">
   <div class="modal">
     <div class="modal-head"><div><h2 id="qrTransferTitle">Checklist pelo celular</h2><p id="qrTransferSubtitle">Envie os dados temporários desta OS para o celular.</p></div><button class="icon-btn" data-close="qrTransferModal" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
@@ -1795,7 +1803,7 @@ module.exports = QRCode;
   function openModal(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
   function closeModal(id) {
     $(id).classList.add('hidden');
-    if (['formModal','detailModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
+    if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
     if (id === 'qrScanModal') stopQrCamera();
   }
   function setView(view) {
@@ -2403,13 +2411,21 @@ with check (
     return `<div class="detail-block full"><div class="detail-label">OS DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-detail-list">${items}</div><label class="detail-label" for="outputChecklistNotes">Observações da saída</label><textarea id="outputChecklistNotes">${escapeHTML(order.outputChecklistNotes||'')}</textarea><button class="btn btn-primary btn-small" type="button" onclick="window.saveOutputChecklist('${order.id}')">Salvar checklist de saída</button></div>`;
   }
   window.saveOutputChecklist=(id)=>{const o=orders.find(x=>x.id===id);if(!o||!o.outputDate)return;const v=o.outputChecklist||{};document.querySelectorAll('[data-output-check]').forEach(e=>v[e.dataset.outputCheck]=e.value);v._defects={...(v._defects||{})};document.querySelectorAll('[data-output-defect]').forEach(e=>{if(e.value.trim())v._defects[e.dataset.outputDefect]=e.value.trim();else delete v._defects[e.dataset.outputDefect];});o.outputChecklist=v;o.outputChecklistNotes=$('outputChecklistNotes')?.value.trim()||'';o.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(id);showToast('Checklist de saída salvo.');};
+  let statusOrderId=null;
   window.changeOrderStatus = (id) => {
     const o=orders.find(x=>x.id===id);if(!o)return;
-    const next=prompt(`Status atual: ${o.status}\n\nEscolha um status:\n${STATUSES.join('\n')}`,o.status);if(next===null)return;
-    const v=STATUSES.find(x=>x.toLocaleLowerCase('pt-BR')===next.trim().toLocaleLowerCase('pt-BR'));if(!v){showToast('Status inválido.');return;}
+    statusOrderId=id;
+    $('statusModalTitle').textContent=o.outputDate?'Alterar status da OS':'Finalizar OS';
+    $('statusOptions').innerHTML=STATUSES.map(v=>'<button type="button" class="btn '+(v===o.status?'btn-primary':'')+'" style="min-height:44px" onclick="window.applyOrderStatus(\''+v+'\')">'+escapeHTML(v)+'</button>').join('');
+    openModal('statusModal');
+  };
+  window.applyOrderStatus = (v) => {
+    const id=statusOrderId,o=orders.find(x=>x.id===id);if(!o||!STATUSES.includes(v))return;
     o.status=v;
     if(['Pronto','Entregue'].includes(v)&&!o.outputDate){o.outputDate=todayISO();o.outputChecklist=Object.fromEntries(allHardwareTests().map(x=>[x.id,'pending']));o.outputChecklistNotes='';}
-    o.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(id);showToast(['Pronto','Entregue'].includes(v)?'OS de saída criada com o mesmo número.':'Status atualizado.');
+    o.updatedAt=new Date().toISOString();saveOrders();closeModal('statusModal');openOrderDetail(id);
+    showToast(['Pronto','Entregue'].includes(v)&&o.outputDate?'Status atualizado; confira a OS de saída.':'Status atualizado.');
+    statusOrderId=null;
   };
   window.deleteOrder = (id) => {
     const order = orders.find(o => o.id === id); if (!order) return;
