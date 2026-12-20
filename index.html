@@ -247,19 +247,19 @@
       body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
       .app,.modal-backdrop,.toast{display:none!important}
       #printArea{display:block!important;color:#111;font-family:Arial,sans-serif;padding:0}
-      .print-copy{height:141mm;box-sizing:border-box;overflow:hidden;padding:2mm 1mm 3mm;border-bottom:1px dashed #777;page-break-inside:avoid}
+      .print-copy{height:141mm;box-sizing:border-box;overflow:hidden;padding:4mm 4mm 3mm;border-bottom:1px dashed #9ca3af;page-break-inside:avoid;color:#172033}
       .print-copy:last-child{border-bottom:0}
-      .print-header{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding-bottom:4px;margin-bottom:5px}
-      .print-title{font-size:15px;font-weight:bold}.print-muted{font-size:8px;color:#555}
-      .print-section{margin:5px 0}.print-section h3{font-size:8px;text-transform:uppercase;border-bottom:1px solid #bbb;padding-bottom:2px;margin:0 0 3px}
-      .print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px}
-      .print-item{font-size:8px;line-height:1.25;overflow-wrap:anywhere}.print-item b{display:block;font-size:7px;color:#555;text-transform:uppercase}
-      .print-description{font-size:8px;white-space:pre-wrap;line-height:1.25}
-      .print-signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:12px}
-      .print-signatures div{text-align:center;border-top:1px solid #333;padding-top:3px;font-size:8px}
-      .print-footer{font-size:7px;color:#555;margin-top:6px}
-      .print-checklist{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 5px}
-      .print-copy-label{font-size:8px;font-weight:bold;text-align:right;margin-bottom:2px;letter-spacing:.5px}
+      .print-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #2563eb;padding-bottom:7px;margin-bottom:8px}
+      .print-title{font-size:17px;font-weight:800;letter-spacing:.2px}.print-muted{font-size:8px;color:#64748b}
+      .print-section{margin:7px 0}.print-section h3{font-size:8px;letter-spacing:.7px;color:#334155;text-transform:uppercase;border-bottom:1px solid #e2e8f0;padding-bottom:3px;margin:0 0 5px}
+      .print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 10px}
+      .print-item{font-size:8.5px;line-height:1.35;overflow-wrap:anywhere;color:#1e293b}.print-item b{display:block;font-size:7px;color:#64748b;text-transform:uppercase;letter-spacing:.35px;margin-bottom:1px}
+      .print-description{font-size:8.5px;white-space:pre-wrap;line-height:1.35}
+      .print-signatures{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:15px}
+      .print-signatures div{text-align:center;border-top:1px solid #94a3b8;padding-top:4px;font-size:8px;color:#475569}
+      .print-footer{font-size:7px;color:#64748b;margin-top:7px}
+      .print-checklist{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 7px}
+      .print-copy-label{font-size:8px;font-weight:700;text-align:right;margin-bottom:3px;letter-spacing:.7px;color:#64748b}
     }
     #printArea{display:none}
   </style>
@@ -2414,8 +2414,24 @@ with check (
   function outputChecklistHTML(order){
     if(!order.outputDate)return '';
     const values=order.outputChecklist||{};
-    const groups=HARDWARE_TESTS.map(group=>`<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint||'')}</span></span><select class="check-select" data-output-check="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-output-defect-wrap="${item.id}"><label>Descreva o defeito</label><textarea data-output-defect="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defect)}</textarea></div></div>`;}).join('')}</div></section>`).join('');
-    return `<div class="detail-block full"><div class="detail-label">CHECKLIST DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-summary"><span class="check-count">Checklist completo da saída</span></div>${groups}<div class="field output-notes"><label for="outputChecklistNotes">Observações da saída</label><textarea id="outputChecklistNotes" rows="4" placeholder="Descreva as condições do equipamento na saída, orientações e observações para o cliente...">${escapeHTML(order.outputChecklistNotes||'')}</textarea></div><div class="detail-actions" style="padding:12px 0 0"><button class="btn btn-small" type="button" onclick="window.createOutputOnlineChecklist('${order.id}')">Gerar QR Code do checklist de saída</button></div></div>`;
+    const groups=HARDWARE_TESTS.map(group=>`<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint||'')}</span></span><select class="check-select" data-output-order-id="${order.id}" data-output-check="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-output-defect-wrap="${item.id}"><label>Descreva o defeito</label><textarea data-output-order-id="${order.id}" data-output-defect="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defect)}</textarea></div></div>`;}).join('')}</div></section>`).join('');
+    return `<div class="detail-block full"><div class="detail-label">CHECKLIST DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-summary"><span class="check-count">Checklist completo da saída</span></div>${groups}<div class="field output-notes"><label for="outputChecklistNotes">Observações da saída</label><small id="outputAutosaveState" class="cell-sub">Salvamento automático ativado</small><textarea id="outputChecklistNotes" data-output-order-id="${order.id}" rows="4" placeholder="Descreva as condições do equipamento na saída, orientações e observações para o cliente...">${escapeHTML(order.outputChecklistNotes||'')}</textarea></div><div class="detail-actions" style="padding:12px 0 0"><button class="btn btn-small" type="button" onclick="window.createOutputOnlineChecklist('${order.id}')">Gerar QR Code do checklist de saída</button></div></div>`;
+  }
+  function autosaveOutputChecklistField(target){
+    const id=target?.dataset?.outputOrderId;
+    const o=orders.find(x=>x.id===id);
+    if(!o||!o.outputDate)return;
+    const v=o.outputChecklist||{};
+    v._defects={...(v._defects||{})};
+    document.querySelectorAll('[data-output-order-id="'+id+'"][data-output-check]').forEach(e=>v[e.dataset.outputCheck]=e.value);
+    document.querySelectorAll('[data-output-order-id="'+id+'"][data-output-defect]').forEach(e=>{if(e.value.trim())v._defects[e.dataset.outputDefect]=e.value.trim();else delete v._defects[e.dataset.outputDefect];});
+    o.outputChecklist=v;
+    const notes=document.querySelector('[data-output-order-id="'+id+'"]#outputChecklistNotes');
+    if(notes)o.outputChecklistNotes=notes.value;
+    o.updatedAt=new Date().toISOString();
+    queueCloudSave();
+    const badge=$('outputAutosaveState');
+    if(badge)badge.textContent='Salvo automaticamente';
   }
   window.saveOutputChecklist=(id)=>{const o=orders.find(x=>x.id===id);if(!o||!o.outputDate)return;const v=o.outputChecklist||{};document.querySelectorAll('[data-output-check]').forEach(e=>v[e.dataset.outputCheck]=e.value);v._defects={...(v._defects||{})};document.querySelectorAll('[data-output-defect]').forEach(e=>{if(e.value.trim())v._defects[e.dataset.outputDefect]=e.value.trim();else delete v._defects[e.dataset.outputDefect];});o.outputChecklist=v;o.outputChecklistNotes=$('outputChecklistNotes')?.value.trim()||'';o.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(id);showToast('Checklist de saída salvo.');};
   window.createOutputOnlineChecklist=async(id)=>{
@@ -2568,7 +2584,10 @@ with check (
   $('mobileChecklistModal').addEventListener('click',e=>{if(e.target.matches('[data-close=\"mobileChecklistModal\"]')){if(mobileTestStream)mobileTestStream.getTracks().forEach(t=>t.stop());mobileTestStream=null;}});
 
 
-   $('dashboardSearch').addEventListener('input', renderTables);
+   document.addEventListener('change',e=>{if(e.target.matches('[data-output-check],[data-output-defect]'))autosaveOutputChecklistField(e.target);});
+  document.addEventListener('blur',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes'))autosaveOutputChecklistField(e.target);},true);
+  document.addEventListener('input',e=>{if(e.target.matches('[data-output-defect],#outputChecklistNotes')){const badge=$('outputAutosaveState');if(badge)badge.textContent='Salvando...';}},true);
+  $('dashboardSearch').addEventListener('input', renderTables);
   $('dashboardStatus').addEventListener('change', renderTables);
   $('ordersSearch').addEventListener('input', renderTables);
   $('ordersStatus').addEventListener('change', renderTables);
