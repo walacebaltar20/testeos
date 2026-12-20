@@ -2776,7 +2776,7 @@ with check (
   }
   window.notifyCustomerWhatsApp = (id) => {
     const order=orders.find(o=>o.id===id);if(!order)return;
-    const phone=String(order.phone||'').replace(/\\D/g,'');
+    let phone=String(order.phone||'').replace(/\\D/g,'');if(phone&&!phone.startsWith('55'))phone='55'+phone;
     if(!phone){showToast('Esta OS não possui telefone do cliente cadastrado.');return;}
     const model=order.brandModel||order.device||'aparelho';
     const osNumber=displayOrderNumber(order.number);
