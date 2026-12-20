@@ -71,6 +71,7 @@
     .stat-icon { display:grid; place-items:center; width:33px; height:33px; border-radius:10px; }
     .stat-icon svg { width:17px; height:17px; }
     .stat-number { font-size:27px; font-weight:780; letter-spacing:-1px; margin-top:12px; }
+    .dashboard-shortcuts .dashboard-entry{background:rgba(22,163,74,.10);border-color:rgba(22,163,74,.25)} .dashboard-shortcuts .dashboard-exit{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.24)} .dashboard-entry .stat-number{color:#15803d}.dashboard-exit .stat-number{color:#dc2626}.dashboard-mini-chart{height:34px;display:flex;align-items:end;gap:5px;margin-top:8px}.dashboard-mini-chart span{flex:1;min-width:4px;border-radius:4px 4px 1px 1px;opacity:.78}.dashboard-entry .dashboard-mini-chart span{background:#16a34a}.dashboard-exit .dashboard-mini-chart span{background:#dc2626}
     .stat-note { color:#9aa5b4; font-size:11px; margin-top:3px; }
     .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 2px 7px rgba(30,50,80,.02); }
     .panel-head { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:20px 21px 15px; }
@@ -447,7 +448,8 @@
     <section id="dashboardView">
       <div class="stats dashboard-shortcuts">
         <div class="stat-card" data-dashboard-go="stock" role="button" tabindex="0"><div class="stat-top">Estoque <span class="stat-icon">📦</span></div><div class="stat-number" id="dashStockCount">0</div><div class="stat-note">Peças cadastradas</div></div>
-        <div class="stat-card" data-dashboard-go="finance" role="button" tabindex="0"><div class="stat-top">Lucros <span class="stat-icon">💰</span></div><div class="stat-number" id="dashProfit">R$ 0,00</div><div class="stat-note">Resultado estimado no mês</div></div>
+        <div class="stat-card dashboard-entry" data-dashboard-go="finance" role="button" tabindex="0"><div class="stat-top">Entrada <span class="stat-icon">↗</span></div><div class="stat-number" id="dashEntry">R$ 0,00</div><div class="dashboard-mini-chart" id="dashEntryChart" aria-label="Gráfico de entradas dos últimos seis meses"></div><div class="stat-note">Recebimentos no mês</div></div>
+        <div class="stat-card dashboard-exit" data-dashboard-go="finance" role="button" tabindex="0"><div class="stat-top">Saída <span class="stat-icon">↘</span></div><div class="stat-number" id="dashExit">R$ 0,00</div><div class="dashboard-mini-chart" id="dashExitChart" aria-label="Gráfico de saídas dos últimos seis meses"></div><div class="stat-note">Despesas no mês</div></div>
         <div class="stat-card" data-dashboard-go="customers" role="button" tabindex="0"><div class="stat-top">Clientes <span class="stat-icon">👥</span></div><div class="stat-number" id="dashCustomers">0</div><div class="stat-note">Clientes registrados nas OS</div></div>
       </div>
       <section class="panel">
@@ -479,6 +481,8 @@
       <section class="panel" style="margin-top:16px"><div class="panel-head"><div><div class="panel-title">Cadastrar despesa</div><div class="panel-subtitle">Registre custos para calcular o resultado mensal.</div></div></div>
         <form id="expenseForm" class="form-grid" style="padding:18px">
           <div class="field"><label for="expenseDescription">Descrição</label><input id="expenseDescription" required placeholder="Ex.: aluguel, fornecedor"></div>
+          <div class="field"><label for="expenseStockItem">Peça do estoque (opcional)</label><select id="expenseStockItem"><option value="">Despesa comum</option></select></div>
+          <div class="field"><label for="expenseStockQty">Quantidade de peças</label><input id="expenseStockQty" type="number" min="1" step="1" value="1"></div>
           <div class="field"><label for="expenseAmount">Valor (R$)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
           <div class="field"><label for="expenseDate">Data</label><input id="expenseDate" type="date" required></div>
           <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Adicionar despesa</button></div>
@@ -2048,10 +2052,13 @@ module.exports = QRCode;
   }
   function renderDashboardShortcuts(){
     const records=customerRecords();const units=inventory.reduce((n,p)=>n+Number(p.quantity||0),0);
-    const now=new Date();const ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-    const income=orders.filter(o=>(o.entryDate||'').startsWith(ym)).reduce((n,o)=>n+Number(o.paid||0),0);
-    const spent=expenses.filter(e=>(e.date||'').startsWith(ym)).reduce((n,e)=>n+Number(e.amount||0),0);
-    $('dashStockCount').textContent=units;$('dashProfit').textContent=money(income-spent);$('dashCustomers').textContent=records.length;
+    const now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    const incomeFor=k=>orders.filter(o=>monthKey(o.entryDate)===k).reduce((n,o)=>n+Number(o.paid||0),0);
+    const expenseFor=k=>expenses.filter(e=>monthKey(e.date)===k).reduce((n,e)=>n+Number(e.amount||0),0);
+    const entry=incomeFor(key),exit=expenseFor(key);
+    $('dashStockCount').textContent=units;$('dashEntry').textContent=money(entry);$('dashExit').textContent=money(exit);$('dashCustomers').textContent=records.length;
+    const bars=(fn,color)=>{const vals=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');vals.push(fn(k));}const max=Math.max(1,...vals);return vals.map((v,i)=>'<span title="'+money(v)+'" style="height:'+Math.max(5,Math.round(v/max*30))+'px"></span>').join('');};
+    $('dashEntryChart').innerHTML=bars(incomeFor);$('dashExitChart').innerHTML=bars(expenseFor);
   }
   function renderAll() { renderStats(); renderTables(); renderDashboardShortcuts(); if(activeView==='customers')renderCustomers(); }
 
@@ -2122,6 +2129,7 @@ module.exports = QRCode;
     const costs=k=>expenses.filter(e=>monthKey(e.date)===k).reduce((sum,e)=>sum+Number(e.amount||0),0);
     const inc=income(key),exp=costs(key),profit=inc-exp,old=income(prev)-costs(prev);
     $('financeIncome').textContent=money(inc);$('financeExpenses').textContent=money(exp);$('financeProfit').textContent=money(profit);
+    const itemSelect=$('expenseStockItem');if(itemSelect){const selected=itemSelect.value;itemSelect.innerHTML='<option value="">Despesa comum</option>'+inventory.map(p=>'<option value="'+p.id+'">'+escapeHTML(p.name)+' · custo '+money(p.cost)+' · estoque '+Number(p.quantity||0)+'</option>').join('');itemSelect.value=inventory.some(p=>p.id===selected)?selected:'';}
     $('financeCompare').textContent='Resultado do mês anterior: '+money(old)+' · Variação: '+money(profit-old);
     $('expenseList').innerHTML=expenses.filter(e=>monthKey(e.date)===key).map(e=>'<div class="table-footer"><span>'+escapeHTML(dateBR(e.date))+' · '+escapeHTML(e.description)+'</span><strong>'+money(e.amount)+' <button class="btn btn-small" type="button" data-expense-delete="'+e.id+'">Excluir</button></strong></div>').join('')||'<div class="empty">Nenhuma despesa cadastrada neste mês.</div>';
   }
@@ -2818,8 +2826,10 @@ with check (
 
   $('financeMonth').addEventListener('change',renderFinance);
   $('expenseDate').value=todayISO();
-  $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();expenses.push({id:crypto.randomUUID(),description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value),date:$('expenseDate').value});try{await saveExtraData();e.target.reset();$('expenseDate').value=todayISO();renderFinance();showToast('Despesa registrada.');}catch(err){showToast(err.message);}});
-  $('expenseList').addEventListener('click',async e=>{const b=e.target.closest('[data-expense-delete]');if(!b)return;expenses=expenses.filter(x=>x.id!==b.dataset.expenseDelete);try{await saveExtraData();renderFinance();}catch(err){showToast(err.message);}});
+  $('expenseStockItem').addEventListener('change',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p){$('expenseDescription').value='Peça: '+p.name;$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);}});
+  $('expenseStockQty').addEventListener('input',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p)$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);});
+  $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const itemId=$('expenseStockItem').value,item=inventory.find(x=>x.id===itemId),qty=item?Math.max(1,Math.floor(Number($('expenseStockQty').value||1))):0;if(item&&Number(item.quantity||0)<qty){showToast('Quantidade insuficiente no estoque.');return;}const amount=Number($('expenseAmount').value);if(item&&Math.abs(amount-Number(item.cost||0)*qty)>0.009){showToast('O valor da peça deve corresponder ao custo unitário multiplicado pela quantidade.');return;}const expense={id:crypto.randomUUID(),description:$('expenseDescription').value.trim(),amount,date:$('expenseDate').value,...(item?{stockItemId:item.id,stockItemName:item.name,stockQuantity:qty,unitCost:Number(item.cost||0)}:{})};expenses.push(expense);if(item)item.quantity=Number(item.quantity||0)-qty;try{await saveExtraData();e.target.reset();$('expenseDate').value=todayISO();$('expenseStockQty').value='1';renderFinance();renderStock();renderDashboardShortcuts();showToast('Saída registrada e estoque atualizado.');}catch(err){expenses=expenses.filter(x=>x.id!==expense.id);if(item)item.quantity+=qty;showToast(err.message);}});
+  $('expenseList').addEventListener('click',async e=>{const b=e.target.closest('[data-expense-delete]');if(!b)return;const removed=expenses.find(x=>x.id===b.dataset.expenseDelete);expenses=expenses.filter(x=>x.id!==b.dataset.expenseDelete);const item=removed?.stockItemId?inventory.find(x=>x.id===removed.stockItemId):null;if(item)item.quantity=Number(item.quantity||0)+Number(removed.stockQuantity||0);try{await saveExtraData();renderFinance();renderStock();renderDashboardShortcuts();}catch(err){if(removed)expenses.push(removed);if(item)item.quantity=Number(item.quantity||0)-Number(removed.stockQuantity||0);showToast(err.message);}});
   $('stockForm').addEventListener('submit',async e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),quantity:Number($('stockQuantity').value),cost:Number($('stockCost').value),price:Number($('stockPrice').value||0)});try{await saveExtraData();e.target.reset();renderStock();showToast('Peça cadastrada no estoque.');}catch(err){showToast(err.message);}});
   $('stockList').addEventListener('click',async e=>{const b=e.target.closest('[data-stock-delete]');if(!b)return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();}catch(err){showToast(err.message);}});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
