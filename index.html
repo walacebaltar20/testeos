@@ -1731,7 +1731,7 @@ module.exports = QRCode;
 (() => {
   const STORAGE_KEY = 'pontoos_ordens_v1'; // chave legada: removida após login; OS ficam somente na nuvem.
   const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Devolvido', 'Cancelada', 'Concluída'];
-  const FINAL_STATUSES = ['Pronto', 'Entregue', 'Devolvido', 'Não aprovado'];
+  const FINAL_STATUSES = ['Pronto', 'Entregue', 'Não aprovado/devolução'];
   const displayOrderNumber = n => String(n||'').match(/(\d+)$/)?.[1] || String(n||'');
   const CHECK_STATUS = [
     {value:'pending',label:'Não testado',className:'pending'},
@@ -2058,10 +2058,15 @@ with check (
       const row=Array.isArray(rows)?rows[0]:null;
       if (!row) return;
       if (row.status==='completed' && row.result) {
-        applyOnlineResults(row.result);
+        if(row.payload?.mode==='output'){
+          const order=orders.find(x=>x.id===row.payload.orderId);
+          if(order){order.outputChecklist={...(row.result.r||{}),_defects:row.result.e||{}};order.outputChecklistNotes=row.result.notes||'';order.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(order.id);showToast('Checklist de saída recebido e salvo na nuvem!');}
+        }else{
+          applyOnlineResults(row.result);
+          updateOnlineStatus('Checklist recebido do celular e preenchido nesta OS. Salve a ordem para registrar os resultados.',true);
+          showToast('Checklist recebido automaticamente do celular!');
+        }
         clearInterval(onlinePollTimer); onlinePollTimer=null;
-        updateOnlineStatus('Checklist recebido do celular e preenchido nesta OS. Salve a ordem para registrar os resultados.',true);
-        showToast('Checklist recebido automaticamente do celular!');
         try { await supabaseRequest(config,sessionId,`pontoos_checklists?id=eq.${encodeURIComponent(sessionId)}`,{method:'DELETE'}); } catch {}
         onlineSessionId=null;
       }
@@ -2408,10 +2413,30 @@ with check (
   function outputChecklistHTML(order){
     if(!order.outputDate)return '';
     const values=order.outputChecklist||{};
-    const items=allHardwareTests().map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="checklist-detail-row"><span>${escapeHTML(item.label)}</span><select class="select-control" data-output-check="${item.id}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select><input data-output-defect="${item.id}" placeholder="Defeito (se houver)" value="${escapeHTML(defect)}"></div>`;}).join('');
-    return `<div class="detail-block full"><div class="detail-label">OS DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-detail-list">${items}</div><label class="detail-label" for="outputChecklistNotes">Observações da saída</label><textarea id="outputChecklistNotes">${escapeHTML(order.outputChecklistNotes||'')}</textarea><button class="btn btn-primary btn-small" type="button" onclick="window.saveOutputChecklist('${order.id}')">Salvar checklist de saída</button></div>`;
+    const groups=HARDWARE_TESTS.map(group=>`<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint||'')}</span></span><select class="check-select" data-output-check="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-output-defect-wrap="${item.id}"><label>Descreva o defeito</label><textarea data-output-defect="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defect)}</textarea></div></div>`;}).join('')}</div></section>`).join('');
+    return `<div class="detail-block full"><div class="detail-label">CHECKLIST DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-summary"><span class="check-count">Checklist completo da saída</span></div>${groups}<label class="detail-label" for="outputChecklistNotes">Observações da saída</label><textarea id="outputChecklistNotes">${escapeHTML(order.outputChecklistNotes||'')}</textarea><div class="detail-actions" style="padding:12px 0 0"><button class="btn btn-primary btn-small" type="button" onclick="window.saveOutputChecklist('${order.id}')">Salvar checklist de saída</button><button class="btn btn-small" type="button" onclick="window.createOutputOnlineChecklist('${order.id}')">Gerar QR Code do checklist de saída</button></div></div>`;
   }
   window.saveOutputChecklist=(id)=>{const o=orders.find(x=>x.id===id);if(!o||!o.outputDate)return;const v=o.outputChecklist||{};document.querySelectorAll('[data-output-check]').forEach(e=>v[e.dataset.outputCheck]=e.value);v._defects={...(v._defects||{})};document.querySelectorAll('[data-output-defect]').forEach(e=>{if(e.value.trim())v._defects[e.dataset.outputDefect]=e.value.trim();else delete v._defects[e.dataset.outputDefect];});o.outputChecklist=v;o.outputChecklistNotes=$('outputChecklistNotes')?.value.trim()||'';o.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(id);showToast('Checklist de saída salvo.');};
+  window.createOutputOnlineChecklist=async(id)=>{
+    const o=orders.find(x=>x.id===id);if(!o||!o.outputDate)return;
+    const config=normalizedOnlineConfig(onlineConfig);
+    if(!onlineConfigValid(config)||location.protocol!=='https:'){showToast('Configure a conexão online antes de gerar o QR.');return;}
+    try{
+      const token=randomSessionId();
+      const payload={mode:'output',orderId:o.id,os:o.number,d:o.device,m:o.brandModel||'',r:o.outputChecklist||{},notes:o.outputChecklistNotes||''};
+      await supabaseRequest(config,token,'pontoos_checklists',{method:'POST',headers:{Prefer:'return=minimal'},body:{id:token,payload,status:'pending'}});
+      if(onlinePollTimer)clearInterval(onlinePollTimer);
+      const mobileUrl=buildMobileSessionUrl(token,config);
+      drawQr($('qrTransferCanvas'),mobileUrl);
+      $('qrTransferTitle').textContent='Checklist de saída · '+displayOrderNumber(o.number);
+      $('qrTransferSubtitle').textContent='Escaneie com o celular para testar o equipamento antes da entrega.';
+      $('qrTransferInstructions').innerHTML='<strong>Como preencher:</strong><ol><li>Abra a câmera do celular e leia o QR Code.</li><li>Faça os testes no mesmo checklist usado na entrada.</li><li>Toque em Enviar resultados.</li><li>O checklist de saída desta OS será atualizado automaticamente na nuvem.</li></ol>';
+      $('qrTransferFootnote').textContent='Mantenha esta tela aberta até o celular enviar os resultados.';
+      openModal('qrTransferModal');
+      onlinePollTimer=setInterval(()=>pollOnlineChecklist(token,config),1800);
+      showToast('QR Code da saída criado.');
+    }catch(error){showToast('Não foi possível gerar o QR: '+error.message);}
+  };
   let statusOrderId=null;
   window.changeOrderStatus = (id) => {
     const o=orders.find(x=>x.id===id);if(!o)return;
@@ -2423,7 +2448,9 @@ with check (
   window.applyOrderStatus = (v) => {
     const id=statusOrderId,o=orders.find(x=>x.id===id);if(!o||!FINAL_STATUSES.includes(v))return;
     o.status=v;
-    if(['Pronto','Entregue'].includes(v)&&!o.outputDate){o.outputDate=todayISO();o.outputChecklist=Object.fromEntries(allHardwareTests().map(x=>[x.id,'pending']));o.outputChecklistNotes='';}
+    if(v==='Pronto'&&!o.outputDate){o.outputDate=todayISO();o.outputChecklist=Object.fromEntries(allHardwareTests().map(x=>[x.id,'pending']));o.outputChecklist._defects={};o.outputChecklistNotes='';}
+    if(v==='Entregue'&&!o.outputDate){o.outputDate=todayISO();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
+    if(v==='Não aprovado/devolução'){o.outputDate=o.outputDate||todayISO();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
     o.updatedAt=new Date().toISOString();saveOrders();closeModal('statusModal');openOrderDetail(id);
     showToast(['Pronto','Entregue'].includes(v)&&o.outputDate?'Status atualizado; confira a OS de saída.':'Status atualizado.');
     statusOrderId=null;
