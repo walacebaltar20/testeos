@@ -2763,9 +2763,18 @@ with check (
       ${detailItem('Problema relatado', order.problem, true)}${detailItem('Diagnóstico técnico', order.diagnosis, true)}${detailItem('Serviço executado / observações', order.service, true)}
       ${checklistDetailHTML(order)}
       <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Valor pago</span><strong>${money(order.paid)}</strong></div><div class="money-line"><span>Saldo restante</span><strong>${money(balance)}</strong></div></div>
-    </div>${outputChecklistHTML(order)}<div class="detail-actions"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')">Editar OS</button><button class="btn btn-small" onclick="window.printOrder('${order.id}','entry')">Imprimir OS entrada</button><button class="btn btn-small" ${order.outputDate?'':'disabled'} onclick="window.printOrder('${order.id}','output')">Imprimir OS de saída</button><button class="btn btn-primary btn-small" onclick="window.changeOrderStatus('${order.id}')">Finalizar OS</button><button class="btn btn-small" style="margin-left:auto;color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir</button></div>`;
+    </div>${outputChecklistHTML(order)}<div class="detail-actions"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')">Editar OS</button><button class="btn btn-small" onclick="window.printOrder('${order.id}','entry')">Imprimir OS entrada</button><button class="btn btn-small" ${order.outputDate?'':'disabled'} onclick="window.printOrder('${order.id}','output')">Imprimir OS de saída</button><button class="btn btn-primary btn-small" onclick="window.changeOrderStatus('${order.id}')">Finalizar OS</button><button class="btn btn-small" style="margin-left:auto;color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir</button></div>${order.status==='Pronto'?`<div style="padding:0 0 14px"><button class="btn btn-primary" style="width:100%;background:#16a34a;border-color:#16a34a" onclick="window.notifyCustomerWhatsApp('${order.id}')">Informar cliente via WhatsApp</button></div>`:''}`;
     openModal('detailModal');
   }
+  window.notifyCustomerWhatsApp = (id) => {
+    const order=orders.find(o=>o.id===id);if(!order)return;
+    const phone=String(order.phone||'').replace(/\\D/g,'');
+    if(!phone){showToast('Esta OS não possui telefone do cliente cadastrado.');return;}
+    const model=order.brandModel||order.device||'aparelho';
+    const osNumber=displayOrderNumber(order.number);
+    const message='Olá, '+(order.customer||'tudo bem')+'! Seu aparelho '+model+' referente à OS '+osNumber+' se encontra pronto para retirada. Agradecemos pela preferência!';
+    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+  };
   window.openOrderDetail = openOrderDetail;
   window.editOrder = editOrder;
   function outputChecklistHTML(order){
