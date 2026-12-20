@@ -306,40 +306,57 @@
 }
 
 
-/* Identidade visual clean para o acesso e cadastro PontoOS */
+/* Layout de acesso PontoOS: apresentação fixa ao lado do formulário */
 #authGate{
-  background-image:linear-gradient(90deg,rgba(8,30,63,.16),rgba(239,246,255,.30) 42%,rgba(239,246,255,.74) 100%),url("data:image/jpeg;base64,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");
-  background-size:cover;background-position:center;background-repeat:no-repeat;
-  justify-content:flex-end;padding:clamp(14px,4vw,56px);
+  background:linear-gradient(135deg,#eaf1fb 0%,#dbe7f5 100%);
+  display:flex;align-items:center;justify-content:center;padding:28px;
 }
-#authGate:before{
-  content:"PontoOS\\A\\A Sua oficina mais organizada,\\A seu atendimento mais eficiente.\\A\\A ⚙  REPARO  •  TECNOLOGIA  •  GESTÃO";
-  white-space:pre-line;position:absolute;left:clamp(24px,8vw,130px);top:50%;
-  transform:translateY(-50%);width:min(38vw,440px);min-height:390px;
-  display:flex;align-items:center;justify-content:center;text-align:left;
-  padding:30px 24px 30px 0;box-sizing:border-box;
-  color:#17345e;font-size:clamp(19px,2vw,27px);font-weight:650;line-height:1.55;
-  text-shadow:0 1px 0 #ffffffaa;
-  background:
-    radial-gradient(circle at 72% 20%,#60a5fa55 0 2px,transparent 3px),
-    radial-gradient(circle at 78% 25%,#2563eb33 0 75px,transparent 77px),
-    radial-gradient(circle at 65% 72%,#93c5fd55 0 115px,transparent 117px);
-  pointer-events:none;
+#authGate .auth-layout{
+  width:min(100%,1120px);display:flex;align-items:stretch;justify-content:center;
+  gap:28px;max-height:calc(100vh - 56px);
 }
-#authGate:after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
-  background:linear-gradient(90deg,#0f3b78,#1684f8,#7dd3fc,#2563eb);
-  opacity:.7;pointer-events:none;
+#authGate .auth-showcase{
+  flex:1;min-width:0;min-height:590px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:42px;
+  border-radius:22px;color:#fff;
+  background:linear-gradient(180deg,rgba(5,18,38,.08) 10%,rgba(5,18,38,.88) 100%),url("fundo.png") center/cover no-repeat;
+  box-shadow:0 18px 55px rgba(15,35,65,.20);
 }
-#authGate .auth-card{position:relative;z-index:1;width:min(100%,470px);max-height:calc(100vh - 36px);overflow:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 70px rgba(30,64,120,.17)}
-@media(max-width:760px){
-  #authGate{justify-content:center;padding:12px}
-  #authGate:before{display:none}
-  #authGate{background-image:linear-gradient(rgba(239,246,255,.70),rgba(239,246,255,.78)),url("data:image/jpeg;base64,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");background-position:center;background-size:cover}
-  #authGate .auth-card{max-height:calc(100vh - 24px);padding:22px}
+#authGate .auth-showcase h1{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0 0 16px;color:#fff;max-width:620px}
+#authGate .auth-showcase p{font-size:16px;line-height:1.65;color:#f1f5f9;margin:0;max-width:570px}
+#authGate .auth-showcase .showcase-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;color:#bfdbfe;margin-bottom:14px}
+#authGate .auth-card{
+  flex:0 0 440px;width:440px;max-width:100%;max-height:calc(100vh - 56px);
+  overflow-y:auto;box-sizing:border-box;background:#fff;border:1px solid #e5e9f2;
+  border-radius:18px;padding:28px;box-shadow:0 18px 60px rgba(23,37,84,.12);
+}
+#authGate h2{margin:0 0 7px;font-size:23px;color:#172033}
+#authGate p{color:#64748b;font-size:13px;line-height:1.55}
+#authGate .auth-field{display:block;margin:13px 0}
+#authGate label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#475569}
+#authGate input{width:100%;padding:12px;border:1px solid #d9dfeb;border-radius:9px;font:inherit;font-size:14px;box-sizing:border-box}
+#authGate .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+#authGate button{border:0;border-radius:9px;padding:12px 16px;font-weight:650;cursor:pointer;background:#2563eb;color:#fff}
+#authGate button.secondary{background:#eef2f8;color:#334155}
+#authGate [data-auth-mode="login"] #signupFields{display:none}
+#authGate .auth-card[data-auth-mode="signup"] #authBack{display:inline-flex!important;align-items:center;gap:6px;margin:0 0 14px!important;padding:8px 11px!important;visibility:visible!important;position:relative;z-index:2}
+#authMessage{min-height:20px;font-size:12px;color:#475569;margin-top:12px;white-space:pre-wrap}
+@media(max-width:850px){
+  #authGate{padding:14px;align-items:flex-start}
+  #authGate .auth-layout{flex-direction:column;gap:14px;max-height:none;width:min(100%,520px)}
+  #authGate .auth-showcase{flex:none;min-height:220px;padding:24px;border-radius:16px}
+  #authGate .auth-showcase h1{font-size:28px;margin-bottom:9px}
+  #authGate .auth-showcase p{font-size:13px}
+  #authGate .auth-card{flex:none;width:100%;max-height:none;padding:22px}
 }
 </style>
-<div id="authGate"><div class="auth-card" data-auth-mode="login">
+<div id="authGate"><div class="auth-layout">
+  <section class="auth-showcase" aria-label="Conheça o PontoOS">
+    <div class="showcase-kicker">PONTOOS · GESTÃO INTELIGENTE</div>
+    <h1>Sua assistência técnica organizada em um só lugar.</h1>
+    <p>Gerencie ordens de serviço, acompanhe equipamentos, organize sua equipe e mantenha os checklists sincronizados na nuvem. Mais controle para sua oficina, do recebimento à entrega.</p>
+  </section>
+  <div class="auth-card" data-auth-mode="login">
   <div style="font-weight:800;color:#2563eb;font-size:13px;letter-spacing:.08em;margin-bottom:18px">PONTOOS · ACESSO SEGURO</div>
   <button id="authBack" class="secondary" type="button" style="display:none;margin:0 0 14px;padding:8px 11px">← Voltar</button>
   <h2 id="authTitle">Entrar no PontoOS</h2><p id="authIntro">Entre com seu e-mail para acessar suas ordens de serviço em qualquer dispositivo.</p>
@@ -381,7 +398,7 @@
       <button type="button" id="authTermsClose" style="margin-top:12px">Fechar termos</button>
     </div>
   </div>
-</div></div>
+</div></div></div>
 
 <div class="app" id="appShell" style="display:none">
   <aside class="sidebar">
