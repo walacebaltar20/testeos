@@ -320,6 +320,7 @@
         <div class="stat-card"><div class="stat-top">Em andamento <span class="stat-icon" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/></svg></span></div><div class="stat-number" id="statProgress">0</div><div class="stat-note">Em manutenção ou análise</div></div>
         <div class="stat-card"><div class="stat-top">Aguardando peça <span class="stat-icon" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg></span></div><div class="stat-number" id="statWaiting">0</div><div class="stat-note">Dependem de peça ou aprovação</div></div>
         <div class="stat-card"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
+        <div class="stat-card"><div class="stat-top">Não aprovado / devolução <span class="stat-icon" style="background:#fee2e2;color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div><div class="stat-number" id="statRejected" style="color:#dc2626">0</div><div class="stat-note">Aparelhos não aprovados ou devolvidos</div></div>
       </div>
       <section class="panel">
         <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Não aprovado/devolução</option></select></div></div>
@@ -1822,7 +1823,11 @@ module.exports = QRCode;
     $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
     $('statProgress').textContent = orders.filter(o => o.status === 'Em andamento').length;
     $('statWaiting').textContent = orders.filter(o => o.status === 'Aguardando peça').length;
-    $('statDone').textContent = orders.filter(o => ['Pronto','Concluída','Entregue','Devolvido'].includes(o.status)).length;
+    $('statDone').textContent = orders.filter(o => ['Pronto','Concluída','Entregue'].includes(o.status)).length;
+    $('statRejected').textContent = orders.filter(o => {
+      const status = String(o.status || '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+      return status.includes('nao aprovado') || status === 'devolvido' || status === 'devolucao' || status.includes('nao aprovado/devolucao');
+    }).length;
   }
   function orderRows(list) {
     if (!list.length) return `<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/></svg></div><strong>Nenhuma ordem por aqui</strong><p>Cadastre sua primeira ordem de serviço para começar.</p><button class="btn btn-primary btn-small" onclick="document.getElementById('newOrderBtn').click()">Criar primeira OS</button></div>`;
