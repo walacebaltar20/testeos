@@ -2348,7 +2348,8 @@ with check (
     }
   }
   function currentFormMeta() {
-    const os = editingId ? (orders.find(order => order.id === editingId)?.number || 'OS em edição') : nextOrderNumber();
+    const rawNumber = editingId ? (orders.find(order => order.id === editingId)?.number || '') : nextOrderNumber();
+    const os = rawNumber ? (typeof displayOrderNumber === 'function' ? displayOrderNumber(rawNumber) : String(rawNumber).replace(/^OS-\\d{4}-/i,'')) : 'OS';
     return {os, customer:$('customer').value.trim(), device:$('device').value.trim(), model:$('brandModel').value.trim()};
   }
   function createChecklistRequestOffline() {
