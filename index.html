@@ -122,6 +122,23 @@
     .icon-btn { border:0; background:#f4f6f9; color:#758397; border-radius:9px; width:32px; height:32px; display:grid; place-items:center; }
     .icon-btn svg { width:17px; height:17px; }
     .form-body { padding:20px 24px 24px; }
+    #formModal .form-body{padding-top:12px}
+    #formModal .section-label{margin:7px 0 8px!important}
+    #formModal .form-grid{gap:8px 12px;margin-bottom:11px}
+    #formModal .field label{margin-bottom:4px}
+    #formModal .field input,#formModal .field select,#formModal .field textarea{padding:8px 10px}
+    #formModal .field textarea{min-height:58px}
+    #formModal .checklist-group{padding:9px;margin-bottom:7px}
+    #formModal .checklist-intro{margin-bottom:7px}
+    #formModal .checklist-summary{margin-bottom:7px}
+    #detailModal .detail-grid{gap:8px;padding:12px 18px}
+    #detailModal .detail-block{padding:9px;border-radius:9px}
+    #detailModal .detail-actions{padding:0 18px 16px}
+    .detail-actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .detail-action-column{display:flex;flex-direction:column;gap:7px;min-width:0}
+    .detail-action-column .btn{width:100%;justify-content:center;white-space:normal}
+    .detail-actions-grid .detail-delete{grid-column:1/-1;justify-self:end}
+    #ordersTable .stock-icon-action svg{width:20px;height:20px}
     .section-label { color:#7c8a9d; text-transform:uppercase; letter-spacing:.8px; font-size:10px; font-weight:800; margin:4px 0 13px; }
     .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 14px; margin-bottom:20px; }
     .field { min-width:0; }
@@ -474,7 +491,7 @@
     </section>
     <section id="financeView" class="hidden">
       <section class="panel">
-        <div class="panel-head"><div><div class="panel-title">Caixa</div><div class="panel-subtitle">Acompanhe recebimentos das OS, despesas e resultado mensal.</div></div><select id="financeMonth" class="select-control" aria-label="Mês para análise"></select></div>
+        <div class="panel-head"><div><div class="panel-title">Caixa</div><div class="panel-subtitle">Acompanhe recebimentos das OS, despesas e resultado mensal.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="financeMonth" class="select-control" aria-label="Mês para análise"></select><select id="financePaymentFilter" class="select-control" aria-label="Filtrar entradas por forma de pagamento"><option value="all">Todas as formas</option><option value="pix">Pix</option><option value="card">Cartão</option><option value="cash">Dinheiro</option></select></div></div>
         <div class="stats" style="padding:16px">
           <div class="stat-card"><div class="stat-top">Valores recebidos</div><div class="stat-number" id="financeIncome">R$ 0,00</div><div class="stat-note">Pagamentos registrados nas OS</div></div>
           <div class="stat-card"><div class="stat-top">Despesas cadastradas</div><div class="stat-number" id="financeExpenses">R$ 0,00</div><div class="stat-note">Despesas informadas manualmente</div></div>
@@ -542,9 +559,7 @@
           <div class="field"><label for="status">Status</label><select id="status" name="status"><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Concluída</option><option>Entregue</option><option>Cancelada</option></select></div>
           <div class="field"><label for="technician">Técnico responsável</label><select id="technician" name="technician"><option value="">Selecione o técnico</option></select></div>
           <div class="field full"><label for="problem">Problema relatado pelo cliente *</label><textarea id="problem" name="problem" required placeholder="Descreva o defeito informado pelo cliente..."></textarea></div>
-          <div class="field full"><label for="diagnosis">Diagnóstico técnico</label><textarea id="diagnosis" name="diagnosis" placeholder="Informe o que foi identificado na avaliação..."></textarea></div>
-          <div class="field full"><label for="service">Serviço executado / observações</label><textarea id="service" name="service" placeholder="Descreva o reparo, peças utilizadas e observações..."></textarea></div>
-        </div>
+                  </div>
         <div class="section-label">Checklist de hardware</div>
         <div class="checklist-intro">
           <div class="checklist-help">Envie a OS por QR Code para abrir o checklist no navegador do celular. Os resultados voltam automaticamente para esta tela pela internet, sem precisar escanear um segundo QR.</div>
@@ -556,11 +571,7 @@
         <div class="checklist-summary" id="checklistSummary" aria-live="polite"></div>
         <div id="hardwareChecklist"></div>
         <div class="field checklist-note"><label for="checklistNotes">Observações dos testes</label><textarea id="checklistNotes" name="checklistNotes" placeholder="Detalhe ruídos, falhas intermitentes, peças danificadas ou outros pontos observados..."></textarea></div>
-        <div class="section-label" style="margin-top:22px">Valores</div>
-        <div class="form-grid" style="margin-bottom:0">
-          <div class="field"><label for="total">Valor total (R$)</label><input id="total" name="total" type="number" min="0" step="0.01" placeholder="0,00" /></div>
-          <div class="field"><label for="paid">Valor pago (R$)</label><input id="paid" name="paid" type="number" min="0" step="0.01" placeholder="0,00" /></div>
-        </div>
+        <div class="section-label" style="margin-top:12px">Pagamento</div><div class="form-grid" style="margin-bottom:0"><div class="field"><label for="total">Valor total (R$)</label><input id="total" name="total" type="number" min="0" step="0.01" placeholder="0,00" /></div><div class="field"><label for="paymentStatus">Situação</label><select id="paymentStatus" name="paymentStatus"><option value="unpaid">Não pago</option><option value="paid">Pago</option></select></div><div class="field full"><label for="paymentMethod">Forma de pagamento</label><select id="paymentMethod" name="paymentMethod"><option value="pix">Pix</option><option value="card">Cartão</option><option value="cash">Dinheiro</option></select></div></div>
       </div>
       <div class="modal-foot"><div class="field-hint">* Campos obrigatórios</div><div class="modal-foot-right"><button class="btn" type="button" data-close="formModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar ordem</button></div></div>
     </form>
@@ -2155,7 +2166,7 @@ module.exports = QRCode;
     for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');options.push({key,label:d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})});}
     const chosen=select.value||options[0].key;select.innerHTML=options.map(o=>'<option value="'+o.key+'">'+o.label+'</option>').join('');select.value=options.some(o=>o.key===chosen)?chosen:options[0].key;
     const key=select.value,prevDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1),prev=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0');
-    const income=k=>orders.filter(o=>monthKey(o.entryDate)===k).reduce((sum,o)=>sum+Number(o.paid||0),0);
+    const method=$('financePaymentFilter')?.value||'all';const income=k=>orders.filter(o=>monthKey(o.entryDate)===k&&(o.paymentStatus?o.paymentStatus==='paid':Number(o.paid||0)>0)&&(method==='all'||(o.paymentMethod||'pix')===method)).reduce((sum,o)=>sum+Number(o.paid||0),0);
     const costs=k=>expenses.filter(e=>monthKey(e.date)===k).reduce((sum,e)=>sum+Number(e.amount||0),0);
     const inc=income(key),exp=costs(key),profit=inc-exp,old=income(prev)-costs(prev);
     $('financeIncome').textContent=money(inc);$('financeExpenses').textContent=money(exp);$('financeProfit').textContent=money(profit);
@@ -2737,7 +2748,7 @@ with check (
     resetForm(); editingId = id;
     $('formTitle').textContent = `Editar ${order.number}`;
     $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar alterações';
-    Object.keys(order).forEach(key => { const field = $(key); if (field && field.name) field.value = order[key] ?? ''; });
+    Object.keys(order).forEach(key => { const field = $(key); if (field && field.name) field.value = order[key] ?? ''; }); $('paymentStatus').value=order.paymentStatus||(Number(order.paid||0)>=Number(order.total||0)&&Number(order.total||0)>0?'paid':'unpaid'); $('paymentMethod').value=order.paymentMethod||'pix';
     renderHardwareChecklist(order.hardwareChecklist || {});
     $('checklistNotes').value = order.checklistNotes || '';
     closeModal('detailModal'); openModal('formModal');
@@ -2746,10 +2757,10 @@ with check (
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData.entries());
-    data.total = Number(data.total || 0); data.paid = Number(data.paid || 0);
+    data.total = Number(data.total || 0); data.paid = data.paymentStatus === 'paid' ? data.total : 0; data.paymentMethod = data.paymentMethod || 'pix';
     data.hardwareChecklist = getHardwareChecklist();
     data.checklistNotes = $('checklistNotes').value.trim();
-    if (data.paid > data.total && data.total > 0) { showToast('O valor pago não pode ser maior que o valor total.'); $('paid').focus(); return; }
+    
     if (editingId) {
       const index = orders.findIndex(o => o.id === editingId);
       if (index >= 0) orders[index] = {...orders[index], ...data, updatedAt:new Date().toISOString()};
@@ -2773,7 +2784,7 @@ with check (
       ${detailItem('Equipamento', order.device)}${detailItem('Marca / modelo', order.brandModel)}
       ${detailItem('Nº de série / IMEI', order.serial)}${detailItem('Acessórios recebidos', order.accessories)}
       ${detailItem('Data de entrada', dateBR(order.entryDate))}
-      ${detailItem('Problema relatado', order.problem, true)}${detailItem('Diagnóstico técnico', order.diagnosis, true)}${detailItem('Serviço executado / observações', order.service, true)}
+      ${detailItem('Problema relatado', order.problem, true)}
       ${checklistDetailHTML(order)}
       <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Valor pago</span><strong>${money(order.paid)}</strong></div><div class="money-line"><span>Saldo restante</span><strong>${money(balance)}</strong></div></div>
     </div>${outputChecklistHTML(order)}<div class="detail-actions"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')">Editar OS</button><button class="btn btn-small" onclick="window.printOrder('${order.id}','entry')">Imprimir OS entrada</button><button class="btn btn-small" ${order.outputDate?'':'disabled'} onclick="window.printOrder('${order.id}','output')">Imprimir OS de saída</button><button class="btn btn-primary btn-small" onclick="window.changeOrderStatus('${order.id}')">Finalizar OS</button><button class="btn btn-small" style="margin-left:auto;color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir</button></div>${order.status==='Pronto'?`<div style="padding:0 0 14px"><button class="btn btn-primary" style="width:100%;background:#16a34a;border-color:#16a34a" onclick="window.notifyCustomerWhatsApp('${order.id}')">Informar cliente via WhatsApp</button></div>`:''}`;
@@ -2906,7 +2917,7 @@ with check (
     reader.readAsText(file);
   }
 
-  $('financeMonth').addEventListener('change',renderFinance);
+  $('financeMonth').addEventListener('change',renderFinance);$('financePaymentFilter').addEventListener('change',renderFinance);
   $('expenseDate').value=todayISO();
   $('expenseStockItem').addEventListener('change',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p){$('expenseDescription').value='Peça: '+p.name;$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);}});
   $('expenseStockQty').addEventListener('input',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p)$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);});
