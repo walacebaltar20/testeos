@@ -366,35 +366,14 @@
       <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"> <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Não aprovado/devolução</option></select></div></div><div id="ordersTable"></div></section>
     </section>
     <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px">
-<h3 style="margin:0 0 8px">Gerenciar conta</h3>
-<p style="font-size:12px;color:#718096;line-height:1.6">Consulte e atualize os dados usados no cadastro da sua oficina. Sua senha atual nunca é exibida.</p>
-<div class="form-grid" style="margin-top:16px">
-<div class="field"><label for="accountCompany">Razão Social</label><input id="accountCompany" autocomplete="organization"></div>
-<div class="field"><label for="accountEmail">E-mail da conta</label><input id="accountEmail" type="email" autocomplete="email" readonly></div>
-<div class="field"><label for="accountWhatsapp">WhatsApp</label><input id="accountWhatsapp" type="tel" inputmode="tel"></div>
-<div class="field"><label for="accountDocumentType">Tipo de documento</label><select id="accountDocumentType"><option value="CNPJ">CNPJ</option><option value="CPF">CPF</option></select></div>
-<div class="field"><label for="accountDocument">CNPJ ou CPF</label><input id="accountDocument" inputmode="numeric"></div>
-<div class="field"><label for="accountPartnerCode">Código de parceiro</label><input id="accountPartnerCode"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><h3 style="margin:0 0 4px">Gerenciar conta</h3><p style="font-size:12px;color:#718096;margin:0">Atualize seus dados e mantenha seu acesso protegido.</p></div><span style="font-size:11px;color:#64748b">Conta PontoOS</span></div>
+<div class="form-grid" style="gap:12px">
+<button class="btn btn-primary" type="button" id="openAccountData" style="min-height:64px;text-align:left;padding:12px 16px;background:#2563eb;border-color:#2563eb"><strong style="display:block">Atualizar dados cadastrais</strong><span style="display:block;font-size:11px;font-weight:400;opacity:.9;margin-top:3px">Razão social, e-mail, WhatsApp e documento</span></button>
+<button class="btn" type="button" id="openAccountSecurity" style="min-height:64px;text-align:left;padding:12px 16px;border:1px solid var(--line);background:var(--surface)"><strong style="display:block">Segurança</strong><span style="display:block;font-size:11px;font-weight:400;color:#718096;margin-top:3px">Alterar senha com código enviado ao e-mail</span></button>
 </div>
-<button class="btn btn-primary" type="button" id="accountSaveProfile">Salvar dados cadastrais</button>
-<div id="accountProfileMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<h3 style="margin:0 0 8px">Alterar e-mail</h3>
-<p style="font-size:12px;color:#718096;line-height:1.6">Enviaremos uma confirmação para validar o novo endereço. A alteração só será concluída após a confirmação solicitada pelo serviço de autenticação.</p>
-<div class="field" style="max-width:420px;margin:12px 0"><label for="accountNewEmail">Novo e-mail</label><input id="accountNewEmail" type="email" autocomplete="email" placeholder="novoemail@exemplo.com"></div>
-<button class="btn" type="button" id="accountChangeEmail">Enviar confirmação de e-mail</button>
-<div id="accountEmailMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<h3 style="margin:0 0 8px">Alterar senha</h3>
-<p style="font-size:12px;color:#718096;line-height:1.6">Por segurança, confirme sua senha atual e informe a nova senha.</p>
-<div class="form-grid" style="margin-top:12px">
-<div class="field"><label for="accountCurrentPassword">Senha atual</label><input id="accountCurrentPassword" type="password" autocomplete="current-password"></div>
-<div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password"></div>
-<div class="field"><label for="accountConfirmPassword">Confirme a nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password"></div>
-</div>
-<button class="btn btn-primary" type="button" id="accountChangePassword">Atualizar senha</button>
-<div id="accountPasswordMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<div id="accountDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountDataTitle"><div class="modal" style="max-width:620px;width:calc(100% - 24px);max-height:88vh;overflow:auto"><div class="modal-head"><div><h2 id="accountDataTitle">Dados cadastrais</h2><p>Edite as informações da sua oficina.</p></div><button class="btn btn-small" type="button" id="closeAccountData">Fechar</button></div><div class="form-grid" style="gap:10px"><div class="field"><label for="accountCompany">Razão Social</label><input id="accountCompany" autocomplete="organization"></div><div class="field"><label for="accountEmail">E-mail atual</label><input id="accountEmail" type="email" readonly></div><div class="field"><label for="accountWhatsapp">WhatsApp</label><input id="accountWhatsapp" type="tel" inputmode="tel"></div><div class="field"><label for="accountDocumentType">Tipo de documento</label><select id="accountDocumentType"><option value="CNPJ">CNPJ</option><option value="CPF">CPF</option></select></div><div class="field"><label for="accountDocument">CNPJ ou CPF</label><input id="accountDocument" inputmode="numeric"></div><div class="field"><label for="accountPartnerCode">Código de parceiro</label><input id="accountPartnerCode"></div><div class="field" style="grid-column:1/-1"><label for="accountNewEmail">Novo e-mail (opcional)</label><input id="accountNewEmail" type="email" autocomplete="email" placeholder="novoemail@exemplo.com"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" type="button" id="accountSaveProfile">Salvar dados</button><button class="btn" type="button" id="accountChangeEmail">Solicitar alteração de e-mail</button></div><div id="accountProfileMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div><div id="accountEmailMessage" style="font-size:12px;margin-top:5px;color:#475569" role="status"></div></div></div>
+<div id="accountSecurityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountSecurityTitle"><div class="modal" style="max-width:480px;width:calc(100% - 24px)"><div class="modal-head"><div><h2 id="accountSecurityTitle">Segurança da conta</h2><p>Enviaremos um código para <strong id="accountSecurityEmail"></strong>.</p></div><button class="btn btn-small" type="button" id="closeAccountSecurity">Fechar</button></div><div class="field"><label for="accountOtpCode">Código recebido por e-mail</label><input id="accountOtpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Digite o código"></div><button class="btn" type="button" id="accountSendOtp" style="margin-top:8px">Enviar código para meu e-mail</button><div class="form-grid" style="gap:10px;margin-top:12px"><div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label for="accountConfirmPassword">Confirmar nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password"></div></div><button class="btn btn-primary" type="button" id="accountChangePassword" style="margin-top:12px">Confirmar código e atualizar senha</button><div id="accountPasswordMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div></div></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><div class="form-grid"><div class="field"><label for="newTechnician">Nome do técnico</label><input id="newTechnician" placeholder="Nome do técnico"></div><div class="field" style="align-self:end"><button class="btn btn-primary" type="button" id="addTechnicianBtn">Adicionar técnico</button></div></div><div id="technicianList"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Conta e acesso</h3><p style="font-size:12px;color:#718096;line-height:1.6">Encerre sua sessão para sair desta oficina ou entrar com outra conta. Seus dados sincronizados permanecem salvos na nuvem.</p><button class="btn" type="button" id="profileLogoutBtn" style="border:1px solid #dc2626;color:#b91c1c;background:#fff">Sair da conta</button></div></section></section>
 </main>
 </div>
@@ -1989,7 +1968,7 @@ module.exports = QRCode;
     $('accountDocument').value=m.document_number||'';
     $('accountPartnerCode').value=m.partner_code||'';
     ['accountProfileMessage','accountEmailMessage','accountPasswordMessage'].forEach(id=>$(id).textContent='');
-    $('accountCurrentPassword').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
+    $('accountOtpCode').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
   }
   async function saveAccountProfile(){
     const m={...(authSession.user.user_metadata||{})};
@@ -2015,17 +1994,25 @@ module.exports = QRCode;
     if(d.user){authSession.user=d.user;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));}
     $('accountEmailMessage').textContent='Solicitação enviada. Confira sua caixa de entrada e siga a confirmação enviada pelo serviço de autenticação. O e-mail só muda após a confirmação.';
   }
+  async function sendAccountPasswordOtp(){
+    const email=authSession?.user?.email;if(!email)throw new Error('Não foi possível identificar o e-mail da conta.');
+    const r=await fetch(authConfig().supabaseUrl+'/auth/v1/otp',{method:'POST',headers:authHeaders(),body:JSON.stringify({email,create_user:false})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||'Não foi possível enviar o código.');
+    $('accountPasswordMessage').textContent='Código enviado. Confira sua caixa de entrada e também o spam.';
+  }
   async function changeAccountPassword(){
-    const current=$('accountCurrentPassword').value,newPass=$('accountNewPassword').value,confirm=$('accountConfirmPassword').value;
-    if(!current||!newPass||!confirm)throw new Error('Preencha a senha atual, a nova senha e a confirmação.');
+    const code=$('accountOtpCode').value.trim(),newPass=$('accountNewPassword').value,confirm=$('accountConfirmPassword').value;
+    if(!code)throw new Error('Digite o código enviado para seu e-mail.');
+    if(!newPass||!confirm)throw new Error('Informe e confirme a nova senha.');
     if(newPass.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');
     if(newPass!==confirm)throw new Error('A nova senha e a confirmação não conferem.');
-    const verified=await authFetch('token?grant_type=password',{email:authSession.user.email,password:current});
+    const email=authSession.user.email;
+    const vr=await fetch(authConfig().supabaseUrl+'/auth/v1/verify',{method:'POST',headers:authHeaders(),body:JSON.stringify({email,token:code,type:'email'})});
+    const verified=await vr.json().catch(()=>({}));if(!vr.ok||!verified.access_token)throw new Error(verified.msg||verified.message||'Código inválido ou expirado. Solicite outro código.');
     const r=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(verified.access_token),body:JSON.stringify({password:newPass})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.message||d.msg||'Não foi possível atualizar a senha.');
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.msg||'Não foi possível atualizar a senha.');
     authSession={...verified,user:d};localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
-    $('accountCurrentPassword').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
+    $('accountOtpCode').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
     $('accountPasswordMessage').textContent='Senha atualizada com sucesso.';
   }
   async function startAuth(){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey||c.publishableKey==='COLE_AQUI_SUA_CHAVE_SB_PUBLISHABLE'){setAuthMode('login');authMessage('O PontoOS ainda não foi configurado pelo administrador. Entre em contato com o suporte da ferramenta.');return;}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;try{if(authMode==='reset'){if(password.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Não foi possível alterar a senha.');localStorage.removeItem(AUTH_KEY);authSession=null;document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';history.replaceState(null,'',location.pathname+location.search);setAuthMode('login');document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';authMessage('Redefinição concluída. Digite manualmente seu e-mail e sua senha para entrar.');return;}else if(authMode==='signup'){const company=document.getElementById('authCompany').value.trim(),whatsapp=document.getElementById('authWhatsapp').value.trim(),docType=document.getElementById('authDocumentType').value,documentNumber=document.getElementById('authDocument').value.replace(/\D/g,''),partnerCode=document.getElementById('authPartnerCode').value.trim(),confirmPassword=document.getElementById('authConfirmPassword').value;if(!company||!whatsapp||!documentNumber)throw new Error('Preencha a Razão Social, o WhatsApp e o documento.');if(whatsapp.replace(/\D/g,'').length<10)throw new Error('Informe um número de WhatsApp válido.');if((docType==='CPF'&&documentNumber.length!==11)||(docType==='CNPJ'&&documentNumber.length!==14))throw new Error('Confira o número do '+docType+'.');if(password.length<8)throw new Error('A senha deve ter pelo menos 8 caracteres.');if(password!==confirmPassword)throw new Error('As senhas não conferem.');if(!document.getElementById('authTerms').checked)throw new Error('É necessário aceitar os termos e políticas de serviço.');const d=await authFetch('signup?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,password,data:{company_name:company,responsible_name:'',razao_social:company,whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20'}});if(d.access_token)await enterWithSession(d);else authMessage('Cadastro iniciado! Confira seu e-mail e confirme o endereço. Depois volte aqui e entre com sua senha.');}else if(authMode==='recover'){await authFetch('recover?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,gotrue_meta_security:{}});authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com as instruções de recuperação.');}else{const d=await authFetch('token?grant_type=password',{email,password});await enterWithSession(d);}}catch(e){authMessage(e.message);}}
@@ -2668,6 +2655,11 @@ with check (
   $('authBack').addEventListener('click',()=>setAuthMode('login'));
   $('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')startAuth()});
   $('logoutBtn').addEventListener('click',logout);
+  $('openAccountData').addEventListener('click',()=>{$('accountDataModal').classList.remove('hidden');});
+  $('closeAccountData').addEventListener('click',()=>{$('accountDataModal').classList.add('hidden');});
+  $('openAccountSecurity').addEventListener('click',()=>{$('accountSecurityEmail').textContent=authSession?.user?.email||'';$('accountSecurityModal').classList.remove('hidden');});
+  $('closeAccountSecurity').addEventListener('click',()=>{$('accountSecurityModal').classList.add('hidden');});
+  $('accountSendOtp').addEventListener('click',async()=>{try{await sendAccountPasswordOtp();}catch(e){$('accountPasswordMessage').textContent=e.message;}});
   $('accountSaveProfile').addEventListener('click',async()=>{try{await saveAccountProfile();}catch(e){$('accountProfileMessage').textContent=e.message;}});
   $('accountChangeEmail').addEventListener('click',async()=>{try{await changeAccountEmail();}catch(e){$('accountEmailMessage').textContent=e.message;}});
   $('accountChangePassword').addEventListener('click',async()=>{try{await changeAccountPassword();}catch(e){$('accountPasswordMessage').textContent=e.message;}});
