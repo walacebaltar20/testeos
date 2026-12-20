@@ -428,6 +428,8 @@
       <nav class="nav">
         <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Painel geral</button>
         <button class="nav-btn" data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l5 5v13H7z"/><path d="M15 3v5h5M10 13h7M10 17h7"/><path d="M4 7v14"/></svg>Ordens de serviço</button>
+        <button class="nav-btn" data-view="finance">Lucros e entradas</button>
+        <button class="nav-btn" data-view="stock">Estoque</button>
         <button class="nav-btn" data-view="profile">Perfil / Configurações</button>
       </nav>
     </div>
@@ -457,6 +459,37 @@
 
     <section id="ordersView" class="hidden">
       <section class="panel"><div class="panel-head"><div><div class="panel-title">Todas as ordens de serviço</div><div class="panel-subtitle">Consulte, atualize e imprima suas OS</div></div><div class="tools"> <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ordersSearch" placeholder="Buscar por OS, cliente ou aparelho..." /></div><select class="select-control" id="ordersStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Não aprovado/devolução</option></select></div></div><div id="ordersTable"></div></section>
+    </section>
+    <section id="financeView" class="hidden">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Lucros e entradas</div><div class="panel-subtitle">Acompanhe recebimentos das OS, despesas e resultado mensal.</div></div><select id="financeMonth" class="select-control" aria-label="Mês para análise"></select></div>
+        <div class="stats" style="padding:16px">
+          <div class="stat-card"><div class="stat-top">Valores recebidos</div><div class="stat-number" id="financeIncome">R$ 0,00</div><div class="stat-note">Pagamentos registrados nas OS</div></div>
+          <div class="stat-card"><div class="stat-top">Despesas cadastradas</div><div class="stat-number" id="financeExpenses">R$ 0,00</div><div class="stat-note">Despesas informadas manualmente</div></div>
+          <div class="stat-card stat-done"><div class="stat-top">Lucro estimado</div><div class="stat-number" id="financeProfit">R$ 0,00</div><div class="stat-note">Recebimentos menos despesas</div></div>
+        </div>
+        <div style="padding:0 20px 18px"><div id="financeCompare" class="cell-sub" style="font-size:13px"></div><p class="cell-sub">A comparação usa a data de entrada da OS como referência mensal dos pagamentos, pois o sistema ainda não registra a data individual de cada recebimento. O lucro é uma estimativa baseada nas despesas cadastradas.</p></div>
+      </section>
+      <section class="panel" style="margin-top:16px"><div class="panel-head"><div><div class="panel-title">Cadastrar despesa</div><div class="panel-subtitle">Registre custos para calcular o resultado mensal.</div></div></div>
+        <form id="expenseForm" class="form-grid" style="padding:18px">
+          <div class="field"><label for="expenseDescription">Descrição</label><input id="expenseDescription" required placeholder="Ex.: aluguel, fornecedor"></div>
+          <div class="field"><label for="expenseAmount">Valor (R$)</label><input id="expenseAmount" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="expenseDate">Data</label><input id="expenseDate" type="date" required></div>
+          <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Adicionar despesa</button></div>
+        </form><div id="expenseList"></div>
+      </section>
+    </section>
+    <section id="stockView" class="hidden">
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Estoque de peças</div><div class="panel-subtitle">Cadastre peças, quantidades, custos e preços de venda.</div></div></div>
+        <form id="stockForm" class="form-grid" style="padding:18px">
+          <div class="field"><label for="stockName">Nome da peça</label><input id="stockName" required placeholder="Ex.: Tela iPhone 11"></div>
+          <div class="field"><label for="stockCode">Código / referência</label><input id="stockCode" placeholder="Opcional"></div>
+          <div class="field"><label for="stockQuantity">Quantidade</label><input id="stockQuantity" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="stockCost">Custo unitário (R$)</label><input id="stockCost" type="number" min="0" step="0.01" required></div>
+          <div class="field"><label for="stockPrice">Preço de venda (R$)</label><input id="stockPrice" type="number" min="0" step="0.01"></div>
+          <div class="field" style="align-self:end"><button class="btn btn-primary" type="submit">Cadastrar peça</button></div>
+        </form><div id="stockList"></div>
+      </section>
     </section>
     <section id="profileView" class="hidden"><section class="panel"><div class="panel-head"><div><div class="panel-title">Perfil e configurações</div><div class="panel-subtitle">Ajustes de conexão e dados do PontoOS</div></div></div><div style="padding:20px 24px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><h3 style="margin:0 0 4px">Gerenciar conta</h3><p style="font-size:12px;color:#718096;margin:0">Atualize seus dados e mantenha seu acesso protegido.</p></div><span style="font-size:11px;color:#64748b">Conta PontoOS</span></div>
@@ -1900,6 +1933,8 @@ module.exports = QRCode;
   ];
   let orders = [];
   let technicians = [];
+  let inventory = [];
+  let expenses = [];
   let editingId = null;
   let activeView = 'dashboard';
   let toastTimer;
@@ -1948,13 +1983,13 @@ module.exports = QRCode;
   }
   function setView(view) {
     activeView = view;
-    ['dashboard','orders','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
+    ['dashboard','orders','finance','stock','profile'].forEach(name => $(name+'View').classList.toggle('hidden', name !== view));
     document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.view === view));
-    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],profile:['Preferências do sistema','Perfil / Configurações']}[view] || ['Organização dos atendimentos','Ordens de serviço'];
+    const meta = {dashboard:['Visão geral da oficina','Painel geral'],orders:['Organização dos atendimentos','Ordens de serviço'],finance:['Gestão financeira','Lucros e entradas'],stock:['Controle de peças','Estoque'],profile:['Preferências do sistema','Perfil / Configurações']}[view] || ['Organização dos atendimentos','Ordens de serviço'];
     $('pageEyebrow').textContent = meta[0];
     $('pageTitle').textContent = meta[1];
     renderAll();
-    if(view==='profile'){renderTechnicians();renderAccountManager();}
+    if(view==='profile'){renderTechnicians();renderAccountManager();} if(view==='finance')renderFinance(); if(view==='stock')renderStock();
   }
   function renderStats() {
     $('statOpen').textContent = orders.filter(o => o.status === 'Aberta').length;
@@ -2043,6 +2078,31 @@ module.exports = QRCode;
   function setAuthMode(mode){authMode=mode;const gate=document.querySelector('#authGate .auth-card');gate.dataset.authMode=mode;document.getElementById('signupFields').style.display=mode==='signup'?'':'none';document.getElementById('signupExtraFields').style.display=mode==='signup'?'':'none';document.getElementById('authConfirmWrap').style.display=mode==='signup'?'':'none';document.getElementById('signupPartnerWrap').style.display=mode==='signup'?'':'none';document.getElementById('authTermsWrap').style.display=mode==='signup'?'':'none';document.getElementById('authTitle').textContent=mode==='signup'?'Criar conta da oficina':mode==='recover'?'Recuperar senha':mode==='reset'?'Definir nova senha':'Entrar no PontoOS';document.getElementById('authIntro').textContent=mode==='signup'?'Cadastre a oficina. Enviaremos um e-mail para confirmar o endereço.':mode==='recover'?'Informe seu e-mail para receber o link de redefinição.':mode==='reset'?'Digite uma nova senha para sua conta.':'Entre com seu e-mail para acessar suas ordens em qualquer dispositivo.';document.getElementById('authWelcome').style.display=['login','signup'].includes(mode)?'':'none';document.getElementById('authWelcome').textContent=mode==='signup'?'Que bom ter sua oficina com a gente! Crie sua conta e comece a organizar seus atendimentos.':mode==='recover'?'Ops, esqueceu sua senha? Não se preocupe! Vamos ajudar você a recuperar o acesso à sua conta.':'Boas-vindas ao PontoOS! Organize sua oficina e acompanhe suas ordens de serviço em um só lugar.';document.getElementById('authWelcome').style.display=['login','signup','recover'].includes(mode)?'':'none';document.getElementById('authPrimary').textContent=mode==='signup'?'Criar conta':mode==='recover'?'Enviar link':mode==='reset'?'Salvar nova senha':'Entrar';document.getElementById('authBack').style.display=['signup','recover'].includes(mode)?'inline-flex':'none';document.getElementById('authSwitch').style.display=['signup','recover','reset'].includes(mode)?'none':'';document.getElementById('authRecover').style.display=['signup','recover','reset'].includes(mode)?'none':'';document.getElementById('authPasswordWrap').style.display=mode==='recover'?'none':'';document.getElementById('authEmail').autocomplete='off';document.getElementById('authPassword').autocomplete='new-password';document.getElementById('authPassword').placeholder=mode==='reset'?'Digite a nova senha (mínimo 8 caracteres)':'Mínimo de 8 caracteres';authMessage('');}
   async function authFetch(path,body,token){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey)throw new Error('Configure a URL e a chave pública do Supabase primeiro.');const r=await fetch(c.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Falha na autenticação ('+r.status+').');return data;}
   async function cloudRequest(method,body){const c=authConfig();const r=await fetch(c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?on_conflict=user_id',{method,headers:{...authHeaders(authSession.access_token),Prefer:'resolution=merge-duplicates,return=representation'},body:body?JSON.stringify(body):undefined});const t=await r.text();if(!r.ok)throw new Error(t||'Falha ao sincronizar dados.');return t?JSON.parse(t):[];}
+  async function saveExtraData(){
+    if(!authSession?.access_token)return;
+    const c=authConfig(), metadata={...(authSession.user.user_metadata||{}),pontoos_inventory:inventory,pontoos_expenses:expenses};
+    const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:{...authHeaders(authSession.access_token),'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.msg||d.message||'Não foi possível salvar os dados.');
+    authSession.user=d;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
+  }
+  function monthKey(date){return String(date||'').slice(0,7);}
+  function renderFinance(){
+    const select=$('financeMonth');if(!select)return;
+    const now=new Date(), options=[];
+    for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=monthKey(d.toISOString().slice(0,7));options.push({key,label:d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})});}
+    const chosen=select.value||options[0].key;select.innerHTML=options.map(o=>'<option value="'+o.key+'">'+o.label+'</option>').join('');select.value=options.some(o=>o.key===chosen)?chosen:options[0].key;
+    const key=select.value,prevDate=new Date(Number(key.slice(0,4)),Number(key.slice(5,7))-2,1),prev=monthKey(prevDate.toISOString().slice(0,7));
+    const income=k=>orders.filter(o=>monthKey(o.entryDate)===k).reduce((sum,o)=>sum+Number(o.paid||0),0);
+    const costs=k=>expenses.filter(e=>monthKey(e.date)===k).reduce((sum,e)=>sum+Number(e.amount||0),0);
+    const inc=income(key),exp=costs(key),profit=inc-exp,old=income(prev)-costs(prev);
+    $('financeIncome').textContent=money(inc);$('financeExpenses').textContent=money(exp);$('financeProfit').textContent=money(profit);
+    $('financeCompare').textContent='Resultado do mês anterior: '+money(old)+' · Variação: '+money(profit-old);
+    $('expenseList').innerHTML=expenses.filter(e=>monthKey(e.date)===key).map(e=>'<div class="table-footer"><span>'+escapeHTML(dateBR(e.date))+' · '+escapeHTML(e.description)+'</span><strong>'+money(e.amount)+' <button class="btn btn-small" type="button" data-expense-delete="'+e.id+'">Excluir</button></strong></div>').join('')||'<div class="empty">Nenhuma despesa cadastrada neste mês.</div>';
+  }
+  function renderStock(){
+    $('stockList').innerHTML=inventory.length?'<div class="table-wrap"><table><thead><tr><th>Peça</th><th>Código</th><th>Qtd.</th><th>Custo unit.</th><th>Venda</th><th></th></tr></thead><tbody>'+inventory.map(p=>'<tr><td>'+escapeHTML(p.name)+'</td><td>'+escapeHTML(p.code||'—')+'</td><td>'+p.quantity+'</td><td>'+money(p.cost)+'</td><td>'+money(p.price)+'</td><td><button class="btn btn-small" data-stock-delete="'+p.id+'">Excluir</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma peça cadastrada no estoque.</div>';
+  }
   function showApp(){document.getElementById('authGate').style.display='none';document.getElementById('appShell').style.display='';}
   function hideApp(){document.getElementById('authGate').style.display='flex';document.getElementById('appShell').style.display='none';}
   function currentTechnicians(){return technicians.slice();}
@@ -2050,7 +2110,7 @@ module.exports = QRCode;
   async function syncCloudNow(){if(!authSession||!cloudReady||cloudBusy)return;cloudBusy=true;try{const saved=await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders,technicians:currentTechnicians(),updated_at:new Date().toISOString()});lastCloudUpdated=saved?.[0]?.updated_at||new Date().toISOString();document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: erro ao sincronizar';console.error(e);}finally{cloudBusy=false;}}
   async function loadCloudState(){const c=authConfig();const url=c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?select=orders,technicians,updated_at&user_id=eq.'+encodeURIComponent(authSession.user.id)+'&limit=1';const r=await fetch(url,{headers:authHeaders(authSession.access_token)});const t=await r.text();if(!r.ok)throw new Error(t||'Não foi possível carregar os dados da nuvem.');const row=t?JSON.parse(t)[0]||null:null;if(row?.updated_at)lastCloudUpdated=row.updated_at;return row;}
   async function pollCloudChanges(){if(!authSession||!cloudReady||cloudBusy)return;try{const previous=lastCloudUpdated;const remote=await loadCloudState();if(remote?.updated_at&&previous&&remote.updated_at>previous){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];renderAll();if(activeView==='profile')renderTechnicians();document.getElementById('cloudIndicator').textContent='Nuvem: atualizado';}}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: reconectando…';}}
-  async function enterWithSession(session){authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');for(const key of Object.keys(localStorage)){if(key.startsWith('pontoos_precloud_backup_')||key.startsWith('pontoos_cloud_migrated_'))localStorage.removeItem(key);}orders=[];technicians=[];cloudReady=false;showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();if(remote){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];}else{orders=[];technicians=[];await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians,updated_at:new Date().toISOString()});}cloudReady=true;renderAll();renderTechnicians();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){cloudReady=false;document.getElementById('cloudIndicator').textContent='Nuvem: não conectada';showToast('Falha ao carregar a nuvem: '+e.message);}}
+  async function enterWithSession(session){authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');for(const key of Object.keys(localStorage)){if(key.startsWith('pontoos_precloud_backup_')||key.startsWith('pontoos_cloud_migrated_'))localStorage.removeItem(key);}orders=[];technicians=[];inventory=Array.isArray(session.user.user_metadata?.pontoos_inventory)?session.user.user_metadata.pontoos_inventory:[];expenses=Array.isArray(session.user.user_metadata?.pontoos_expenses)?session.user.user_metadata.pontoos_expenses:[];cloudReady=false;showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();if(remote){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];}else{orders=[];technicians=[];await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians,updated_at:new Date().toISOString()});}cloudReady=true;renderAll();renderTechnicians();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){cloudReady=false;document.getElementById('cloudIndicator').textContent='Nuvem: não conectada';showToast('Falha ao carregar a nuvem: '+e.message);}}
   function renderAccountManager(){
     if(!authSession?.user)return;
     const m=authSession.user.user_metadata||{};
@@ -2731,6 +2791,12 @@ with check (
     reader.readAsText(file);
   }
 
+  $('financeMonth').addEventListener('change',renderFinance);
+  $('expenseDate').value=todayISO();
+  $('expenseForm').addEventListener('submit',async e=>{e.preventDefault();expenses.push({id:crypto.randomUUID(),description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value),date:$('expenseDate').value});try{await saveExtraData();e.target.reset();$('expenseDate').value=todayISO();renderFinance();showToast('Despesa registrada.');}catch(err){showToast(err.message);}});
+  $('expenseList').addEventListener('click',async e=>{const b=e.target.closest('[data-expense-delete]');if(!b)return;expenses=expenses.filter(x=>x.id!==b.dataset.expenseDelete);try{await saveExtraData();renderFinance();}catch(err){showToast(err.message);}});
+  $('stockForm').addEventListener('submit',async e=>{e.preventDefault();inventory.push({id:crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),quantity:Number($('stockQuantity').value),cost:Number($('stockCost').value),price:Number($('stockPrice').value||0)});try{await saveExtraData();e.target.reset();renderStock();showToast('Peça cadastrada no estoque.');}catch(err){showToast(err.message);}});
+  $('stockList').addEventListener('click',async e=>{const b=e.target.closest('[data-stock-delete]');if(!b)return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();}catch(err){showToast(err.message);}});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   $('newOrderBtn').addEventListener('click', createOrder);
   $('hardwareChecklist').addEventListener('change', event => {
