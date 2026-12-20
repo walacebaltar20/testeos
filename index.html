@@ -321,7 +321,7 @@
         <div class="stat-card"><div class="stat-top">Concluídas <span class="stat-icon" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="9"/></svg></span></div><div class="stat-number" id="statDone">0</div><div class="stat-note">Prontas para entrega ou entregues</div></div>
       </div>
       <section class="panel">
-        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Devolvido</option><option>Cancelada</option><option>Concluída</option></select></div></div>
+        <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Cancelada</option><option>Concluída</option></select></div></div>
         <div id="dashboardTable"></div>
       </section>
     </section>
@@ -1730,7 +1730,7 @@ module.exports = QRCode;
 <script>
 (() => {
   const STORAGE_KEY = 'pontoos_ordens_v1'; // chave legada: removida após login; OS ficam somente na nuvem.
-  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Devolvido', 'Cancelada', 'Concluída'];
+  const STATUSES = ['Aberta', 'Em andamento', 'Aguardando peça', 'Aguardando aprovação', 'Pronto', 'Entregue', 'Cancelada', 'Concluída'];
   const FINAL_STATUSES = ['Pronto', 'Entregue', 'Não aprovado/devolução'];
   const displayOrderNumber = n => String(n||'').match(/(\d+)$/)?.[1] || String(n||'');
   const CHECK_STATUS = [
