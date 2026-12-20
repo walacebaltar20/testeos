@@ -2057,7 +2057,7 @@ module.exports = QRCode;
   }
   function customerRecords(){
     const map=new Map();
-    orders.forEach(o=>{const name=String(o.customer||'').trim();const phone=String(o.phone||'').trim();if(!name&&!phone)return;const key=(phone.replace(/\\D/g,'')||name.toLocaleLowerCase('pt-BR'));const current=map.get(key)||{name,phone,orders:0,lastDate:''};current.name=name||current.name;current.phone=phone||current.phone;current.orders++;if((o.entryDate||'')>current.lastDate)current.lastDate=o.entryDate||'';map.set(key,current);});
+    orders.forEach(o=>{const name=String(o.customer||'').trim();const phone=String(o.phone||'').trim();if(!name&&!phone)return;const key=(phone.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'));const current=map.get(key)||{name,phone,orders:0,lastDate:''};current.name=name||current.name;current.phone=phone||current.phone;current.orders++;if((o.entryDate||'')>current.lastDate)current.lastDate=o.entryDate||'';map.set(key,current);});
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
   function renderCustomers(){
@@ -2672,7 +2672,7 @@ with check (
     $('formTitle').textContent = 'Nova ordem de serviço';
     $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar ordem';
   }
-  function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
+  function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
   function renderSavedCustomerResults(){
     const query=normalizeCustomerSearch($('savedCustomerSearch').value);
     const records=customerRecords().filter(c=>!query||normalizeCustomerSearch([c.name,c.phone,c.orders,c.lastDate].join(' ')).includes(query));
@@ -2689,10 +2689,10 @@ with check (
   $('savedCustomerSearch').addEventListener('input',renderSavedCustomerResults);
   let detectedSavedCustomer=null;
   function detectExistingCustomer(){
-    const digits=String($('phone').value||'').replace(/\\D/g,'');
+    const digits=String($('phone').value||'').replace(/\D/g,'');
     const notice=$('existingCustomerNotice');
     if(digits.length<8){detectedSavedCustomer=null;notice.classList.add('hidden');return;}
-    const match=customerRecords().find(c=>{const saved=String(c.phone||'').replace(/\\D/g,'');return saved.length>=8&&(saved===digits||saved.endsWith(digits)||digits.endsWith(saved));});
+    const match=customerRecords().find(c=>{const saved=String(c.phone||'').replace(/\D/g,'');return saved.length>=8&&(saved===digits||saved.endsWith(digits)||digits.endsWith(saved));});
     if(!match){detectedSavedCustomer=null;notice.classList.add('hidden');return;}
     detectedSavedCustomer=match;
     $('existingCustomerMessage').textContent='Este WhatsApp já está cadastrado para '+(match.name||'um cliente salvo')+'. Deseja completar os dados automaticamente?';
