@@ -502,9 +502,9 @@
           <div class="stat-card stat-done"><div class="stat-top">Lucro estimado</div><div class="stat-number" id="financeProfit">R$ 0,00</div><div class="stat-note">Recebimentos menos despesas</div></div>
         </div>
         <div id="financeCustomDates" class="hidden" style="padding:0 18px 12px;display:flex;gap:10px;flex-wrap:wrap"><label class="field">De <input id="financeStart" type="date"></label><label class="field">Até <input id="financeEnd" type="date"></label></div>
-        <div style="padding:0 18px 16px"><div id="financeChart" class="finance-chart"></div><div class="cell-sub" style="margin-top:8px">As OS marcadas como pagas entram como recebimento pela data de entrada da OS. O histórico exibe a forma de pagamento registrada.</div></div>
+        <div class="finance-history-highlight"><div><strong>Histórico de entradas e saídas</strong><small>Entradas em verde ↑ · saídas em vermelho ↓ · OS com acesso para visualizar.</small></div></div><div id="financeHistory" class="finance-history"></div><div class="finance-chart-wrap"><div id="financeChart" class="finance-chart"></div><div class="cell-sub" style="margin-top:7px">As OS sem data de pagamento registrada usam a data de entrada como referência.</div></div>
       </section>
-      <section class="panel" style="margin-top:16px"><div class="panel-head"><div><div class="panel-title">Histórico de entradas e saídas</div><div class="panel-subtitle">Role para consultar os lançamentos do período selecionado.</div></div></div><div id="financeHistory" class="finance-history"></div></section>
+      
     </section>
     <section id="stockView" class="hidden">
       <section class="panel"><div class="panel-head"><div><div class="panel-title">Estoque de peças</div><div class="panel-subtitle">Cadastre peças, quantidades, custos e preços de venda.</div></div></div>
@@ -2158,17 +2158,16 @@ module.exports = QRCode;
   }
   function monthKey(date){return String(date||'').slice(0,7);}
   function renderFinance(){
-    const range=$('financeRange')?.value||'month';
-    const method=$('financePaymentFilter')?.value||'all';
-    const today=new Date();today.setHours(23,59,59,999);
-    let from,to=new Date(today);
+    const range=$('financeRange')?.value||'month',method=$('financePaymentFilter')?.value||'all';
+    const today=new Date();today.setHours(23,59,59,999);let from,to=new Date(today);
     if(range==='week'){from=new Date(today);from.setDate(from.getDate()-6);}
     else if(range==='90days'){from=new Date(today);from.setDate(from.getDate()-89);}
     else if(range==='custom'){from=new Date(($('financeStart')?.value||todayISO())+'T00:00:00');to=new Date(($('financeEnd')?.value||todayISO())+'T23:59:59');}
-    else {from=new Date(today.getFullYear(),today.getMonth(),1);}
-    const dateValue=v=>{const d=new Date(String(v||'').slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?null:d;};
+    else from=new Date(today.getFullYear(),today.getMonth(),1);
+    if(from>to){const swap=from;from=to;to=swap;}
+    const dateValue=v=>{if(!v)return null;const d=new Date(String(v).slice(0,10)+'T12:00:00');return Number.isNaN(d.getTime())?null:d;};
     const inRange=d=>d&&d>=from&&d<=to;
-    const paidOrders=orders.filter(o=>(o.paymentStatus?o.paymentStatus==='paid':Number(o.paid||0)>0)&&(method==='all'||(o.paymentMethod||'pix')===method)).map(o=>({type:'in',date:o.entryDate,description:'OS '+displayOrderNumber(o.number)+' · '+(o.customer||'Cliente'),method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[o.paymentMethod||'pix']||'Pix',amount:Number(o.paid||o.total||0),id:o.id}));
+    const paidOrders=orders.filter(o=>(o.paymentStatus?o.paymentStatus==='paid':Number(o.paid||0)>0)&&(method==='all'||(o.paymentMethod||'pix')===method)).map(o=>({type:'in',date:o.paymentDate||o.entryDate,description:'OS '+displayOrderNumber(o.number)+' · '+(o.customer||'Cliente'),method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[o.paymentMethod||'pix']||'Pix',amount:Number(o.paid||o.total||0),id:o.id,source:'order',order:o}));
     const expenseRows=expenses.map(e=>({type:'out',date:e.date,description:e.description+(e.stockItemName?' · '+e.stockItemName:''),method:'Despesa',amount:Number(e.amount||0),id:e.id,source:'expense'}));
     const saleRows=sales.filter(x=>method==='all'||(x.paymentMethod||'cash')===method).map(x=>({type:'in',date:x.date,description:'Venda · '+x.productName,method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[x.paymentMethod]||'Dinheiro',amount:Number(x.total||0),id:x.id,source:'sale'}));
     const history=[...paidOrders,...saleRows,...expenseRows].filter(x=>inRange(dateValue(x.date))).sort((a,b)=>dateValue(b.date)-dateValue(a.date));
@@ -2177,13 +2176,17 @@ module.exports = QRCode;
     const itemSelect=$('expenseStockItem');if(itemSelect){const selected=itemSelect.value;itemSelect.innerHTML='<option value="">Despesa comum</option>'+inventory.map(p=>'<option value="'+p.id+'">'+escapeHTML(p.name)+' · custo '+money(p.cost)+' · estoque '+Number(p.quantity||0)+'</option>').join('');itemSelect.value=inventory.some(p=>p.id===selected)?selected:'';}
     const custom=$('financeCustomDates');if(custom)custom.classList.toggle('hidden',range!=='custom');
     const startInput=$('financeStart'),endInput=$('financeEnd');if(startInput&&!startInput.value)startInput.value=todayISO();if(endInput&&!endInput.value)endInput.value=todayISO();
-    const days=Math.max(1,Math.ceil((to-from)/86400000)+1),bucketCount=range==='week'?7:range==='90days'?13:range==='custom'&&days>45?12:Math.min(30,days);
-    const buckets=Array.from({length:bucketCount},(_,i)=>({label:'',in:0,out:0}));
-    history.forEach(x=>{const d=dateValue(x.date);let idx;if(bucketCount===7||bucketCount===30)idx=Math.min(bucketCount-1,Math.max(0,Math.floor((d-from)/86400000)));else idx=Math.min(bucketCount-1,Math.max(0,Math.floor(((d-from)/Math.max(1,to-from))*bucketCount)));buckets[idx][x.type]+=x.amount;});
-    const max=Math.max(1,...buckets.flatMap(b=>[b.in,b.out]));
-    $('financeChart').innerHTML='<div class="finance-chart-legend"><span><i style="background:#16a34a"></i>Entradas</span><span><i style="background:#dc2626"></i>Despesas</span></div><div class="finance-chart-bars">'+buckets.map((b,i)=>'<div class="finance-chart-group" title="Entradas '+money(b.in)+' · Despesas '+money(b.out)+'"><div class="finance-chart-pair"><span class="finance-bar-in" style="height:'+Math.max(2,b.in/max*118)+'px"></span><span class="finance-bar-out" style="height:'+Math.max(2,b.out/max*118)+'px"></span></div><small>'+(bucketCount===7?['D','S','T','Q','Q','S','S'][i]:i+1)+'</small></div>').join('')+'</div>';
-    $('financeHistory').innerHTML=history.length?'<div class="finance-history-list">'+history.map(x=>'<div class="finance-history-row"><div class="finance-history-kind '+x.type+'">'+(x.type==='in'?'↓':'↑')+'</div><div class="finance-history-info"><strong>'+escapeHTML(x.description)+'</strong><small>'+dateBR(x.date)+' · '+escapeHTML(x.method)+'</small></div><strong class="finance-history-value '+x.type+'">'+(x.type==='in'?'+':'−')+money(x.amount)+'</strong>'+(x.source==='expense'?'<button class="btn btn-small" type="button" data-expense-delete="'+x.id+'" aria-label="Excluir despesa">Excluir</button>':x.source==='sale'?'<button class="btn btn-small" type="button" data-sale-delete="'+x.id+'" aria-label="Excluir venda">Excluir</button>':'')+'</div>').join('')+'</div>':'<div class="empty">Nenhuma entrada ou saída neste período.</div>';
+    const days=Math.max(1,Math.min(366,Math.floor((to-from)/86400000)+1)),daily=Array.from({length:days},(_,i)=>{const d=new Date(from);d.setDate(d.getDate()+i);return {date:d,in:0,out:0};});
+    history.forEach(x=>{const d=dateValue(x.date);if(!d)return;const idx=Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(from.getFullYear(),from.getMonth(),from.getDate()))/86400000);if(idx>=0&&idx<daily.length)daily[idx][x.type]+=x.amount;});
+    const max=Math.max(1,...daily.flatMap(x=>[x.in,x.out])),w=900,h=205,left=42,right=12,top=12,bottom=32,plotW=w-left-right,plotH=h-top-bottom;
+    const points=key=>daily.map((x,i)=>{const px=left+(daily.length===1?plotW/2:i/(daily.length-1)*plotW),py=top+plotH-(x[key]/max)*plotH;return [px,py];});
+    const path=key=>points(key).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const labels=daily.map((d,i)=>i===0||i===daily.length-1||i%Math.max(1,Math.ceil(daily.length/6))===0?'<text x="'+(left+(daily.length===1?plotW/2:i/(daily.length-1)*plotW)).toFixed(1)+'" y="197" text-anchor="middle" font-size="11" fill="#64748b">'+String(d.date.getDate()).padStart(2,'0')+'/'+String(d.date.getMonth()+1).padStart(2,'0')+'</text>':'').join('');
+    const grid=[0,.25,.5,.75,1].map(v=>'<line x1="'+left+'" y1="'+(top+plotH*(1-v))+'" x2="'+(w-right)+'" y2="'+(top+plotH*(1-v))+'" stroke="#e8edf5" stroke-width="1"/>').join('');
+    $('financeChart').innerHTML='<div class="finance-chart-legend"><span><i style="background:#16a34a"></i>Entradas</span><span><i style="background:#dc2626"></i>Saídas</span></div><svg class="finance-line-chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Gráfico de linhas diário de entradas e saídas">'+grid+'<path d="'+path('in')+'" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="'+path('out')+'" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+labels+'</svg><div class="finance-chart-range">'+dateBR(todayISOFromDate(from))+' — '+dateBR(todayISOFromDate(to))+'</div>';
+    $('financeHistory').innerHTML=history.length?'<div class="finance-history-list">'+history.map(x=>{const o=x.order;const detail=o?'<small class="finance-order-detail">'+escapeHTML(o.brandModel||o.device||'Aparelho não informado')+' · '+escapeHTML(o.customer||'Cliente')+' · '+escapeHTML(o.phone||'Contato não informado')+' · '+escapeHTML(o.service||o.problem||'Serviço não informado')+'</small>':'';return '<div class="finance-history-row"><div class="finance-history-kind '+x.type+'">'+(x.type==='in'?'↑':'↓')+'</div><div class="finance-history-info"><strong>'+escapeHTML(x.description)+'</strong><small>'+dateBR(x.date)+' · '+escapeHTML(x.method)+'</small>'+detail+'</div><strong class="finance-history-value '+x.type+'">'+(x.type==='in'?'+':'−')+money(x.amount)+'</strong>'+(o?'<button class="stock-icon-action" type="button" data-view-order="'+o.id+'" title="Visualizar OS" aria-label="Visualizar OS"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>':'')+'</div>';}).join('')+'</div>':'<div class="empty">Nenhuma entrada ou saída neste período.</div>';
   }
+  function todayISOFromDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function stockLevel(p){const q=Number(p.quantity||0),m=Number(p.minimum??0);return q<=0?'zero':q<m?'low':'normal';}
   let stockPhotosVisible=true;
   function renderStock(){
@@ -2946,7 +2949,7 @@ with check (
   const updateSaleTotal=()=>{$('saleTotal').value=(Number($('saleUnitPrice').value||0)*Math.max(1,Number($('saleQuantity').value||1))).toFixed(2);};
   $('saleQuantity').addEventListener('input',updateSaleTotal);$('saleUnitPrice').addEventListener('input',updateSaleTotal);
   $('saleForm').addEventListener('submit',async e=>{e.preventDefault();const p=inventory.find(x=>x.id===$('saleProduct').value),qty=Math.max(1,Math.floor(Number($('saleQuantity').value||1))),price=Number($('saleUnitPrice').value),total=price*qty;if(!p||Number(p.quantity||0)<qty){showToast('Estoque insuficiente para esta venda.');return;}if(price<=0){showToast('Informe um preço válido.');return;}const sale={id:crypto.randomUUID(),productId:p.id,productName:p.name,quantity:qty,unitPrice:price,total,date:$('saleDate').value,paymentMethod:$('salePaymentMethod').value};sales.push(sale);p.quantity-=qty;try{await saveExtraData();e.target.reset();closeModal('saleModal');renderFinance();renderStock();renderDashboardShortcuts();showToast('Venda registrada no Caixa e estoque atualizado.');}catch(err){sales=sales.filter(x=>x.id!==sale.id);p.quantity+=qty;showToast(err.message);}});
-  $('financeHistory').addEventListener('click',async e=>{const b=e.target.closest('[data-sale-delete]');if(!b)return;const sale=sales.find(x=>x.id===b.dataset.saleDelete);if(!sale)return;if(!confirm('Excluir esta venda e devolver os produtos ao estoque?'))return;sales=sales.filter(x=>x.id!==sale.id);const p=inventory.find(x=>x.id===sale.productId);if(p)p.quantity+=Number(sale.quantity||0);try{await saveExtraData();renderFinance();renderStock();renderDashboardShortcuts();}catch(err){sales.push(sale);if(p)p.quantity-=Number(sale.quantity||0);showToast(err.message);}});
+  $('financeHistory').addEventListener('click',e=>{const b=e.target.closest('[data-view-order]');if(b)openOrderDetail(b.dataset.viewOrder);});
   $('financeRange').addEventListener('change',renderFinance);$('financePaymentFilter').addEventListener('change',renderFinance);$('financeStart').addEventListener('change',renderFinance);$('financeEnd').addEventListener('change',renderFinance);$('openExpenseModal').addEventListener('click',()=>{ $('expenseDate').value=todayISO();openModal('expenseModal'); });
   $('expenseDate').value=todayISO();
   $('expenseStockItem').addEventListener('change',()=>{const p=inventory.find(x=>x.id===$('expenseStockItem').value);if(p){$('expenseDescription').value='Peça: '+p.name;$('expenseAmount').value=(Number(p.cost||0)*Math.max(1,Number($('expenseStockQty').value||1))).toFixed(2);}});
