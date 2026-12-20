@@ -2804,9 +2804,12 @@ with check (
   $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
   $('entryDate').value = todayISO();
   renderAll();
-  restoreAuth();
-  if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
-  loadOnlineMobileSessionFromUrl();
+  // Primeiro restaura a autenticação normal; só depois processa o QR público.
+  // Isso evita que restoreAuth() reexiba a tela de login por cima do checklist.
+  restoreAuth().then(async () => {
+    if (onlineConfigValid()) updateOnlineStatus('Configuração online carregada neste navegador.');
+    await loadOnlineMobileSessionFromUrl();
+  });
 })();
 </script>
 </body>
