@@ -2778,6 +2778,8 @@ with check (
     $('detailTitle').textContent = displayOrderNumber(order.number);
     $('detailSubtitle').innerHTML = `${statusHTML(order.status)} &nbsp; · &nbsp; Entrada em ${dateBR(order.entryDate)}`;
     const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
+    const payStatus=order.paymentStatus || (Number(order.paid||0)>=Number(order.total||0)&&Number(order.total||0)>0?'paid':'unpaid');
+    const payMethod=({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[order.paymentMethod||'pix'];
     $('detailContent').innerHTML = `<div class="detail-grid">
       ${detailItem('Cliente', order.customer)}${detailItem('Telefone / WhatsApp', order.phone)}${detailItem('CPF / CNPJ', order.customerDocument)}
       ${detailItem('Técnico responsável', order.technician)}
@@ -2786,8 +2788,11 @@ with check (
       ${detailItem('Data de entrada', dateBR(order.entryDate))}
       ${detailItem('Problema relatado', order.problem, true)}
       ${checklistDetailHTML(order)}
-      <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Valor pago</span><strong>${money(order.paid)}</strong></div><div class="money-line"><span>Saldo restante</span><strong>${money(balance)}</strong></div></div>
-    </div>${outputChecklistHTML(order)}<div class="detail-actions"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')">Editar OS</button><button class="btn btn-small" onclick="window.printOrder('${order.id}','entry')">Imprimir OS entrada</button><button class="btn btn-small" ${order.outputDate?'':'disabled'} onclick="window.printOrder('${order.id}','output')">Imprimir OS de saída</button><button class="btn btn-primary btn-small" onclick="window.changeOrderStatus('${order.id}')">Finalizar OS</button><button class="btn btn-small" style="margin-left:auto;color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir</button></div>${order.status==='Pronto'?`<div style="padding:0 0 14px"><button class="btn btn-primary" style="width:100%;background:#16a34a;border-color:#16a34a" onclick="window.notifyCustomerWhatsApp('${order.id}')">Informar cliente via WhatsApp</button></div>`:''}`;
+      <div class="detail-block full"><div class="detail-label">Resumo financeiro</div><div class="money-line"><span>Valor total</span><strong>${money(order.total)}</strong></div><div class="money-line"><span>Situação</span><strong>${payStatus==='paid'?'Pago':'Não pago'}</strong></div><div class="money-line"><span>Forma de pagamento</span><strong>${payMethod}</strong></div></div>
+    </div>${outputChecklistHTML(order)}<div class="detail-actions detail-actions-grid">
+      <div class="detail-action-column"><button class="btn btn-small" onclick="window.printOrder('${order.id}','entry')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z"/></svg> Imprimir OS entrada</button><button class="btn btn-small" ${order.outputDate?'':'disabled'} onclick="window.printOrder('${order.id}','output')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5h-2M6 14h12v7H6z"/></svg> Imprimir OS saída</button></div>
+      <div class="detail-action-column"><button class="btn btn-primary btn-small" onclick="window.editOrder('${order.id}')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg> Editar OS</button><button class="btn btn-primary btn-small" onclick="window.changeOrderStatus('${order.id}')">Finalizar OS</button></div>
+      <button class="btn btn-small detail-delete" style="color:var(--red)" onclick="window.deleteOrder('${order.id}')">Excluir OS</button></div>${order.status==='Pronto'?'<div style="padding:0 18px 14px"><button class="btn btn-primary" style="width:100%;background:#16a34a;border-color:#16a34a" onclick="window.notifyCustomerWhatsApp(\''+order.id+'\')">Informar cliente via WhatsApp</button></div>':''}
     openModal('detailModal');
   }
   window.notifyCustomerWhatsApp = (id) => {
