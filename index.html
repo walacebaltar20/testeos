@@ -2671,7 +2671,7 @@ with check (
   function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
   function renderSavedCustomerResults(){
     const query=normalizeCustomerSearch($('savedCustomerSearch').value);
-    const records=customerRecords().filter(c=>!query||normalizeCustomerSearch([c.name,c.phone,c.orders,c.lastDate].join(' ')).includes(query));
+    const records=customerRecords().filter(c=>!query||normalizeCustomerSearch([c.name,c.phone,c.document,c.orders,c.lastDate].join(' ')).includes(query));
     $('savedCustomersResults').innerHTML=records.length?records.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;flex-wrap:wrap"><div style="min-width:0"><strong style="display:block;font-size:13px;color:var(--text)">'+escapeHTML(c.name||'Cliente sem nome')+'</strong><span style="font-size:11px;color:var(--muted)">'+escapeHTML(c.phone||'Sem telefone')+' · '+c.orders+' OS</span></div><button type="button" class="btn btn-primary" data-pick-saved-customer="'+i+'">Selecionar</button></div>').join(''):'<div class="empty">'+(query?'Nenhum cliente encontrado para essa pesquisa.':'Nenhum cliente salvo ainda. Salve uma OS com os dados do cliente primeiro.')+'</div>';
     $('savedCustomersResults').querySelectorAll('[data-pick-saved-customer]').forEach(btn=>btn.addEventListener('click',()=>{
       const chosen=records[Number(btn.dataset.pickSavedCustomer)];if(!chosen)return;
