@@ -2414,7 +2414,8 @@ with check (
   function outputChecklistHTML(order){
     if(!order.outputDate)return '';
     const values=order.outputChecklist||{};
-    const groups=HARDWARE_TESTS.map(group=>`<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint||'')}</span></span><select class="check-select" data-output-order-id="${order.id}" data-output-check="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-output-defect-wrap="${item.id}"><label>Descreva o defeito</label><textarea data-output-order-id="${order.id}" data-output-defect="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defect)}</textarea></div></div>`;}).join('')}</div></section>`).join('');
+    const groups=HARDWARE_TESTS.map(group=>`<section class="checklist-group"><h3 class="checklist-group-title">${escapeHTML(group.group)}</h3><div class="checklist-items">${group.items.map(item=>{const value=values[item.id]||'pending';const defect=(values._defects||{})[item.id]||'';return `<div class="check-item-wrap"><label class="check-item"><span class="check-item-copy"><span class="check-item-name">${escapeHTML(item.label)}</span><span class="check-item-hint">${escapeHTML(item.hint||'')}</span></span><select class="check-select" data-output-order-id="${order.id}" data-output-check="${item.id}" aria-label="Resultado: ${escapeHTML(item.label)}">${CHECK_STATUS.map(st=>`<option value="${st.value}" ${st.value===value?'selected':''}>${st.label}</option>`).join('')}</select></label><div class="field defect-description ${value==='fail'?'visible':''}" data-output-defect-wrap="${item.id}" style="display:${value==='fail'?'block':'none'}"><label>Descreva o defeito</label><textarea data-output-order-id="${order.id}" data-output-defect="${item.id}" placeholder="Digite o defeito encontrado...">${escapeHTML(defect)}</textarea></div></div>`;}).join('')}</div></section>`).join('');
+    
     return `<div class="detail-block full"><div class="detail-label">CHECKLIST DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-summary"><span class="check-count">Checklist completo da saída</span></div>${groups}<div class="field output-notes"><label for="outputChecklistNotes">Observações da saída</label><small id="outputAutosaveState" class="cell-sub">Salvamento automático ativado</small><textarea id="outputChecklistNotes" data-output-order-id="${order.id}" rows="4" placeholder="Descreva as condições do equipamento na saída, orientações e observações para o cliente...">${escapeHTML(order.outputChecklistNotes||'')}</textarea></div><div class="detail-actions" style="padding:12px 0 0"><button class="btn btn-small" type="button" onclick="window.createOutputOnlineChecklist('${order.id}')">Gerar QR Code do checklist de saída</button></div></div>`;
   }
   function autosaveOutputChecklistField(target){
@@ -2586,8 +2587,11 @@ with check (
 
    document.addEventListener('change',e=>{
     if(e.target.matches('[data-output-check]')){
-      const wrap=e.target.closest('.check-item-wrap')?.querySelector('[data-output-defect-wrap]');
-      if(wrap)wrap.classList.toggle('visible',e.target.value==='fail');
+      const row=e.target.closest('.check-item-wrap');
+      const wrap=row?.querySelector('[data-output-defect-wrap]');
+      const show=e.target.value==='fail';
+      if(wrap){wrap.classList.toggle('visible',show);wrap.style.display=show?'block':'none';}
+      paintChecklistSelect(e.target);
       autosaveOutputChecklistField(e.target);
     }else if(e.target.matches('[data-output-defect]'))autosaveOutputChecklistField(e.target);
   });
