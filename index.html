@@ -3048,7 +3048,7 @@ with check (
     if(v==='Entregue'&&!o.outputDate){o.outputDate=todayISO();o.outputAt=new Date().toISOString();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
     if(v==='Não aprovado/devolução'){o.outputDate=o.outputDate||todayISO();o.outputAt=o.outputAt||new Date().toISOString();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
     o.updatedAt=new Date().toISOString();saveOrders();closeModal('statusModal');closeModal('detailModal');setView('orders');showToast(v==='Pronto'?'OS pronta; pagamento sincronizado com o Caixa.':'Status atualizado.');$('statusPaymentPanel').innerHTML='';$('statusPaymentPanel').classList.add('hidden');$('statusOptions').classList.remove('hidden');statusOrderId=null;
-    if(confirm('Deseja informar seu cliente pelo WhatsApp?'))window.notifyCustomerWhatsApp(o.id);
+    if(v==='Pronto'||v==='Não aprovado/devolução'){if(confirm('Deseja informar seu cliente pelo WhatsApp?'))window.notifyCustomerWhatsApp(o.id);}
   };
   window.deleteOrder = (id) => {
     const order = orders.find(o => o.id === id); if (!order) return;
@@ -3587,6 +3587,59 @@ body.dark-theme #dashboardView #dashboardTable tbody tr:nth-child(even) td{backg
 body.dark-theme #dashboardView #dashboardTable tbody tr:hover td{background:#202327!important}
 body.dark-theme #dashboardView #dashboardTable thead th{background:#191b1e!important;color:#e7eaee!important;border-color:#34383e!important}
 body.dark-theme #dashboardView #dashboardTable .cell-sub{color:#a4abb3!important}
+</style>
+<style id="pontoos-dark-graphite-blue-final">
+/* Paleta final: grafite e azul em toda a interface escura */
+body.dark-theme{
+  --bg:#101214;--surface:#191d22;--surface-2:#222831;--line:#343d48;
+  --ink:#edf2f8;--muted:#aab5c2;--primary:#4b91e8;--primary-soft:#1d3552;
+  background:#101214!important;color:#edf2f8!important;
+}
+body.dark-theme .status.s-entregue{
+  color:#c9dcf5!important;background:#243b56!important;border:1px solid #385574!important;
+}
+body.dark-theme .status.s-entregue:before{background:#8bbcff!important}
+body.dark-theme .panel,
+body.dark-theme .stat-card,
+body.dark-theme .dashboard-quick-card,
+body.dark-theme .tip-card,
+body.dark-theme .table-wrap,
+body.dark-theme .modal,
+body.dark-theme .modal-content,
+body.dark-theme .card,
+body.dark-theme .detail-block,
+body.dark-theme .checklist-group,
+body.dark-theme .check-item,
+body.dark-theme .account-settings-layout,
+body.dark-theme .account-menu,
+body.dark-theme .dropdown-menu,
+body.dark-theme .popover{
+  background:#191d22!important;color:#edf2f8!important;border-color:#343d48!important;
+}
+body.dark-theme input,
+body.dark-theme textarea,
+body.dark-theme select,
+body.dark-theme .select-control{
+  background:#141a22!important;color:#edf2f8!important;border-color:#3b4c60!important;
+}
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder{color:#8795a5!important}
+body.dark-theme .panel-head,
+body.dark-theme .modal-head,
+body.dark-theme .modal-header,
+body.dark-theme .table-wrap thead th{background:#202a36!important;color:#edf2f8!important;border-color:#39495c!important}
+body.dark-theme .table-wrap tbody tr,
+body.dark-theme .table-wrap tbody td{background:#15191e!important;color:#edf2f8!important;border-color:#303943!important}
+body.dark-theme .table-wrap tbody tr:nth-child(even) td{background:#1b2026!important}
+body.dark-theme .table-wrap tbody tr:hover td{background:#222d3a!important}
+body.dark-theme .btn-primary,
+body.dark-theme .nav-btn.active{background:#24558b!important;color:#fff!important;border-color:#3978b8!important}
+body.dark-theme .nav-btn:not(.active){color:#b8c7d8!important}
+body.dark-theme .cell-sub,
+body.dark-theme .panel-subtitle,
+body.dark-theme .stat-note{color:#aab5c2!important}
+body.dark-theme .divider,
+body.dark-theme hr{border-color:#343d48!important}
 </style>
 </body>
 </html>
