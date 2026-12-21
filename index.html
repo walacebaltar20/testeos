@@ -3345,8 +3345,8 @@ with check (
 /* Refinamento global do tema escuro */
 body.dark-theme{--bg:#070b12;--surface:#0d1420;--surface-soft:#121c2b;--ink:#e8eef8;--muted:#9aa9bd;--line:#202d40;--primary:#78a7ff;--primary-dark:#5489f0;--primary-soft:#172b49;--green:#4adea0;--green-soft:#102d27;--orange:#f4b860;--orange-soft:#302313;--red:#ff8585;--red-soft:#321b22;--purple:#b8a3ff;--purple-soft:#28203f;--shadow:0 14px 38px rgba(0,0,0,.42);color-scheme:dark;background:#070b12;color:#e8eef8}
 body.dark-theme .app,body.dark-theme .main{background:#070b12;color:#e8eef8}
-body.dark-theme .sidebar{height:100vh;height:100dvh;min-height:0;position:sticky;top:0;overflow-y:auto;background:#0a101a;border-color:#202d40}
-body.dark-theme .sidebar-bottom{margin-top:auto;padding-bottom:28px;flex-shrink:0}
+body.dark-theme .sidebar{background:#0a101a;border-color:#202d40}
+body.dark-theme .sidebar-bottom{margin-top:auto;padding-bottom:0;flex-shrink:0}
 body.dark-theme .nav-btn,body.dark-theme .nav-btn:visited{background:transparent!important;color:#aab8cc!important}
 body.dark-theme .nav-btn:hover,body.dark-theme .nav-btn:focus-visible{background:#1b2b40!important;color:#f3f7ff!important}
 body.dark-theme .nav-btn.active,body.dark-theme .nav-btn.active:hover{background:#172d4b!important;color:#8db6ff!important}
@@ -3391,4 +3391,36 @@ body.dark-theme [style*="background:#fff"],body.dark-theme [style*="background: 
 body.dark-theme [style*="color:#718096"],body.dark-theme [style*="color: #718096"],body.dark-theme [style*="color:#64748b"]{color:#9aa9bd!important}
 @media(min-width:851px){.sidebar-bottom{margin-top:auto;padding-bottom:26px}}
 
+
+/* Alinhamento idêntico do seletor de aparência nos dois temas */
+.sidebar{display:flex;flex-direction:column}
+.sidebar-bottom{margin-top:auto;padding-bottom:0;flex-shrink:0}
+.theme-switcher{width:100%;box-sizing:border-box}
+/* Cabeçalhos de todas as janelas e painéis no tema escuro */
+body.dark-theme .modal-head,
+body.dark-theme .panel-head,
+body.dark-theme .popup-head,
+body.dark-theme .account-modal-head,
+body.dark-theme .modal-header,
+body.dark-theme [role="dialog"] header,
+body.dark-theme .modal>header,
+body.dark-theme .modal-content>header{
+  background:#111c2b!important;
+  color:#e8eef8!important;
+  border-color:#26364b!important;
+}
+body.dark-theme .modal-head h1,
+body.dark-theme .modal-head h2,
+body.dark-theme .modal-head h3,
+body.dark-theme .modal-head h4,
+body.dark-theme .panel-head h1,
+body.dark-theme .panel-head h2,
+body.dark-theme .panel-head h3,
+body.dark-theme .panel-head h4,
+body.dark-theme .modal-head strong,
+body.dark-theme .panel-head strong{color:#e8eef8!important}
+body.dark-theme .modal-head p,
+body.dark-theme .panel-head p{color:#aab8cc!important}
+body.dark-theme .modal-head .icon-btn,
+body.dark-theme .panel-head .icon-btn{background:#1b2b40!important;color:#cbd8e9!important;border-color:#34465f!important}
 </style>
