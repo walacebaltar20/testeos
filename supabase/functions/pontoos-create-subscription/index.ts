@@ -88,6 +88,12 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Em testes de Assinaturas do Mercado Pago, payer_email deve ser o e-mail
+    // da conta compradora de teste. Em produção, usa o e-mail real do usuário PontoOS.
+    // Remova o secret de teste antes de liberar cobranças reais.
+    const testPayerEmail = Deno.env.get("MERCADO_PAGO_TEST_PAYER_EMAIL")?.trim();
+    const payerEmail = testPayerEmail || user.email;
+
     // O checkout hospedado exige uma assinatura pendente, sem card_token_id.
     const mpRes = await fetch("https://api.mercadopago.com/preapproval", {
       method: "POST",
@@ -99,7 +105,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         reason: "PontoOS — assinatura mensal",
         external_reference: user.id,
-        payer_email: user.email,
+        payer_email: payerEmail,
         status: "pending",
         auto_recurring: {
           frequency: 1,
