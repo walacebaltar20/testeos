@@ -634,7 +634,7 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><button class="btn btn-primary" type="button" id="openTechnicianModal" style="margin:8px 0 14px">Cadastrar técnico</button><div id="technicianList"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Conta e acesso</h3><p style="font-size:12px;color:#718096;line-height:1.6">Encerre sua sessão para sair desta oficina ou entrar com outra conta. Seus dados sincronizados permanecem salvos na nuvem.</p><div id="pontoosSubscriptionPanel" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)">
 <h3 style="margin:0 0 6px">Assinatura PontoOS</h3>
-<p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Escolha um plano PontoOS. Cobrança imediata e renovação automática no cartão de crédito.</p>
+<p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Escolha um plano PontoOS. Comece com 7 dias grátis. Depois, escolha um plano com renovação automática no cartão de crédito.</p>
 <div id="pontoosPlanDetails" class="hidden" style="margin:12px 0;padding:13px;border-radius:10px;background:var(--bg);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="pontoosPlanName">Plano Profissional</strong><strong id="pontoosPlanState">Ativo</strong></div><div style="font-size:13px;line-height:1.8;margin-top:8px"><div>Valor: <strong id="pontoosPlanAmount">R$ 59,90/mês</strong></div><div>Renovação: <strong>Automática no cartão de crédito</strong></div><div id="pontoosNextPaymentRow">Próxima cobrança: <strong id="pontoosNextPayment">Aguardando informação</strong></div></div><p style="font-size:11px;color:var(--muted);margin:8px 0 0">Os dados de pagamento são gerenciados com segurança pelo Mercado Pago.</p></div>
 <button type="button" class="btn btn-primary" id="pontoosOpenSubscription">Assinar com cartão</button>
 <button type="button" class="btn hidden" id="pontoosManageSubscription" style="margin-left:8px;border:1px solid var(--line)">Ver plano</button>
@@ -3711,10 +3711,13 @@ body.dark-theme #dashboardView .panel-head{
    if(document.getElementById('pontoosSubscriptionLock'))return;
    const overlay=document.createElement('div');
    overlay.id='pontoosSubscriptionLock';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
-   overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.96);display:flex;align-items:center;justify-content:center;padding:22px;font-family:system-ui,sans-serif;color:#fff;text-align:center';
-   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px;color:#fff">Libere esta função do PontoOS</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">Para liberar esta função do PontoOS, você precisa assinar um dos nossos planos. Seus dados continuam guardados. Escolha seu plano para começar a usar todos os recursos.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Conhecer planos e assinar</button></div>';
+   overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:22px;font-family:system-ui,sans-serif;color:#fff;text-align:center';
+   overlay.innerHTML='<div style="position:relative;width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><button type="button" id="pontoosUnlockClose" aria-label="Fechar aviso" title="Fechar e continuar olhando" style="position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;border-radius:9px;background:#334155;color:#fff;font-size:22px;cursor:pointer">×</button><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px;color:#fff">Conheça o PontoOS</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">Você pode fechar esta janela e conhecer a interface. Para cadastrar ou alterar informações e usar os recursos protegidos, será necessário iniciar seu teste grátis ou assinar um plano.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Conhecer planos e começar grátis</button><button type="button" id="pontoosUnlockCloseText" style="width:100%;margin-top:10px;padding:10px;border:1px solid #64748b;border-radius:9px;background:transparent;color:#e2e8f0;font-weight:650;cursor:pointer">Agora não, quero olhar o sistema</button></div>';
    document.body.appendChild(overlay);
-   $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{removeSubscriptionLock();openPlans();});
+   const close=()=>removeSubscriptionLock();
+   $('pontoosUnlockClose')?.addEventListener('click',close);
+   $('pontoosUnlockCloseText')?.addEventListener('click',close);
+   $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{close();openPlans();});
  }
  window.pontoosRefreshSubscriptionGate=async()=>{
    const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
@@ -3731,6 +3734,11 @@ body.dark-theme #dashboardView .panel-head{
        details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
        if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Ver planos';}
        showSubscriptionLock();
+     }else if(data.status==='trialing'){
+       removeSubscriptionLock();activePlanId=null;
+       if(statusEl)statusEl.textContent='Teste grátis ativo: '+data.trial_days_remaining+' dia(s) restante(s). Aproveite todos os recursos do PontoOS.';
+       details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
+       if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Ver planos';}
      }else if(data.status==='authorized'){
        removeSubscriptionLock();activePlanId=planFromAmount(data.plan_amount);
        if(statusEl)statusEl.textContent='Seu plano está ativo. Abra Gerenciar assinatura para ver os detalhes.';
@@ -3759,7 +3767,7 @@ body.dark-theme #dashboardView .panel-head{
      if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível verificar sua assinatura.');
      activePlanId=data.status==='authorized'?planFromAmount(data.plan_amount):null;
      renderPlanCards();
-     return data.status==='authorized';
+     return data.status==='authorized'||data.status==='trialing';
    }catch(err){
      console.warn('PontoOS subscription action check:',err);
      showMessage('Não foi possível verificar sua assinatura. Confira sua conexão e tente novamente.',true);
