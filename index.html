@@ -2887,15 +2887,20 @@ with check (
     data.hardwareChecklist = getHardwareChecklist();
     data.checklistNotes = $('checklistNotes').value.trim();
     
+    let createdOrderId=null;
     if (editingId) {
       const index = orders.findIndex(o => o.id === editingId);
       if (index >= 0) orders[index] = {...orders[index], ...data, updatedAt:new Date().toISOString()};
       showToast('Ordem de serviço atualizada.');
     } else {
-      const createdAt=new Date().toISOString();orders.push({id:(window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now()), number:nextOrderNumber(), ...data, createdAt, entryAt:createdAt});
+      const createdAt=new Date().toISOString();
+      createdOrderId=(window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : String(Date.now());
+      orders.push({id:createdOrderId, number:nextOrderNumber(), ...data, createdAt, entryAt:createdAt});
       showToast('Ordem de serviço cadastrada.');
     }
-    rememberCustomer(data); saveOrders(); closeModal('formModal'); resetForm(); setView('customers');
+    rememberCustomer(data); saveOrders(); closeModal('formModal'); resetForm();
+    setView('orders');
+    if(createdOrderId) openOrderDetail(createdOrderId);
   });
 
   function detailItem(label, value, full=false) { return `<div class="detail-block ${full?'full':''}"><div class="detail-label">${label}</div><div class="detail-value">${value ? escapeHTML(value) : '—'}</div></div>`; }
