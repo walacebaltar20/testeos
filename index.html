@@ -4221,3 +4221,66 @@ body.dark-theme #financeView .finance-total-card.balance strong{color:#fff!impor
 /* Mantém a cor própria dos ícones dos cartões de resumo */
 body.dark-theme #ordersView .stat-icon{color:inherit}
 </style>
+
+
+<style id="pontoos-dark-theme-final-override-v2">
+/* Correção definitiva: tema escuro com prioridade sobre os estilos antigos */
+body.dark-theme{
+  color-scheme:dark!important;
+  --bg:#111315!important;
+  --surface:#1a1d21!important;
+  --surface-soft:#20252b!important;
+  --surface-2:#252a30!important;
+  --ink:#f5f7fa!important;
+  --muted:#aeb7c2!important;
+  --line:#3a424c!important;
+  --primary:#2563eb!important;
+  background:#111315!important;
+  color:#f5f7fa!important;
+}
+body.dark-theme :is(.app,.main,#app,.content,.content-area,.page,.page-content,#dashboardView,#ordersView,#financeView,#inventoryView,#clientsView,#techniciansView,#reportsView){
+  background-color:#111315!important;
+  color:#f5f7fa!important;
+}
+body.dark-theme :is(.sidebar,.panel,.stat-card,.dashboard-quick-card,.tip-card,.theme-switcher,.table-wrap,.card,.modal,.modal-content,[role="dialog"],.popup,.popover,.dropdown-menu,.quick-profile-menu,.account-settings-layout,.account-menu,.detail-block,.checklist-group,.check-item,.finance-history,.finance-chart-panel,.empty-state){
+  background-color:#1a1d21!important;
+  color:#f5f7fa!important;
+  border-color:#3a424c!important;
+}
+body.dark-theme :is(.panel-head,.modal-head,.modal-header,.popup-head,.account-modal-head,.modal-footer,.modal-foot,.modal-actions,.form-actions,.table-wrap thead th,.finance-panel-head,.finance-history-highlight,.finance-report-head,.finance-tabs){
+  background-color:#20252b!important;
+  color:#f5f7fa!important;
+  border-color:#3a424c!important;
+}
+body.dark-theme :is(h1,h2,h3,h4,h5,h6,p,label,span,strong,b,em,th,td,li,a,button,legend,summary,figcaption,dt,dd,option,.panel-title,.detail-label,.field label,.check-item-name,.cell-main,.finance-history-info){
+  color:#f5f7fa!important;
+}
+body.dark-theme :is(small,.cell-sub,.panel-subtitle,.stat-note,.stat-top,.eyebrow,.today,.hint,.muted,.text-muted,.description,.subtitle,.check-item-hint,.finance-history-info small,.empty p,.form-hint,.field-hint,.detail-hint,.nav-label){
+  color:#aeb7c2!important;
+}
+body.dark-theme :is(input,textarea,select,.select-control){
+  background-color:#15191e!important;
+  color:#f5f7fa!important;
+  border-color:#46515e!important;
+  color-scheme:dark!important;
+}
+body.dark-theme :is(input,textarea)::placeholder{color:#9aa5b1!important;opacity:1!important}
+body.dark-theme :is(.btn,.nav-btn:not(.active),.theme-toggle,.quick-profile-menu button,.account-menu-btn){
+  background-color:#252a30!important;
+  color:#f5f7fa!important;
+  border-color:#46515e!important;
+}
+body.dark-theme :is(.btn-primary,.nav-btn.active,.account-menu-primary){
+  background-color:#2563eb!important;
+  color:#fff!important;
+  border-color:#2563eb!important;
+}
+body.dark-theme :is(tbody tr:hover,tbody tr:nth-child(even) td){background-color:#20252b!important}
+body.dark-theme :is(hr,.divider){border-color:#3a424c!important}
+body.dark-theme .status.s-entregue,body.dark-theme .status.s-concluida{color:#86efac!important;background:#173b2d!important;border-color:#286847!important}
+body.dark-theme .status.s-rejected,body.dark-theme .status.s-cancelada{color:#fca5a5!important;background:#432326!important;border-color:#874044!important}
+body.dark-theme #financeView .finance-total-card.income strong,body.dark-theme #financeView .finance-history-value.in{color:#22c55e!important}
+body.dark-theme #financeView .finance-total-card.expense strong,body.dark-theme #financeView .finance-history-value.out{color:#ef4444!important}
+body.dark-theme #financeView .finance-total-card.balance strong{color:#fff!important}
+body.dark-theme #ordersView .stat-icon{color:inherit!important}
+</style>
