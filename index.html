@@ -2986,12 +2986,14 @@ with check (
   window.printOrder = (id, mode='entry') => {
     const order = orders.find(o => o.id === id); if (!order) return;
     if(mode==='output'){
+      if(!order.outputDate){showToast('Realize o checklist de saída primeiro.');return;}
       const values=order.outputChecklist||{};
       values._defects={...(values._defects||{})};
       document.querySelectorAll('[data-output-check]').forEach(e=>values[e.dataset.outputCheck]=e.value);
       document.querySelectorAll('[data-output-defect]').forEach(e=>{if(e.value.trim())values._defects[e.dataset.outputDefect]=e.value.trim();else delete values._defects[e.dataset.outputDefect];});
       order.outputChecklist=values;
-      order.outputChecklistNotes=$('outputChecklistNotes')?.value.trim()||order.outputChecklistNotes||'';\n      order.outputRepairNotes=$('outputRepairNotes')?.value.trim()||order.outputRepairNotes||'';
+      order.outputChecklistNotes=$('outputChecklistNotes')?.value.trim()||order.outputChecklistNotes||'';
+      order.outputRepairNotes=$('outputRepairNotes')?.value.trim()||order.outputRepairNotes||'';
       order.updatedAt=new Date().toISOString();saveOrders();
     }
     const balance=Math.max(0,Number(order.total||0)-Number(order.paid||0));
