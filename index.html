@@ -641,33 +641,14 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 </div>
 
 <div class="modal-backdrop hidden" id="pontoosSubscriptionModal" role="dialog" aria-modal="true" aria-labelledby="pontoosSubscriptionTitle">
-<div class="modal" style="max-width:560px;width:min(560px,100%);max-height:92dvh;overflow:auto">
-<div class="modal-head"><div><h2 id="pontoosSubscriptionTitle">Assinar PontoOS</h2><p>7 dias grátis; depois R$ 49,90 por mês no cartão de crédito.</p></div><button type="button" class="icon-btn" id="pontoosCloseSubscription" aria-label="Fechar">×</button></div>
-<form id="pontoosCardForm" style="padding:16px">
-<div class="field"><label>Número do cartão</label><div id="pontoosCardNumber" class="mp-card-field"></div></div>
-<div class="form-grid">
-<div class="field"><label>Validade</label><div id="pontoosExpiration" class="mp-card-field"></div></div>
-<div class="field"><label>CVV</label><div id="pontoosSecurityCode" class="mp-card-field"></div></div>
-</div>
-<div class="field"><label for="pontoosCardholder">Nome impresso no cartão</label><input id="pontoosCardholder" autocomplete="cc-name" required></div>
-<div class="form-grid">
-<div class="field"><label for="pontoosIssuer">Banco emissor</label><select id="pontoosIssuer"></select></div>
-<div class="field"><label for="pontoosInstallments">Parcelas</label><select id="pontoosInstallments"></select></div>
-</div>
-<div class="form-grid">
-<div class="field"><label for="pontoosDocType">Tipo de documento</label><select id="pontoosDocType"></select></div>
-<div class="field"><label for="pontoosDocNumber">CPF/CNPJ do titular</label><input id="pontoosDocNumber" inputmode="numeric" autocomplete="off" required></div>
-</div>
-<div class="field"><label for="pontoosCardEmail">E-mail do titular</label><input id="pontoosCardEmail" type="email" autocomplete="email" required></div>
-<p id="pontoosCardMessage" role="status" style="font-size:13px;line-height:1.5;color:var(--muted)"></p>
-<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pontoosCancelSubscription">Cancelar</button><button type="submit" class="btn btn-primary" id="pontoosSubmitSubscription">Confirmar assinatura</button></div>
-</form></div></div>
+<div class="modal" style="max-width:920px;width:min(920px,100%);height:min(92dvh,850px);display:flex;flex-direction:column;overflow:hidden">
+<div class="modal-head"><div><h2 id="pontoosSubscriptionTitle">Assinar PontoOS</h2><p>Checkout oficial do Mercado Pago · 7 dias grátis; depois R$ 49,90 por mês.</p></div><button type="button" class="icon-btn" id="pontoosCloseSubscription" aria-label="Fechar">×</button></div>
+<div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><p id="pontoosCardMessage" role="status" style="font-size:13px;line-height:1.5;color:var(--muted);margin:0">Carregue o checkout seguro do Mercado Pago.</p><a id="pontoosExternalCheckout" class="btn btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer">Abrir checkout em nova aba</a></div>
+<div style="flex:1;min-height:0;padding:0 12px 12px"><iframe id="pontoosCheckoutFrame" title="Checkout oficial do Mercado Pago" src="about:blank" style="width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#fff" referrerpolicy="strict-origin-when-cross-origin" allow="payment *"></iframe></div>
+</div></div>
 <style>
-#pontoosSubscriptionModal .mp-card-field{min-height:42px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
-#pontoosSubscriptionModal .field{margin:10px 0}
-#pontoosSubscriptionModal .field input,#pontoosSubscriptionModal .field select{width:100%;min-height:42px}
-#pontoosSubscriptionModal .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:520px){#pontoosSubscriptionModal .form-grid{grid-template-columns:1fr}}
+#pontoosSubscriptionModal .modal-head{flex:0 0 auto}
+#pontoosSubscriptionModal #pontoosCardMessage{color:var(--muted)}
 </style><div class="modal-backdrop hidden" id="technicianModal" role="dialog" aria-modal="true" aria-labelledby="technicianModalTitle"><div class="modal" style="max-width:480px"><div class="modal-head"><div><h2 id="technicianModalTitle">Cadastrar técnico</h2><p>Informe os dados do profissional.</p></div><button class="icon-btn" type="button" data-close="technicianModal" aria-label="Fechar">×</button></div><form id="technicianForm"><div class="form-body"><div class="field"><label for="newTechnician">Nome do técnico *</label><input id="newTechnician" required placeholder="Nome do técnico"></div><div class="field"><label for="newTechnicianPhone">Contato</label><input id="newTechnicianPhone" placeholder="WhatsApp / telefone"></div><div class="field"><label for="newTechnicianSpecialty">Especialidade</label><input id="newTechnicianSpecialty" placeholder="Ex.: iPhone, Android, notebook"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" type="button" data-close="technicianModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar técnico</button></div></form></div></div>
 
 <div class="modal-backdrop hidden" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
@@ -3685,7 +3666,38 @@ body.dark-theme #dashboardView .panel-head{
   background-color:var(--bg)!important;
 }
 </style>
-<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script id="pontoos-subscription-client">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const modal=$('pontoosSubscriptionModal'), frame=$('pontoosCheckoutFrame'), link=$('pontoosExternalCheckout'), message=$('pontoosCardMessage');
+ let loading=false;
+ const billingContext=()=>window.pontoosGetBillingContext?.()||{};
+ function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
+ function close(){modal?.classList.add('hidden');if(frame)frame.src='about:blank';if(link){link.href='#';link.classList.add('hidden');}showMessage('');}
+ async function startCheckout(){
+   if(loading)return;
+   const context=billingContext();
+   if(!context.accessToken){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
+   loading=true;showMessage('Preparando o checkout oficial do Mercado Pago...');
+   try{
+     const cfg=context.config;
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+context.accessToken,'Content-Type':'application/json'},body:JSON.stringify({})});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok||!data.ok||!data.init_point)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
+     if(link){link.href=data.init_point;link.classList.remove('hidden');}
+     if(frame)frame.src=data.init_point;
+     showMessage('Checkout carregado. Se a página não aparecer abaixo, use “Abrir checkout em nova aba”.');
+     $('pontoosSubscriptionStatus').textContent='Aguardando conclusão do checkout do Mercado Pago.';
+   }catch(err){showMessage(err.message||'Falha ao preparar o checkout.',true);}
+   finally{loading=false;}
+ }
+ $('pontoosOpenSubscription')?.addEventListener('click',()=>{
+   modal.classList.remove('hidden');if(frame)frame.src='about:blank';if(link)link.classList.add('hidden');startCheckout();
+ });
+ $('pontoosCloseSubscription')?.addEventListener('click',close);
+ modal?.addEventListener('click',e=>{if(e.target===modal)close();});
+})();
+</script>
 <script id="pontoos-subscription-client">
 (()=>{
  const $=id=>document.getElementById(id);
