@@ -2924,7 +2924,8 @@ with check (
     document.querySelectorAll('[data-output-order-id="'+id+'"][data-output-defect]').forEach(e=>{if(e.value.trim())v._defects[e.dataset.outputDefect]=e.value.trim();else delete v._defects[e.dataset.outputDefect];});
     o.outputChecklist=v;
     const notes=document.querySelector('[data-output-order-id="'+id+'"]#outputChecklistNotes');
-    if(notes)o.outputChecklistNotes=notes.value;\n    const repair=document.querySelector('[data-output-order-id="'+id+'"]#outputRepairNotes');if(repair)o.outputRepairNotes=repair.value;
+    if(notes)o.outputChecklistNotes=notes.value;
+    const repair=document.querySelector('[data-output-order-id="'+id+'"]#outputRepairNotes');if(repair)o.outputRepairNotes=repair.value;
     o.updatedAt=new Date().toISOString();
     queueCloudSave();
     const badge=$('outputAutosaveState');
