@@ -3624,3 +3624,65 @@ body.dark-theme .panel-head p{color:#aab8cc!important}
 body.dark-theme .modal-head .icon-btn,
 body.dark-theme .panel-head .icon-btn{background:#1b2b40!important;color:#cbd8e9!important;border-color:#34465f!important}
 </style>
+
+
+<style id="pontoos-dark-select-icons-fix">
+/* Selects e caixas de seleção em grafite, inclusive os que não usam classe */
+body.dark-theme select,
+body.dark-theme select.select-control,
+body.dark-theme .select-control,
+body.dark-theme .field select,
+body.dark-theme option,
+body.dark-theme optgroup{
+  background-color:#24282c!important;
+  color:#e6e9ec!important;
+  border-color:#454b52!important;
+  color-scheme:dark!important;
+  accent-color:#aeb5bc!important;
+}
+body.dark-theme select:focus,
+body.dark-theme .select-control:focus,
+body.dark-theme select:focus-visible{
+  outline:0!important;border-color:#858d95!important;
+  box-shadow:0 0 0 2px rgba(174,181,188,.18)!important;
+}
+body.dark-theme select:disabled{background-color:#1d2023!important;color:#929aa2!important;opacity:1!important}
+body.dark-theme option:checked,body.dark-theme option:hover{background:#3a4046!important;color:#fff!important}
+/* Ícones: cinza-prata para contraste no fundo preto/grafite */
+body.dark-theme svg,
+body.dark-theme svg:not([data-icon-color]){
+  color:#c5cbd1!important;
+}
+body.dark-theme svg[stroke],
+body.dark-theme svg [stroke],
+body.dark-theme svg path[stroke],
+body.dark-theme svg line[stroke],
+body.dark-theme svg polyline[stroke],
+body.dark-theme svg circle[stroke],
+body.dark-theme svg rect[stroke]{
+  stroke:currentColor!important;
+}
+body.dark-theme button svg,
+body.dark-theme a svg,
+body.dark-theme .icon,
+body.dark-theme .icon-btn,
+body.dark-theme i[class],
+body.dark-theme [class^="fa-"],
+body.dark-theme [class*=" fa-"],
+body.dark-theme .finance-payment-icon{
+  color:#c5cbd1!important;
+}
+body.dark-theme button:hover svg,
+body.dark-theme a:hover svg,
+body.dark-theme .icon-btn:hover svg{color:#f0f2f4!important}
+body.dark-theme .nav-btn svg{color:currentColor!important}
+body.dark-theme .nav-btn.active svg{color:#e2e6ea!important}
+body.dark-theme .finance-payment-icon.pix{color:#c5cbd1!important;border-color:#8e979f!important}
+body.dark-theme .btn-danger svg,
+body.dark-theme [aria-label*="Excluir"] svg,
+body.dark-theme [title*="Excluir"] svg{color:#d7bcbc!important}
+body.dark-theme .btn-success svg,
+body.dark-theme [aria-label*="Concluir"] svg,
+body.dark-theme [title*="Concluir"] svg{color:#c2d2c8!important}
+body.dark-theme .theme-toggle-icons svg{color:#e1e5e9!important}
+</style>
