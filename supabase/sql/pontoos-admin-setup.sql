@@ -22,7 +22,7 @@ revoke all on public.pontoos_payments from anon, authenticated;
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
   || jsonb_build_object('pontoos_admin', true)
-where lower(email) = lower('SEU_EMAIL_ADMIN@EXEMPLO.COM');
+where lower(email) = lower('baltarimportsbr@gmail.com');
 
 -- Confira se a conta foi encontrada e promovida:
 select id, email, raw_app_meta_data->>'pontoos_admin' as pontoos_admin
