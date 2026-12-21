@@ -547,7 +547,7 @@
     </section>
     <section id="financeView" class="hidden">
       <section class="panel">
-        <div class="panel-head finance-panel-head"><div><div class="panel-title">Movimentações financeiras</div><div class="panel-subtitle">Acompanhe entradas, saídas e relatórios.</div></div><div class="finance-actions"><select id="financeRange" class="select-control" aria-label="Período"><option value="week">Últimos 7 dias</option><option value="month" selected>Este mês</option><option value="90days">Últimos 90 dias</option><option value="custom">Personalizado</option></select><select id="financePaymentFilter" class="select-control" aria-label="Filtrar por forma de pagamento"><option value="all">Todas as formas</option><option value="pix">Pix</option><option value="card">Cartão</option><option value="cash">Dinheiro</option></select><button class="btn btn-primary" type="button" id="openExpenseModal">Cadastrar despesa</button><button class="btn" type="button" id="openSaleModal">Nova venda</button></div></div>
+        <div class="panel-head finance-panel-head"><div><div class="panel-title">Movimentações financeiras</div><div class="panel-subtitle">Acompanhe entradas, saídas e relatórios.</div></div><div class="finance-actions"><select id="financeRange" class="select-control" aria-label="Período"><option value="week">Últimos 7 dias</option><option value="month" selected>Este mês</option><option value="90days">Últimos 90 dias</option><option value="custom">Personalizado</option></select><select id="financePaymentFilter" class="select-control" aria-label="Filtrar por forma de pagamento"><option value="all">Todas as formas</option><option value="pix">Pix</option><option value="card">Cartão</option><option value="cash">Dinheiro</option></select><button class="btn finance-action-expense" type="button" id="openExpenseModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cadastrar despesa</button><button class="btn finance-action-sale" type="button" id="openSaleModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6M10 21h.01M18 21h.01"/></svg>Nova venda</button></div></div>
 
         <div id="financeCustomDates" class="hidden finance-custom-dates finance-view-custom-dates"><label class="field">De <input id="financeStart" type="date"></label><label class="field">Até <input id="financeEnd" type="date"></label></div>        <div class="finance-tabs" role="tablist" aria-label="Seções do Caixa"><button type="button" class="finance-tab active" id="financeHistoryTab" role="tab" aria-selected="true">Histórico de entradas e saídas</button><button type="button" class="finance-tab" id="financeReportTab" role="tab" aria-selected="false">Gráfico e relatórios</button></div>
         <div id="financeHistoryPanel" class="finance-tab-panel">
@@ -3203,4 +3203,30 @@ with check (
 
 <style>
 .finance-payment-method{display:inline-flex;align-items:center;gap:5px}.finance-payment-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:13px;line-height:1}.finance-payment-icon.pix{font-size:9px;font-weight:900;letter-spacing:-.5px;color:#059669;border:1px solid #10b981;border-radius:4px;padding:2px 3px}.finance-payment-icon.cash,.finance-payment-icon.card{font-size:14px}
+
+/* Ajustes do modal de técnico e ações compactas do Caixa */
+#technicianModal{align-items:center!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important}
+#technicianModal>.modal{width:min(480px,100%)!important;max-width:480px!important;max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;margin:auto!important;flex:0 1 auto}
+#technicianModal .modal-head{padding:17px 20px 13px!important}
+#technicianModal .form-body{padding:16px 20px 8px!important;display:grid;gap:12px}
+#technicianModal .field{min-width:0;margin:0}
+#technicianModal input{width:100%;max-width:100%;box-sizing:border-box}
+#technicianModal form>div:last-child{padding:0 20px 18px;flex-wrap:wrap}
+.finance-actions{gap:6px!important;row-gap:6px!important}
+.finance-actions #financeRange{width:132px;min-width:0;max-width:132px;padding:7px 25px 7px 9px;font-size:11px}
+.finance-actions #financePaymentFilter{width:132px;min-width:0;max-width:132px;padding:7px 25px 7px 9px;font-size:11px}
+.finance-actions .finance-action-expense,.finance-actions .finance-action-sale{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;font-size:11px;white-space:nowrap}
+.finance-actions .finance-action-expense{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
+.finance-actions .finance-action-sale{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}
+.finance-actions .finance-action-expense svg,.finance-actions .finance-action-sale svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 15px}
+@media(max-width:700px){
+ #technicianModal{align-items:center!important;padding:10px!important}
+ #technicianModal>.modal{max-height:calc(100dvh - 20px)!important;width:100%!important}
+ #technicianModal .modal-head{padding:15px 16px 12px!important}
+ #technicianModal .form-body{padding:14px 16px 8px!important}
+ #technicianModal form>div:last-child{padding:0 16px 16px}
+ .finance-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px!important}
+ .finance-actions #financeRange,.finance-actions #financePaymentFilter{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+ .finance-actions .finance-action-expense,.finance-actions .finance-action-sale{width:100%;min-width:0;box-sizing:border-box}
+}
 </style>
