@@ -4288,7 +4288,7 @@ body.dark-theme #ordersView .stat-icon{color:inherit!important}
 
 <style id="pontoos-dark-theme-force-neutral-text-v3">
 /* Neutraliza textos azuis herdados no tema escuro */
-body.dark-theme *{
+body.dark-theme *:not(svg):not(svg *){
   color:#f5f7fa!important;
   -webkit-text-fill-color:currentColor;
 }
@@ -4302,7 +4302,7 @@ body.dark-theme .finance-tab.active{
   -webkit-text-fill-color:#f5f7fa!important;
 }
 /* Metadados e textos auxiliares continuam discretos */
-body.dark-theme :is(small,.cell-sub,.panel-subtitle,.stat-note,.stat-top,.eyebrow,.today,.hint,.muted,.text-muted,.description,.subtitle,.check-item-hint,.finance-history-info small,.empty p,.form-hint,.field-hint,.detail-hint,.nav-label,.brand-sub){
+body.dark-theme :is(small,.cell-sub,.panel-subtitle,.stat-note,.stat-top,.eyebrow,.today,.hint,.muted,.text-muted,.description,.subtitle,.check-item-hint,.finance-history-info small,.empty p,.form-hint,.field-hint,.detail-hint,.nav-label,.brand-sub,.subtext,.secondary-text,.helper-text,.help-text,.meta,.metadata,.menu-description,.menu-subtitle,.popup-description,.popup-subtitle,.popover-description,.popover-subtitle,.dropdown-description,.dropdown-subtitle,.account-menu small,.quick-profile-menu small,.modal small,.modal .hint,.modal .muted,.popup small,.popover small,.dropdown-menu small){
   color:#aeb7c2!important;
   -webkit-text-fill-color:#aeb7c2!important;
 }
@@ -4325,5 +4325,17 @@ body.dark-theme #financeView .finance-history-value.out{
 }
 body.dark-theme #financeView .finance-total-card.balance strong{
   color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+</style>
+
+<style id="pontoos-dark-theme-popup-text-hierarchy-v1">
+/* Hierarquia consistente de textos em menus, popups e modais no tema escuro */
+body.dark-theme :is(.quick-profile-menu,.account-menu,.dropdown-menu,.popup,.popover,[role="dialog"],.modal,.modal-content) :is(h1,h2,h3,h4,h5,h6,strong,b,label,button,a,li,[role="menuitem"]){
+  color:#f5f7fa!important;
+  -webkit-text-fill-color:#f5f7fa!important;
+}
+body.dark-theme :is(.quick-profile-menu,.account-menu,.dropdown-menu,.popup,.popover,[role="dialog"],.modal,.modal-content) :is(small,.muted,.text-muted,.hint,.description,.subtitle,.subtext,.secondary-text,.helper-text,.help-text,.meta,.metadata,p small){
+  color:#aeb7c2!important;
+  -webkit-text-fill-color:#aeb7c2!important;
 }
 </style>
