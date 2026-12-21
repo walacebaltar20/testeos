@@ -77,31 +77,18 @@ Deno.serve(async (req) => {
         });
       }
       if (current.status === "pending") {
-        if (Number(current.plan_amount) !== selectedPlan.amount) {
-          return json({ error: "Você já tem um checkout pendente de outro plano. Conclua ou cancele essa cobrança antes de escolher outro plano." }, 409);
-        }
-        // Se o usuário fechou o checkout sem concluir, reutiliza a assinatura pendente.
+        // Consulta o estado real no Mercado Pago antes de reutilizar ou cancelar.
         const resumeRes = await fetch(
           `https://api.mercadopago.com/preapproval/${encodeURIComponent(current.provider_subscription_id)}`,
           { headers: { Authorization: `Bearer ${mpToken}` } },
         );
         const resumeData = await resumeRes.json().catch(() => ({}));
-        if (resumeRes.ok && resumeData.init_point && resumeData.status === "pending") {
-          return json({
-            ok: true,
-            status: "pending",
-            subscription_id: String(resumeData.id),
-            init_point: resumeData.init_point,
-            message: "Checkout pendente recuperado.",
-          });
-        }
         if (!resumeRes.ok) {
           console.error("Mercado Pago pending checkout lookup failed", resumeData);
-          return json({ error: "Não foi possível recuperar seu checkout pendente. Tente novamente em instantes." }, 502);
+          return json({ error: "Não foi possível consultar seu checkout pendente. Tente novamente em instantes." }, 502);
         }
-        // Se o Mercado Pago já autorizou a assinatura, sincroniza o estado local
-        // e informa o frontend sem tentar abrir um segundo checkout.
-        if (resumeRes.ok && resumeData.status === "authorized") {
+        // Se já foi autorizado, nunca cancelar nem criar uma segunda assinatura.
+        if (resumeData.status === "authorized") {
           const syncRes = await fetch(
             `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&provider_subscription_id=eq.${encodeURIComponent(String(resumeData.id))}`,
             {
@@ -118,15 +105,49 @@ Deno.serve(async (req) => {
             console.error("Could not sync authorized subscription", syncRes.status, await syncRes.text());
             return json({ error: "O Mercado Pago autorizou sua assinatura, mas não conseguimos sincronizar o PontoOS. Não tente assinar novamente." }, 502);
           }
-          return json({
-            ok: true,
-            status: "authorized",
-            message: "Sua assinatura já está autorizada.",
-          });
+          return json({ ok: true, status: "authorized", message: "Sua assinatura já está autorizada." });
         }
-        if (resumeRes.ok && resumeData.status === "paused") {
+        if (resumeData.status === "paused") {
           return json({ error: "Sua assinatura está pausada no Mercado Pago. Entre em contato com o suporte antes de tentar novamente." }, 409);
         }
+        if (resumeData.status === "pending" && Number(current.plan_amount) === selectedPlan.amount) {
+          return json({
+            ok: true,
+            status: "pending",
+            subscription_id: String(resumeData.id),
+            init_point: resumeData.init_point,
+            message: "Checkout pendente recuperado.",
+          });
+        }
+        if (resumeData.status === "pending" && Number(current.plan_amount) !== selectedPlan.amount) {
+          // Ao escolher outro plano, cancela automaticamente o checkout pendente anterior.
+          const cancelRes = await fetch(
+            `https://api.mercadopago.com/preapproval/${encodeURIComponent(current.provider_subscription_id)}`,
+            {
+              method: "PUT",
+              headers: { Authorization: `Bearer ${mpToken}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ status: "cancelled" }),
+            },
+          );
+          const cancelData = await cancelRes.json().catch(() => ({}));
+          if (!cancelRes.ok || cancelData.status !== "cancelled") {
+            console.error("Mercado Pago pending checkout cancellation failed", cancelRes.status, cancelData);
+            return json({ error: "Não foi possível cancelar automaticamente o checkout anterior. Nenhum novo plano foi criado. Tente novamente." }, 502);
+          }
+          const cancelSaveRes = await fetch(
+            `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&provider_subscription_id=eq.${encodeURIComponent(current.provider_subscription_id)}`,
+            {
+              method: "PATCH",
+              headers: { ...dbHeaders, Prefer: "return=minimal" },
+              body: JSON.stringify({ status: "cancelled", next_payment_date: null, updated_at: new Date().toISOString() }),
+            },
+          );
+          if (!cancelSaveRes.ok) {
+            console.error("Could not sync cancelled pending checkout", cancelSaveRes.status, await cancelSaveRes.text());
+            return json({ error: "O checkout anterior foi cancelado no Mercado Pago, mas a sincronização falhou. Atualize a página antes de tentar novamente." }, 502);
+          }
+        }
+        // Se já estiver cancelado/rejeitado/expirado no Mercado Pago, permite novo checkout.
       } else {
         return json({ error: "Sua conta já possui uma assinatura em andamento." }, 409);
       }
