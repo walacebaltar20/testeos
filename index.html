@@ -3669,90 +3669,52 @@ body.dark-theme #dashboardView .panel-head{
 <script id="pontoos-subscription-client">
 (()=>{
  const $=id=>document.getElementById(id);
- const modal=$('pontoosSubscriptionModal'), frame=$('pontoosCheckoutFrame'), link=$('pontoosExternalCheckout'), message=$('pontoosCardMessage');
+ const modal=$('pontoosSubscriptionModal'), message=$('pontoosCardMessage');
  let loading=false;
  const billingContext=()=>window.pontoosGetBillingContext?.()||{};
  function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
- function close(){modal?.classList.add('hidden');if(frame)frame.src='about:blank';if(link){link.href='#';link.classList.add('hidden');}showMessage('');}
- async function startCheckout(){
+ function close(){modal?.classList.add('hidden');showMessage('');}
+ function openCheckoutTab(){
+   // Abrir a aba de forma síncrona no clique para evitar bloqueadores de pop-up.
+   const tab=window.open('about:blank','_blank');
+   if(!tab){showMessage('O navegador bloqueou a nova aba. Permita pop-ups para este site e tente novamente.',true);return null;}
+   try{
+     tab.document.open();
+     tab.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assinatura PontoOS</title><body style="font:16px system-ui;padding:32px;color:#1f2937"><h2>Preparando sua assinatura...</h2><p>Conectando ao checkout seguro do Mercado Pago.</p></body></html>');
+     tab.document.close();
+   }catch{}
+   return tab;
+ }
+ async function startCheckout(tab){
    if(loading)return;
    const context=billingContext();
-   if(!context.accessToken){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
-   loading=true;showMessage('Preparando o checkout oficial do Mercado Pago...');
+   const cfg=context.config||{};
+   const token=context.accessToken||'';
+   if(!token){if(tab&&!tab.closed)tab.location.href='https://walacebaltar20.github.io/testeos/';showMessage('Não encontrei uma sessão ativa do PontoOS. Entre novamente e tente assinar.',true);return;}
+   if(!cfg.supabaseUrl||!cfg.publishableKey){if(tab&&!tab.closed)tab.close();showMessage('Configuração de conexão do PontoOS indisponível.',true);return;}
+   loading=true;showMessage('Abrindo o checkout oficial em uma nova aba...');
    try{
-     const cfg=context.config;
-     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+context.accessToken,'Content-Type':'application/json'},body:JSON.stringify({})});
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.ok||!data.init_point)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
-     if(link){link.href=data.init_point;link.classList.remove('hidden');}
-     if(frame)frame.src=data.init_point;
-     showMessage('Checkout carregado. Se a página não aparecer abaixo, use “Abrir checkout em nova aba”.');
-     $('pontoosSubscriptionStatus').textContent='Aguardando conclusão do checkout do Mercado Pago.';
-   }catch(err){showMessage(err.message||'Falha ao preparar o checkout.',true);}
-   finally{loading=false;}
+     if(tab&&!tab.closed)tab.location.replace(data.init_point);
+     showMessage('Checkout enviado para a nova aba. Você pode fechar esta janela.');
+     $('pontoosSubscriptionStatus').textContent='Checkout de assinatura aberto em nova aba.';
+     close();
+   }catch(err){
+     if(tab&&!tab.closed){
+       try{tab.document.body.innerHTML='<h2>Não foi possível abrir a assinatura</h2><p>'+String(err.message||'Erro ao preparar checkout.')+'</p><p>Volte ao PontoOS, atualize a página e tente novamente.</p>';}catch{}
+     }
+     showMessage(err.message||'Falha ao preparar checkout.',true);
+   }finally{loading=false;}
  }
  $('pontoosOpenSubscription')?.addEventListener('click',()=>{
-   modal.classList.remove('hidden');if(frame)frame.src='about:blank';if(link)link.classList.add('hidden');startCheckout();
+   const tab=openCheckoutTab();
+   if(!tab)return;
+   modal.classList.remove('hidden');
+   startCheckout(tab);
  });
  $('pontoosCloseSubscription')?.addEventListener('click',close);
- modal?.addEventListener('click',e=>{if(e.target===modal)close();});
-})();
-</script>
-<script id="pontoos-subscription-client">
-(()=>{
- const $=id=>document.getElementById(id);
- const modal=$('pontoosSubscriptionModal'), form=$('pontoosCardForm'), message=$('pontoosCardMessage');
- let cardForm=null, loading=false;
- const billingContext=()=>window.pontoosGetBillingContext?.()||{};
- const publicKey='APP_USR-d25db711-7fa8-4839-8d92-91f1a77beceb';
- function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
- function close(){modal?.classList.add('hidden');if(cardForm){try{cardForm.unmount();}catch{}cardForm=null;}form?.reset();showMessage('');}
- async function mount(){
-   if(!window.MercadoPago){showMessage('Não foi possível carregar o formulário de cartão. Atualize a página.',true);return;}
-   if(cardForm)return;
-   try{
-     const mp=new window.MercadoPago(publicKey,{locale:'pt-BR'});
-     cardForm=mp.cardForm({amount:'49.90',iframe:true,form:{
-       id:'pontoosCardForm',
-       cardNumber:{id:'pontoosCardNumber',placeholder:'Número do cartão'},
-       expirationDate:{id:'pontoosExpiration',placeholder:'MM/AA'},
-       securityCode:{id:'pontoosSecurityCode',placeholder:'CVV'},
-       cardholderName:{id:'pontoosCardholder',placeholder:'Nome do titular'},
-       issuer:{id:'pontoosIssuer',placeholder:'Banco emissor'},
-       installments:{id:'pontoosInstallments',placeholder:'Parcelas'},
-       identificationType:{id:'pontoosDocType',placeholder:'Tipo de documento'},
-       identificationNumber:{id:'pontoosDocNumber',placeholder:'CPF/CNPJ'},
-       cardholderEmail:{id:'pontoosCardEmail',placeholder:'E-mail'}
-     },callbacks:{
-       onFormMounted:error=>{if(error)showMessage('Erro ao carregar os campos do cartão. Tente novamente.',true);},
-       onSubmit:async event=>{
-         event.preventDefault();if(loading)return;
-         const tokenData=cardForm.getCardFormData();
-         if(!tokenData?.token){showMessage('Não foi possível tokenizar o cartão. Confira os dados.',true);return;}
-         const context=billingContext();
-         if(!context.accessToken){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
-         loading=true;$('pontoosSubmitSubscription').disabled=true;showMessage('Processando a assinatura de teste...');
-         try{
-           const cfg=context.config;
-           const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+context.accessToken,'Content-Type':'application/json'},body:JSON.stringify({card_token_id:tokenData.token})});
-           const data=await res.json().catch(()=>({}));
-           if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível criar a assinatura.');
-           showMessage('Solicitação enviada. Status recebido: '+(data.status||'em processamento')+'. Atualize a página em instantes para conferir.');
-           $('pontoosSubscriptionStatus').textContent='Assinatura enviada ao Mercado Pago. Status: '+(data.status||'em processamento')+'.';
-           setTimeout(close,3500);
-         }catch(err){showMessage(err.message||'Falha ao processar assinatura.',true);}
-         finally{loading=false;$('pontoosSubmitSubscription').disabled=false;}
-       },
-       onFetching:()=>()=>{}
-     }});
-   }catch(e){showMessage('Não foi possível iniciar o formulário seguro do Mercado Pago.',true);}
- }
- $('pontoosOpenSubscription')?.addEventListener('click',async()=>{
-   if(!billingContext().accessToken){modal.classList.remove('hidden');showMessage('Entre na sua conta para assinar.',true);return;}
-   modal.classList.remove('hidden');await mount();
- });
- $('pontoosCloseSubscription')?.addEventListener('click',close);
- $('pontoosCancelSubscription')?.addEventListener('click',close);
  modal?.addEventListener('click',e=>{if(e.target===modal)close();});
 })();
 </script></body>
