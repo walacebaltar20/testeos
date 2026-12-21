@@ -2387,6 +2387,7 @@ module.exports = QRCode;
     $('accountPartnerCode').value=m.partner_code||'';
     ['accountProfileMessage','accountEmailMessage','accountPasswordMessage'].forEach(id=>$(id).textContent='');
     $('accountOtpCode').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
+    window.pontoosRefreshSubscriptionGate?.();
   }
   async function saveAccountProfile(){
     const m={...(authSession.user.user_metadata||{})};
