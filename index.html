@@ -2254,7 +2254,7 @@ module.exports = QRCode;
     const paidOrders=orders.filter(o=>(o.paymentStatus?o.paymentStatus==='paid':Number(o.paid||0)>0)&&(method==='all'||(o.paymentMethod||'pix')===method)).map(o=>({type:'in',date:o.paymentDate||o.entryDate,description:'OS '+displayOrderNumber(o.number)+' · '+(o.customer||'Cliente'),method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[o.paymentMethod||'pix']||'Pix',amount:Number(o.paid||o.total||0),id:o.id,source:'order',order:o}));
     const expenseRows=expenses.map(e=>({type:'out',date:e.date,description:e.description+(e.stockItemName?' · '+e.stockItemName:''),method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[e.paymentMethod]||'Despesa',paymentMethod:e.paymentMethod||'',amount:Number(e.amount||0),id:e.id,source:'expense'}));
     const saleRows=sales.filter(x=>method==='all'||(x.paymentMethod||'cash')===method).map(x=>({type:'in',date:x.date,description:'Venda · '+x.productName,method:({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[x.paymentMethod]||'Dinheiro',amount:Number(x.total||0),id:x.id,source:'sale'}));
-    const history=[...paidOrders,...saleRows,...expenseRows].filter(x=>inRange(dateValue(x.date))).sort((a,b)=>dateValue(b.date)-dateValue(a.date));
+    const history=[...paidOrders,...saleRows,...expenseRows].filter(x=>inRange(dateValue(x.date))).sort((a,b)=>{const diff=dateValue(b.date)-dateValue(a.date);if(diff)return diff;const priority={sale:0,order:1,expense:2};return (priority[a.source]??3)-(priority[b.source]??3);});
     financeReportRows=history.map(x=>({...x}));
     const inc=history.filter(x=>x.type==='in').reduce((n,x)=>n+x.amount,0),exp=history.filter(x=>x.type==='out').reduce((n,x)=>n+x.amount,0);
     $('financeIncome').textContent=money(inc);$('financeExpenses').textContent=money(exp);$('financeProfit').textContent=money(inc-exp);
@@ -3004,8 +3004,14 @@ with check (
       ${entryContent}
       <div class="print-section"><h3>Valores</h3><div class="print-grid"><div class="print-item"><b>Total</b>${money(order.total)}</div><div class="print-item"><b>Pago</b>${money(order.paid)}</div><div class="print-item"><b>Saldo</b>${money(balance)}</div></div></div>
       <div class="print-signatures"><div>Assinatura do cliente</div><div>Responsável técnico</div></div><div class="print-footer">${mode==='output'?'Comprovante de conferência e saída do equipamento.':'Comprovante de recebimento do equipamento para avaliação e/ou reparo.'}</div></div>`;
-    $('printArea').innerHTML=copy(mode==='output'?'VIA DA LOJA · SAÍDA':'VIA DA LOJA · ENTRADA')+copy(mode==='output'?'VIA DO CLIENTE · SAÍDA':'VIA DO CLIENTE · ENTRADA');
-    closeModal('detailModal');window.print();
+    const printArea=$('printArea');
+    if(!printArea) { showToast('Área de impressão não encontrada. Atualize a página e tente novamente.'); return; }
+    printArea.innerHTML=copy(mode==='output'?'VIA DA LOJA · SAÍDA':'VIA DA LOJA · ENTRADA')+copy(mode==='output'?'VIA DO CLIENTE · SAÍDA':'VIA DO CLIENTE · ENTRADA');
+    closeModal('detailModal');
+    // Aguarda o navegador recalcular o layout antes de abrir a impressão.
+    void printArea.offsetHeight;
+    try { window.focus(); window.print(); }
+    catch(error) { console.error('Falha ao imprimir OS:',error); showToast('Não foi possível abrir a impressão. Verifique as permissões do navegador.'); }
   };
 
   function exportBackup() {
