@@ -2302,6 +2302,8 @@ module.exports = QRCode;
   let authSession=null, cloudReady=false, cloudTimer=null, cloudBusy=false, lastCloudUpdated='';
   let authMode='login';
   const authConfig=()=>normalizedOnlineConfig(loadOnlineConfig());
+  // Ponte restrita para o módulo de assinatura, isolado em outro escopo.
+  window.pontoosGetBillingContext=()=>({accessToken:authSession?.access_token||'',config:authConfig()});
   const authHeaders=(token)=>({'apikey':authConfig().publishableKey,'Authorization':'Bearer '+token,'Content-Type':'application/json'});
   function authMessage(msg){const el=document.getElementById('authMessage');if(el)el.textContent=msg;}
   function setAuthMode(mode){authMode=mode;const gate=document.querySelector('#authGate .auth-card');gate.dataset.authMode=mode;document.getElementById('signupFields').style.display=mode==='signup'?'':'none';document.getElementById('signupExtraFields').style.display=mode==='signup'?'':'none';document.getElementById('authConfirmWrap').style.display=mode==='signup'?'':'none';document.getElementById('signupPartnerWrap').style.display=mode==='signup'?'':'none';document.getElementById('authTermsWrap').style.display=mode==='signup'?'':'none';document.getElementById('authTitle').textContent=mode==='signup'?'Criar conta da oficina':mode==='recover'?'Recuperar senha':mode==='reset'?'Definir nova senha':'Entrar no PontoOS';document.getElementById('authIntro').textContent=mode==='signup'?'Cadastre a oficina. Enviaremos um e-mail para confirmar o endereço.':mode==='recover'?'Informe seu e-mail para receber o link de redefinição.':mode==='reset'?'Digite uma nova senha para sua conta.':'Entre com seu e-mail para acessar suas ordens em qualquer dispositivo.';document.getElementById('authWelcome').style.display=['login','signup'].includes(mode)?'':'none';document.getElementById('authWelcome').textContent=mode==='signup'?'Que bom ter sua oficina com a gente! Crie sua conta e comece a organizar seus atendimentos.':mode==='recover'?'Ops, esqueceu sua senha? Não se preocupe! Vamos ajudar você a recuperar o acesso à sua conta.':'Boas-vindas ao PontoOS! Organize sua oficina e acompanhe suas ordens de serviço em um só lugar.';document.getElementById('authWelcome').style.display=['login','signup','recover'].includes(mode)?'':'none';document.getElementById('authPrimary').textContent=mode==='signup'?'Criar conta':mode==='recover'?'Enviar link':mode==='reset'?'Salvar nova senha':'Entrar';document.getElementById('authBack').style.display=['signup','recover'].includes(mode)?'inline-flex':'none';document.getElementById('authSwitch').style.display=['signup','recover','reset'].includes(mode)?'none':'';document.getElementById('authRecover').style.display=['signup','recover','reset'].includes(mode)?'none':'';document.getElementById('authPasswordWrap').style.display=mode==='recover'?'none':'';document.getElementById('authEmail').autocomplete='off';document.getElementById('authPassword').autocomplete='new-password';document.getElementById('authPassword').placeholder=mode==='reset'?'Digite a nova senha (mínimo 8 caracteres)':'Mínimo de 8 caracteres';authMessage('');}
@@ -3689,6 +3691,7 @@ body.dark-theme #dashboardView .panel-head{
  const $=id=>document.getElementById(id);
  const modal=$('pontoosSubscriptionModal'), form=$('pontoosCardForm'), message=$('pontoosCardMessage');
  let cardForm=null, loading=false;
+ const billingContext=()=>window.pontoosGetBillingContext?.()||{};
  const publicKey='APP_USR-d25db711-7fa8-4839-8d92-91f1a77beceb';
  function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
  function close(){modal?.classList.add('hidden');if(cardForm){try{cardForm.unmount();}catch{}cardForm=null;}form?.reset();showMessage('');}
@@ -3714,11 +3717,12 @@ body.dark-theme #dashboardView .panel-head{
          event.preventDefault();if(loading)return;
          const tokenData=cardForm.getCardFormData();
          if(!tokenData?.token){showMessage('Não foi possível tokenizar o cartão. Confira os dados.',true);return;}
-         if(!authSession?.access_token){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
+         const context=billingContext();
+         if(!context.accessToken){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
          loading=true;$('pontoosSubmitSubscription').disabled=true;showMessage('Processando a assinatura de teste...');
          try{
-           const cfg=authConfig();
-           const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+authSession.access_token,'Content-Type':'application/json'},body:JSON.stringify({card_token_id:tokenData.token})});
+           const cfg=context.config;
+           const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+context.accessToken,'Content-Type':'application/json'},body:JSON.stringify({card_token_id:tokenData.token})});
            const data=await res.json().catch(()=>({}));
            if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível criar a assinatura.');
            showMessage('Solicitação enviada. Status recebido: '+(data.status||'em processamento')+'. Atualize a página em instantes para conferir.');
@@ -3732,7 +3736,7 @@ body.dark-theme #dashboardView .panel-head{
    }catch(e){showMessage('Não foi possível iniciar o formulário seguro do Mercado Pago.',true);}
  }
  $('pontoosOpenSubscription')?.addEventListener('click',async()=>{
-   if(!authSession?.access_token){showMessage('Entre na sua conta para assinar.',true);return;}
+   if(!billingContext().accessToken){modal.classList.remove('hidden');showMessage('Entre na sua conta para assinar.',true);return;}
    modal.classList.remove('hidden');await mount();
  });
  $('pontoosCloseSubscription')?.addEventListener('click',close);
