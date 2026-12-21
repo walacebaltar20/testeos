@@ -112,7 +112,6 @@ Deno.serve(async (req) => {
           frequency_type: "months",
           transaction_amount: 49.90,
           currency_id: "BRL",
-          free_trial: { frequency: 7, frequency_type: "days" },
         },
         back_url: "https://walacebaltar20.github.io/testeos/",
       }),
