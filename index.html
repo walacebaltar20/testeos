@@ -636,6 +636,8 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 <h3 style="margin:0 0 6px">Assinatura PontoOS</h3>
 <p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Plano profissional: R$ 49,90/mês. Cobrança imediata e renovação automática no cartão de crédito.</p>
 <button type="button" class="btn btn-primary" id="pontoosOpenSubscription">Assinar com cartão</button>
+<button type="button" class="btn hidden" id="pontoosManageSubscription" style="margin-left:8px;border:1px solid var(--line)">Gerenciar assinatura</button>
+<div id="pontoosManageMessage" role="status" style="font-size:12px;line-height:1.5;margin-top:9px;color:var(--muted)"></div>
 </div><div class="account-danger-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="profileLogoutBtn" style="border:1px solid #dc2626;color:#b91c1c;background:#fff">Sair da conta</button><button class="btn" type="button" id="openClearWorkspace" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #fecaca;color:#b91c1c;background:#fff7f7"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>Apagar todos os dados</button></div></div></section></section>
 </main>
 </div>
@@ -3699,7 +3701,9 @@ body.dark-theme #dashboardView .panel-head{
      if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
      if(data.status==='authorized'){
        if(tab&&!tab.closed)tab.location.replace('https://walacebaltar20.github.io/testeos/');
-       $('pontoosSubscriptionStatus').textContent='Assinatura autorizada no Mercado Pago.';
+       $('pontoosSubscriptionStatus').textContent='Assinatura ativa · R$ 49,90/mês · renovação automática.';
+       $('pontoosOpenSubscription').classList.add('hidden');
+       $('pontoosManageSubscription').classList.remove('hidden');
        close();
        return;
      }
@@ -3723,6 +3727,27 @@ body.dark-theme #dashboardView .panel-head{
  });
  $('pontoosCloseSubscription')?.addEventListener('click',close);
  modal?.addEventListener('click',e=>{if(e.target===modal)close();});
+ const manageBtn=$('pontoosManageSubscription');
+ manageBtn?.addEventListener('click',async()=>{
+   if(!confirm('Deseja cancelar sua assinatura PontoOS? As próximas cobranças serão interrompidas. Esta ação é definitiva e, para voltar a assinar, será necessário contratar novamente.'))return;
+   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
+   const note=$('pontoosManageMessage');
+   if(!token||!cfg.supabaseUrl||!cfg.publishableKey){if(note)note.textContent='Sessão indisponível. Entre novamente e tente.';return;}
+   manageBtn.disabled=true;manageBtn.textContent='Cancelando...';
+   try{
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-manage-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'cancel'})});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível cancelar a assinatura.');
+     $('pontoosSubscriptionStatus').textContent='Assinatura cancelada. Nenhuma nova renovação será realizada.';
+     manageBtn.classList.add('hidden');
+     $('pontoosOpenSubscription').classList.remove('hidden');
+     $('pontoosOpenSubscription').textContent='Assinar novamente';
+     if(note)note.textContent='Cancelamento confirmado pelo Mercado Pago.';
+   }catch(err){
+     if(note)note.textContent=err.message||'Falha ao cancelar assinatura.';
+     manageBtn.disabled=false;manageBtn.textContent='Gerenciar assinatura';
+   }
+ });
 })();
 </script></body>
 
