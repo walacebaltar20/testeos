@@ -3003,7 +3003,7 @@ with check (
       <div class="print-section"><h3>Checklist de entrada</h3><div class="print-checklist">${allHardwareTests().map(item=>{const status=checklistStatus((order.hardwareChecklist||{})[item.id]||'pending');const defect=((order.hardwareChecklist||{})._defects||{})[item.id]||'';return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}${defect?` · ${escapeHTML(defect)}`:''}</div>`;}).join('')}</div>${order.checklistNotes?`<div class="print-item" style="margin-top:3px"><b>Observações do checklist</b>${escapeHTML(order.checklistNotes)}</div>`:''}</div>` : `
       <div class="print-section"><h3>Saída do equipamento</h3><div class="print-grid"><div class="print-item"><b>Data de saída</b>${dateBR(order.outputDate)}</div><div class="print-item"><b>Status</b>${escapeHTML(order.status)}</div><div class="print-item"><b>OS de entrada vinculada</b>${displayOrderNumber(order.number)} · ${dateBR(order.entryDate)}</div></div><div class="print-checklist">${allHardwareTests().map(item=>{const status=checklistStatus((order.outputChecklist||{})[item.id]||'pending');const defect=((order.outputChecklist||{})._defects||{})[item.id]||'';return `<div class="print-item"><b>${escapeHTML(item.label)}</b>${status.label}${defect?` · ${escapeHTML(defect)}`:''}</div>`;}).join('')}</div>${order.outputRepairNotes?`<div class="print-item" style="margin-top:3px"><b>Reparo realizado pelo técnico</b>${escapeHTML(order.outputRepairNotes)}</div>`:'' }${order.outputChecklistNotes?`<div class="print-item" style="margin-top:3px"><b>Observações da saída</b>${escapeHTML(order.outputChecklistNotes)}</div>`:''}</div>`;
     const copy=label=>`<div class="print-copy"><div class="print-copy-label">${label}</div>
-      <div class="print-header"><div style="display:flex;align-items:center;gap:10px"><img class="print-logo" src="${escapeHTML(authSession?.user?.user_metadata?.pontoos_profile_logo||'')}" style="${authSession?.user?.user_metadata?.pontoos_profile_logo?'display:block':'display:none'};width:54px;height:54px;object-fit:contain;border-radius:8px"><div><div class="print-title">ORDEM DE SERVIÇO · ${mode==='output'?'SAÍDA':'ENTRADA'}</div><div class="print-muted">${escapeHTML(authSession?.user?.user_metadata?.razao_social||authSession?.user?.user_metadata?.company_name||'PontoOS')} · Assistência técnica</div></div></div><div style="text-align:right"><div style="font-size:15px;font-weight:bold">OS ${escapeHTML(displayOrderNumber(order.number))}</div><div class="print-muted">Status: ${escapeHTML(order.status)}</div></div></div>
+      <div class="print-header"><div style="display:flex;align-items:center;gap:10px"><img class="print-logo" src="${escapeHTML(authSession?.user?.user_metadata?.pontoos_profile_logo||'')}" style="${authSession?.user?.user_metadata?.pontoos_profile_logo?'display:block':'display:none'};width:54px;height:54px;object-fit:contain;border-radius:8px"><div><div class="print-title">ORDEM DE SERVIÇO · ${mode==='output'?'SAÍDA':'ENTRADA'}</div><div class="print-muted">${escapeHTML(authSession?.user?.user_metadata?.razao_social||authSession?.user?.user_metadata?.company_name||'PontoOS')} · Assistência técnica</div></div></div><div style="text-align:right"><div style="font-size:15px;font-weight:bold">OS ${escapeHTML(displayOrderNumber(order.number))}</div><div class="print-muted">Status: ${escapeHTML(order.status)}</div><div class="print-muted" style="margin-top:3px;font-weight:700">Técnico: ${escapeHTML(String(order.technician||'Não informado'))}</div></div></div>
       <div class="print-section"><h3>Cliente</h3><div class="print-grid"><div class="print-item"><b>Nome</b>${escapeHTML(order.customer)}</div><div class="print-item"><b>Telefone</b>${escapeHTML(order.phone)}</div><div class="print-item"><b>Técnico</b>${escapeHTML(order.technician||'—')}</div></div></div>
       <div class="print-section"><h3>Equipamento</h3><div class="print-grid"><div class="print-item"><b>Tipo</b>${escapeHTML(order.device)}</div><div class="print-item"><b>Marca / modelo</b>${escapeHTML(order.brandModel||'—')}</div><div class="print-item"><b>Série / IMEI</b>${escapeHTML(order.serial||'—')}</div><div class="print-item"><b>Acessórios</b>${escapeHTML(order.accessories||'—')}</div></div></div>
       ${entryContent}
@@ -3276,4 +3276,33 @@ with check (
  .finance-actions #financeRange,.finance-actions #financePaymentFilter{width:100%;max-width:none;min-width:0;box-sizing:border-box}
  .finance-actions .finance-action-expense,.finance-actions .finance-action-sale{width:100%;min-width:0;box-sizing:border-box}
 }
+
+/* Correção de layout da tela de acesso */
+#authGate{box-sizing:border-box;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;overflow-y:auto}
+#authGate .auth-layout{box-sizing:border-box;width:min(100%,1320px);min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);align-items:center;gap:clamp(18px,4vw,48px);margin:auto}
+#authGate .auth-showcase{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:clamp(16px,4vw,52px)}
+#authGate .auth-card{box-sizing:border-box;width:100%;min-width:0;max-width:440px;justify-self:end;flex:none;max-height:calc(100dvh - 56px);overflow-x:hidden;overflow-y:auto}
+#authGate .auth-card[data-auth-mode="login"] #signupFields,
+#authGate .auth-card[data-auth-mode="login"] #signupExtraFields,
+#authGate .auth-card[data-auth-mode="login"] #signupPartnerWrap,
+#authGate .auth-card[data-auth-mode="login"] #authConfirmWrap,
+#authGate .auth-card[data-auth-mode="login"] #authTermsWrap{display:none!important}
+#authGate .auth-card input,#authGate .auth-card select{max-width:100%;min-width:0}
+#authGate .auth-actions button{min-height:42px}
+@media(max-width:850px){
+ #authGate{padding:12px;align-items:flex-start}
+ #authGate .auth-layout{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:10px;width:min(100%,520px);min-height:0;margin:0 auto}
+ #authGate .auth-showcase{display:block;flex:none;width:100%;min-height:0;padding:14px 10px 8px}
+ #authGate .auth-showcase h1{font-size:clamp(23px,6vw,30px);line-height:1.12;margin-bottom:7px}
+ #authGate .auth-showcase p{font-size:12px;line-height:1.45}
+ #authGate .auth-showcase .showcase-kicker{font-size:10px;margin-bottom:8px}
+ #authGate .auth-card{display:block;flex:none;width:100%;max-width:none;max-height:none;justify-self:stretch;padding:20px 18px;margin:0 0 12px}
+ #authGate .auth-actions{gap:7px}
+ #authGate .auth-actions button{flex:1 1 auto}
+}
+@media(max-width:380px){
+ #authGate .auth-card{padding:17px 14px}
+ #authGate .auth-actions button{font-size:12px;padding:10px}
+}
+
 </style>
