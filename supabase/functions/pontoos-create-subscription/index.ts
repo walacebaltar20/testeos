@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
   try {
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!jwt) return json({ error: "Faça login novamente." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
