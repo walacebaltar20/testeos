@@ -2875,7 +2875,7 @@ with check (
   function openOrderDetail(id) {
     const order = orders.find(o => o.id === id); if (!order) return;
     $('detailTitle').textContent = displayOrderNumber(order.number);
-    $('detailSubtitle').innerHTML = `${statusHTML(order.status)} &nbsp; · &nbsp; Entrada em ${dateBR(order.entryDate)}`;
+    $('detailSubtitle').innerHTML = `${statusHTML(order.status)} &nbsp; · &nbsp; Entrada em ${dateBR(order.entryDate)}${(order.entryAt||order.createdAt)?' às '+new Date(order.entryAt||order.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}`;
     const balance = Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
     const payStatus=order.paymentStatus || (Number(order.paid||0)>=Number(order.total||0)&&Number(order.total||0)>0?'paid':'unpaid');
     const payMethod=({pix:'Pix',card:'Cartão',cash:'Dinheiro'})[order.paymentMethod||'pix'];
