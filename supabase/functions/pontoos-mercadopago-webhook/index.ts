@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
             user_id: String(subscription.external_reference),
             amount: paymentAmount,
             currency: String(authorizedCharge.currency_id || "BRL"),
-            status: String(authorizedCharge.status || "approved"),
+            status: ["processed", "approved"].includes(String(authorizedCharge.status || "").toLowerCase()) ? "approved" : String(authorizedCharge.status || "pending"),
             paid_at: authorizedCharge.date_approved || authorizedCharge.date_created || new Date().toISOString(),
           }),
         });
