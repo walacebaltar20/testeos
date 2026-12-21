@@ -576,6 +576,7 @@
 <div class="account-settings-layout"><div class="account-menu">
 <button class="account-menu-btn" type="button" id="openProfilePhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 20"/></svg><span><strong>Foto de perfil</strong><small>Selecionar ou excluir a imagem da oficina</small></span><b>›</b></button>
 <button class="account-menu-btn account-menu-primary" type="button" id="openAccountData"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/><path d="M4 7V4h9"/></svg><span><strong>Atualizar dados cadastrais</strong><small>Razão social, e-mail, WhatsApp e documento</small></span><b>›</b></button>
+<button class="account-menu-btn" type="button" id="openClearWorkspace" style="border:1px solid #fecaca;background:#fff7f7;color:#b91c1c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/></svg><span><strong>Apagar todos os dados</strong><small>Limpar OS, clientes, caixa, estoque e técnicos</small></span><b>›</b></button>
 <button class="account-menu-btn" type="button" id="openAccountSecurity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/><path d="M12 15v2"/></svg><span><strong>Segurança</strong><small>Alterar senha com código enviado ao e-mail</small></span><b>›</b></button>
 </div>
 <div id="profilePhotoPanel" class="panel hidden" style="margin:18px 0;padding:18px;max-width:620px"><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div id="profilePhotoPreview" style="width:88px;height:88px;border-radius:50%;background:#eff6ff;border:1px solid #bfdbfe;display:grid;place-items:center;overflow:hidden;flex:0 0 88px"><span style="font-size:28px;color:#2563eb">👤</span></div><div style="flex:1;min-width:180px"><h3 style="margin:0 0 5px">Imagem de perfil</h3><p style="font-size:12px;color:#718096;margin:0 0 12px">A foto aparece no botão do perfil e nas impressões das ordens de serviço.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="file" id="profileLogoInput" accept="image/*" class="hidden"><button class="btn btn-primary btn-small" type="button" id="chooseProfilePhoto">Selecionar foto</button><button class="btn btn-small" type="button" id="deleteProfilePhoto" style="border:1px solid #fecaca;color:#b91c1c;background:#fff">Excluir foto</button></div></div></div><div id="profilePhotoMessage" style="font-size:12px;color:#64748b;margin-top:10px" role="status"></div></div>
@@ -2077,7 +2078,7 @@ module.exports = QRCode;
   function openModal(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
   function closeModal(id) {
     $(id).classList.add('hidden');
-    if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal','savedCustomersModal','stockEditorModal','customerEditorModal','expenseModal','saleModal','manualCustomerModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
+    if (['formModal','detailModal','statusModal','qrTransferModal','qrScanModal','mobileChecklistModal','onlineConfigModal','savedCustomersModal','stockEditorModal','customerEditorModal','expenseModal','saleModal','manualCustomerModal','clearWorkspaceModal'].every(modalId => $(modalId).classList.contains('hidden'))) document.body.style.overflow = '';
     if (id === 'qrScanModal') stopQrCamera();
     if (id === 'mobileChecklistModal' && mobilePublicSessionMode) { mobilePublicSessionMode=false; document.getElementById('authGate').style.display='flex'; document.getElementById('appShell').style.display='none'; }
   }
@@ -3103,6 +3104,37 @@ with check (
   $('quickAccountData').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');renderAccountManager();$('accountDataModal').classList.remove('hidden');});
   $('quickProfileLogo').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');$('openProfilePhoto').click();});
   $('quickProfileSettings').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');});
+  $('openClearWorkspace').addEventListener('click',()=>{$('clearWorkspaceStepOne').classList.remove('hidden');$('clearWorkspaceStepTwo').classList.add('hidden');$('clearWorkspaceCode').value='';openModal('clearWorkspaceModal');});
+  $('closeClearWorkspace').addEventListener('click',()=>closeModal('clearWorkspaceModal'));
+  $('cancelClearWorkspace').addEventListener('click',()=>closeModal('clearWorkspaceModal'));
+  $('confirmClearWorkspaceYes').addEventListener('click',()=>{$('clearWorkspaceStepOne').classList.add('hidden');$('clearWorkspaceStepTwo').classList.remove('hidden');$('clearWorkspaceCode').value='';$('clearWorkspaceCode').focus();});
+  $('backClearWorkspace').addEventListener('click',()=>{$('clearWorkspaceStepTwo').classList.add('hidden');$('clearWorkspaceStepOne').classList.remove('hidden');});
+  async function executeClearWorkspace(){
+    if($('clearWorkspaceCode').value.trim()!=='0000'){showToast('Código incorreto. Digite 0000 para confirmar.');$('clearWorkspaceCode').focus();return;}
+    const btn=$('executeClearWorkspace');btn.disabled=true;btn.textContent='Apagando…';
+    const old={orders,technicians};
+    try{
+      if(!authSession?.access_token)throw new Error('Sua sessão expirou. Entre novamente e tente outra vez.');
+      cloudReady=false;clearTimeout(cloudTimer);
+      while(cloudBusy)await new Promise(resolve=>setTimeout(resolve,100));
+      await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders:[],technicians:[],updated_at:new Date().toISOString()});
+      const metadata={...(authSession.user.user_metadata||{}),pontoos_inventory:[],pontoos_expenses:[],pontoos_sales:[],pontoos_customers:[],pontoos_deleted_customers:[]};
+      const response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{method:'PUT',headers:{...authHeaders(authSession.access_token),'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
+      const updated=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(updated.message||updated.msg||'Não foi possível limpar os dados da conta.');
+      authSession.user=updated;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
+      orders=[];technicians=[];inventory=[];expenses=[];sales=[];savedCustomers=[];deletedCustomerKeys=[];
+      lastCloudUpdated=new Date().toISOString();cloudReady=true;
+      closeModal('clearWorkspaceModal');renderAll();renderTechnicians();renderCustomers();renderStock();renderFinance();setView('dashboard');
+      document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';
+      showToast('Todos os dados da oficina foram apagados. Sua conta está pronta para começar novamente.');
+    }catch(error){
+      cloudReady=true;
+      try{await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders:old.orders,technicians:old.technicians,updated_at:new Date().toISOString()});}catch(restoreError){console.error('Falha ao restaurar dados da nuvem:',restoreError);}
+      showToast(error.message||'Não foi possível apagar os dados.');
+    }finally{btn.disabled=false;btn.textContent='Apagar definitivamente';}
+  }
+  $('executeClearWorkspace').addEventListener('click',executeClearWorkspace);
   $('openProfilePhoto').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('accountDataModal').classList.add('hidden');$('accountSecurityModal').classList.add('hidden');$('profilePhotoPanel').classList.remove('hidden');renderProfilePhoto();$('profilePhotoMessage').textContent='Selecione uma nova imagem ou exclua a atual.';requestAnimationFrame(()=>$('profilePhotoPanel').scrollIntoView({behavior:'smooth',block:'center'}));});
   $('chooseProfilePhoto').addEventListener('click',()=>{$('profileLogoInput').click();});
 
@@ -3204,6 +3236,7 @@ with check (
   }
 })();
 </script>
+<div id="clearWorkspaceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clearWorkspaceTitle"><div class="modal" style="max-width:460px;width:calc(100% - 24px)"><div class="modal-head"><div><h2 id="clearWorkspaceTitle">Apagar todos os dados?</h2><p>Esta ação não pode ser desfeita.</p></div><button class="btn btn-small" type="button" id="closeClearWorkspace">Fechar</button></div><div class="form-body" style="padding:18px 20px"><div id="clearWorkspaceStepOne"><p>Você tem certeza que deseja apagar todos os dados da oficina?</p><p style="font-size:12px;color:#b91c1c">Serão apagados OS, histórico de entradas e saídas, vendas, despesas, clientes, estoque e técnicos. Os dados cadastrais e o acesso à conta serão mantidos.</p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn" type="button" id="cancelClearWorkspace">Não, cancelar</button><button class="btn" type="button" id="confirmClearWorkspaceYes" style="background:#dc2626;color:#fff;border-color:#dc2626">Sim, continuar</button></div></div><div id="clearWorkspaceStepTwo" class="hidden"><label for="clearWorkspaceCode">Para confirmar, digite <strong>0000</strong></label><input id="clearWorkspaceCode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Digite 0000" style="margin-top:8px"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn" type="button" id="backClearWorkspace">Voltar</button><button class="btn" type="button" id="executeClearWorkspace" style="background:#dc2626;color:#fff;border-color:#dc2626">Apagar definitivamente</button></div></div></div></div></div>
 </body>
 </html>
 
