@@ -3690,7 +3690,7 @@ body.dark-theme #dashboardView .panel-head{
  const modal=$('pontoosSubscriptionModal'),message=$('pontoosCardMessage');
  let loading=false,activePlanId=null;
  const billingContext=()=>window.pontoosGetBillingContext?.()||{};
- const plans={monthly:{amount:59.90,label:'Mensal',price:'R$ 59,90/mês'},quarterly:{amount:149.70,label:'Trimestral',price:'R$ 149,70 a cada 3 meses'},annual:{amount:478.80,label:'Anual',price:'R$ 478,80/ano'}};
+ const plans={legacy:{amount:49.90,label:'Mensal (assinatura anterior)',price:'R$ 49,90/mês'},monthly:{amount:59.90,label:'Mensal',price:'R$ 59,90/mês'},quarterly:{amount:149.70,label:'Trimestral',price:'R$ 149,70 a cada 3 meses'},annual:{amount:478.80,label:'Anual',price:'R$ 478,80/ano'}};
  function removeSubscriptionLock(){document.getElementById('pontoosSubscriptionLock')?.remove();}
  function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
  function close(){modal?.classList.add('hidden');showMessage('Selecione o plano ideal para sua assistência técnica.');}
