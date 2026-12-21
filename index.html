@@ -3696,7 +3696,14 @@ body.dark-theme #dashboardView .panel-head{
    try{
      const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
      const data=await res.json().catch(()=>({}));
-     if(!res.ok||!data.ok||!data.init_point)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
+     if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
+     if(data.status==='authorized'){
+       if(tab&&!tab.closed)tab.location.replace('https://walacebaltar20.github.io/testeos/');
+       $('pontoosSubscriptionStatus').textContent='Assinatura autorizada no Mercado Pago.';
+       close();
+       return;
+     }
+     if(!data.init_point)throw new Error('O Mercado Pago não retornou o endereço do checkout.');
      if(tab&&!tab.closed)tab.location.replace(data.init_point);
      showMessage('Checkout enviado para a nova aba. Você pode fechar esta janela.');
      $('pontoosSubscriptionStatus').textContent='Checkout de assinatura aberto em nova aba.';
