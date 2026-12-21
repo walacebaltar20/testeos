@@ -2372,7 +2372,7 @@ module.exports = QRCode;
   async function syncCloudNow(){if(!authSession||!cloudReady||cloudBusy)return;cloudBusy=true;try{const saved=await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders,technicians:currentTechnicians(),updated_at:new Date().toISOString()});lastCloudUpdated=saved?.[0]?.updated_at||new Date().toISOString();document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: erro ao sincronizar';console.error(e);}finally{cloudBusy=false;}}
   async function loadCloudState(){const c=authConfig();const url=c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?select=orders,technicians,updated_at&user_id=eq.'+encodeURIComponent(authSession.user.id)+'&limit=1';const r=await fetch(url,{headers:authHeaders(authSession.access_token)});const t=await r.text();if(!r.ok)throw new Error(t||'Não foi possível carregar os dados da nuvem.');const row=t?JSON.parse(t)[0]||null:null;if(row?.updated_at)lastCloudUpdated=row.updated_at;return row;}
   async function pollCloudChanges(){if(!authSession||!cloudReady||cloudBusy)return;try{const previous=lastCloudUpdated;const remote=await loadCloudState();if(remote?.updated_at&&previous&&remote.updated_at>previous){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];renderAll();if(activeView==='profile')renderTechnicians();document.getElementById('cloudIndicator').textContent='Nuvem: atualizado';}}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: reconectando…';}}
-  async function enterWithSession(session){authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');for(const key of Object.keys(localStorage)){if(key.startsWith('pontoos_precloud_backup_')||key.startsWith('pontoos_cloud_migrated_'))localStorage.removeItem(key);}orders=[];technicians=[];inventory=Array.isArray(session.user.user_metadata?.pontoos_inventory)?session.user.user_metadata.pontoos_inventory:[];expenses=Array.isArray(session.user.user_metadata?.pontoos_expenses)?session.user.user_metadata.pontoos_expenses:[];sales=Array.isArray(session.user.user_metadata?.pontoos_sales)?session.user.user_metadata.pontoos_sales:[];savedCustomers=Array.isArray(session.user.user_metadata?.pontoos_customers)?session.user.user_metadata.pontoos_customers:[];deletedCustomerKeys=Array.isArray(session.user.user_metadata?.pontoos_deleted_customers)?session.user.user_metadata.pontoos_deleted_customers:[];cloudReady=false;showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();if(remote){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];}else{orders=[];technicians=[];await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians,updated_at:new Date().toISOString()});}cloudReady=true;if(!savedCustomers.length&&orders.length){savedCustomers=customerRecords().map(c=>({key:c.key,name:c.name,phone:c.phone,document:c.document}));saveExtraData().catch(e=>console.warn('Falha ao migrar clientes:',e));}renderAll();renderTechnicians();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){cloudReady=false;const indicator=document.getElementById('cloudIndicator');const detail=String(e?.message||e||'Erro desconhecido');indicator.textContent='Nuvem: erro de conexão';indicator.title=detail;showToast('Falha ao carregar a nuvem: '+detail);console.error('PontoOS cloud connection:',e);}}
+  async function enterWithSession(session){authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');for(const key of Object.keys(localStorage)){if(key.startsWith('pontoos_precloud_backup_')||key.startsWith('pontoos_cloud_migrated_'))localStorage.removeItem(key);}orders=[];technicians=[];inventory=Array.isArray(session.user.user_metadata?.pontoos_inventory)?session.user.user_metadata.pontoos_inventory:[];expenses=Array.isArray(session.user.user_metadata?.pontoos_expenses)?session.user.user_metadata.pontoos_expenses:[];sales=Array.isArray(session.user.user_metadata?.pontoos_sales)?session.user.user_metadata.pontoos_sales:[];savedCustomers=Array.isArray(session.user.user_metadata?.pontoos_customers)?session.user.user_metadata.pontoos_customers:[];deletedCustomerKeys=Array.isArray(session.user.user_metadata?.pontoos_deleted_customers)?session.user.user_metadata.pontoos_deleted_customers:[];cloudReady=false;showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();if(remote){orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];}else{orders=[];technicians=[];await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians,updated_at:new Date().toISOString()});}cloudReady=true;if(!savedCustomers.length&&orders.length){savedCustomers=customerRecords().map(c=>({key:c.key,name:c.name,phone:c.phone,document:c.document}));saveExtraData().catch(e=>console.warn('Falha ao migrar clientes:',e));}renderAll();renderTechnicians();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){cloudReady=false;const indicator=document.getElementById('cloudIndicator');const detail=String(e?.message||e||'Erro desconhecido');indicator.textContent='Nuvem: erro de conexão';indicator.title=detail;showToast('Falha ao carregar a nuvem: '+detail);console.error('PontoOS cloud connection:',e);}await window.pontoosRefreshSubscriptionGate?.();}
   function renderAccountManager(){
     if(!authSession?.user)return;
     const m=authSession.user.user_metadata||{};
@@ -3674,6 +3674,33 @@ body.dark-theme #dashboardView .panel-head{
  const modal=$('pontoosSubscriptionModal'), message=$('pontoosCardMessage');
  let loading=false;
  const billingContext=()=>window.pontoosGetBillingContext?.()||{};
+ function removeSubscriptionLock(){document.getElementById('pontoosSubscriptionLock')?.remove();}
+ function showSubscriptionLock(){
+   if(document.getElementById('pontoosSubscriptionLock'))return;
+   const overlay=document.createElement('div');
+   overlay.id='pontoosSubscriptionLock';
+   overlay.setAttribute('role','alertdialog');
+   overlay.setAttribute('aria-modal','true');
+   overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.96);display:flex;align-items:center;justify-content:center;padding:22px;font-family:system-ui,sans-serif;color:#fff;text-align:center';
+   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px">Assinatura cancelada</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">O acesso às ferramentas do PontoOS está pausado porque sua assinatura foi cancelada. Seus dados continuam guardados. Assine novamente para liberar o sistema.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Assinar novamente · R$ 49,90/mês</button><p style="font-size:11px;color:#94a3b8;margin:13px 0 0">Você será direcionado ao checkout seguro do Mercado Pago.</p></div>';
+   document.body.appendChild(overlay);
+   $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{
+     const tab=openCheckoutTab();
+     if(!tab)return;
+     startCheckout(tab);
+   });
+ }
+ window.pontoosRefreshSubscriptionGate=async()=>{
+   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
+   if(!token||!cfg.supabaseUrl||!cfg.publishableKey)return;
+   try{
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-check-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok||!data.ok)throw new Error(data.error||'Falha ao consultar assinatura');
+     if(data.status==='cancelled')showSubscriptionLock();
+     else if(data.status==='authorized')removeSubscriptionLock();
+   }catch(err){console.warn('PontoOS subscription status check:',err);}
+ };
  function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
  function close(){modal?.classList.add('hidden');showMessage('');}
  function openCheckoutTab(){
@@ -3704,6 +3731,7 @@ body.dark-theme #dashboardView .panel-head{
        $('pontoosSubscriptionStatus').textContent='Assinatura ativa · R$ 49,90/mês · renovação automática.';
        $('pontoosOpenSubscription').classList.add('hidden');
        $('pontoosManageSubscription').classList.remove('hidden');
+       removeSubscriptionLock();
        close();
        return;
      }
@@ -3743,6 +3771,7 @@ body.dark-theme #dashboardView .panel-head{
      $('pontoosOpenSubscription').classList.remove('hidden');
      $('pontoosOpenSubscription').textContent='Assinar novamente';
      if(note)note.textContent='Cancelamento confirmado pelo Mercado Pago.';
+     showSubscriptionLock();
    }catch(err){
      if(note)note.textContent=err.message||'Falha ao cancelar assinatura.';
      manageBtn.disabled=false;manageBtn.textContent='Gerenciar assinatura';
