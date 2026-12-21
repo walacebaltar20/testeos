@@ -2218,7 +2218,7 @@ module.exports = QRCode;
     if(!rows.length){showToast('Não há movimentações para gerar neste filtro.');return;}
     const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
     const lines=[['Data','Tipo','Descrição','Forma','Valor','Origem'],...rows.map(x=>[x.date||'',x.type==='in'?'Entrada':'Saída',x.description,x.method,Number(x.amount||0).toFixed(2).replace('.',','),x.source==='order'?'Ordem de serviço':x.source==='sale'?'Venda de peça':'Despesa'])];
-    const csv='\\uFEFF'+lines.map(row=>row.map(csvCell).join(';')).join('\\r\\n');
+    const csv='\uFEFF'+lines.map(row=>row.map(csvCell).join(';')).join('\r\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='relatorio-caixa-'+todayISO()+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
