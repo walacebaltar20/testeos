@@ -3712,7 +3712,7 @@ body.dark-theme #dashboardView .panel-head{
    const overlay=document.createElement('div');
    overlay.id='pontoosSubscriptionLock';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
    overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.96);display:flex;align-items:center;justify-content:center;padding:22px;font-family:system-ui,sans-serif;color:#fff;text-align:center';
-   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px;color:#fff">Assinatura cancelada</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">O acesso às ferramentas do PontoOS está pausado. Seus dados continuam guardados. Escolha um plano para liberar o sistema novamente.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Ver planos</button></div>';
+   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px;color:#fff">Libere esta função do PontoOS</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">Para liberar esta função do PontoOS, você precisa assinar um dos nossos planos. Seus dados continuam guardados. Escolha seu plano para começar a usar todos os recursos.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Conhecer planos e assinar</button></div>';
    document.body.appendChild(overlay);
    $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{removeSubscriptionLock();openPlans();});
  }
@@ -3749,6 +3749,47 @@ body.dark-theme #dashboardView .panel-head{
      renderPlanCards();
    }catch(err){if(statusEl)statusEl.textContent='Não foi possível atualizar o status agora. Tente novamente em instantes.';console.warn('PontoOS subscription status check:',err);}
  };
+ let subscriptionActionReplay=false,subscriptionCheckInFlight=false;
+ async function hasActiveSubscription(){
+   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
+   if(!token||!cfg.supabaseUrl||!cfg.publishableKey)return false;
+   try{
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-check-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível verificar sua assinatura.');
+     activePlanId=data.status==='authorized'?planFromAmount(data.plan_amount):null;
+     renderPlanCards();
+     return data.status==='authorized';
+   }catch(err){
+     console.warn('PontoOS subscription action check:',err);
+     showMessage('Não foi possível verificar sua assinatura. Confira sua conexão e tente novamente.',true);
+     return null;
+   }
+ }
+ const protectedButtons=new Set(['newOrderBtn','openStockEditor','addManualCustomer','openExpenseModal','openTechnicianModal','chooseSavedCustomer','saveSaleQuickProduct']);
+ const protectedForms=new Set(['orderForm','stockForm','manualCustomerForm','customerEditorForm','technicianForm','expenseForm','saleForm']);
+ document.addEventListener('click',async e=>{
+   const button=e.target.closest('button');
+   if(!button||!protectedButtons.has(button.id)||subscriptionActionReplay)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(subscriptionCheckInFlight)return;
+   subscriptionCheckInFlight=true;button.disabled=true;
+   const active=await hasActiveSubscription();
+   subscriptionCheckInFlight=false;button.disabled=false;
+   if(active===true){subscriptionActionReplay=true;button.click();subscriptionActionReplay=false;}
+   else if(active===false)showSubscriptionLock();
+ },true);
+ document.addEventListener('submit',async e=>{
+   const form=e.target;
+   if(!form?.id||!protectedForms.has(form.id)||subscriptionActionReplay)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(subscriptionCheckInFlight)return;
+   subscriptionCheckInFlight=true;
+   const active=await hasActiveSubscription();
+   subscriptionCheckInFlight=false;
+   if(active===true){subscriptionActionReplay=true;form.requestSubmit();subscriptionActionReplay=false;}
+   else if(active===false)showSubscriptionLock();
+ },true);
  function openCheckoutTab(){
    const tab=window.open('about:blank','_blank');
    if(!tab){showMessage('O navegador bloqueou a nova aba. Permita pop-ups para este site e tente novamente.',true);return null;}
