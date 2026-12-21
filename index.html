@@ -2933,7 +2933,8 @@ with check (
     if(!phone){showToast('Esta OS não possui telefone do cliente cadastrado.');return;}
     const model=order.brandModel||order.device||'aparelho';
     const osNumber=displayOrderNumber(order.number);
-    const message='Olá, '+(order.customer||'tudo bem')+'! Seu aparelho '+model+' referente à OS '+osNumber+' se encontra pronto para retirada. Agradecemos pela preferência!';
+    const statusMessage=order.status==='Pronto'?'se encontra pronto para retirada':order.status==='Entregue'?'foi entregue':order.status==='Cancelada'?'teve o atendimento cancelado':'teve o status atualizado para '+order.status;
+    const message='Olá, '+(order.customer||'tudo bem')+'! Seu aparelho '+model+' referente à OS '+osNumber+' '+statusMessage+'. Agradecemos pela preferência!';
     window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
   };
   window.openOrderDetail = openOrderDetail;
@@ -3010,7 +3011,7 @@ with check (
     if(v==='Entregue'&&!o.outputDate){o.outputDate=todayISO();o.outputAt=new Date().toISOString();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
     if(v==='Não aprovado/devolução'){o.outputDate=o.outputDate||todayISO();o.outputAt=o.outputAt||new Date().toISOString();o.outputChecklist={...(o.hardwareChecklist||{}),_defects:{...((o.hardwareChecklist||{})._defects||{})}};o.outputChecklistNotes=o.checklistNotes||'';}
     o.updatedAt=new Date().toISOString();saveOrders();closeModal('statusModal');openOrderDetail(o.id);showToast(v==='Pronto'?'OS pronta; pagamento sincronizado com o Caixa.':'Status atualizado.');$('statusPaymentPanel').innerHTML='';$('statusPaymentPanel').classList.add('hidden');$('statusOptions').classList.remove('hidden');statusOrderId=null;
-    if(v==='Pronto'&&confirm('Deseja informar seu cliente pelo WhatsApp?'))window.notifyCustomerWhatsApp(o.id);
+    if(confirm('Deseja informar seu cliente pelo WhatsApp?'))window.notifyCustomerWhatsApp(o.id);
   };
   window.deleteOrder = (id) => {
     const order = orders.find(o => o.id === id); if (!order) return;
