@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     };
 
     const existingRes = await fetch(
-      `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=status,provider_subscription_id,plan_amount`,
+      `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=status,provider_subscription_id,plan_amount,trial_start,trial_end`,
       { headers: dbHeaders },
     );
     if (!existingRes.ok) return json({ error: "Não foi possível consultar a assinatura atual." }, 502);
@@ -202,8 +202,8 @@ Deno.serve(async (req) => {
         status: "pending",
         plan_amount: selectedPlan.amount,
         currency: "BRL",
-        trial_start: null,
-        trial_end: null,
+        trial_start: (Array.isArray(existing) && existing[0]?.trial_start) || null,
+        trial_end: (Array.isArray(existing) && existing[0]?.trial_end) || null,
         next_payment_date: mpData.next_payment_date || null,
         updated_at: new Date().toISOString(),
       }),
