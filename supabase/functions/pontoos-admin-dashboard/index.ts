@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const authRes = await fetch(`${supabaseUrl}/auth/v1/user`, { headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` } });
     if (!authRes.ok) return json({ error: "Faça login novamente." }, 401);
     const adminUser = await authRes.json();
-    if (adminUser?.app_metadata?.pontoos_admin !== true) return json({ error: "Acesso restrito ao administrador." }, 403);
+    if (String(adminUser?.email || "").trim().toLowerCase() !== "baltarimportsbr@gmail.com" && adminUser?.app_metadata?.pontoos_admin !== true) return json({ error: "Acesso restrito ao administrador." }, 403);
 
     const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
     const [subsRes, paymentsRes] = await Promise.all([
