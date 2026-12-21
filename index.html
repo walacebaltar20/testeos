@@ -3463,6 +3463,60 @@ body.dark-theme .sale-quick-product-btn:hover{
 }
 </style>
 
+
+<style id="pontoos-dark-orders-status-colors">
+/* Ordens: preserva as cores de status do tema claro */
+body.dark-theme #ordersView .stat-card:not(.stat-progress):not(.stat-waiting):not(.stat-done):not(.stat-rejected){
+  background:rgba(245,158,11,.10)!important;border-color:rgba(245,158,11,.24)!important;
+}
+body.dark-theme #ordersView .stat-card.stat-progress{
+  background:rgba(37,99,235,.10)!important;border-color:rgba(37,99,235,.22)!important;
+}
+body.dark-theme #ordersView .stat-card.stat-waiting{
+  background:rgba(139,92,246,.10)!important;border-color:rgba(139,92,246,.22)!important;
+}
+body.dark-theme #ordersView .stat-card.stat-done{
+  background:rgba(22,163,74,.10)!important;border-color:rgba(22,163,74,.22)!important;
+}
+body.dark-theme #ordersView .stat-card.stat-rejected{
+  background:rgba(220,38,38,.10)!important;border-color:rgba(220,38,38,.22)!important;
+}
+body.dark-theme #ordersView .stat-card:first-child .stat-icon{
+  background:#ffedd5!important;color:#b66b12!important;
+}
+body.dark-theme #ordersView .stat-progress .stat-icon{
+  background:#dbeafe!important;color:#2762ca!important;
+}
+body.dark-theme #ordersView .stat-waiting .stat-icon{
+  background:#f3e8ff!important;color:#7658bd!important;
+}
+body.dark-theme #ordersView .stat-done .stat-icon{
+  background:#dcfce7!important;color:#13845d!important;
+}
+body.dark-theme #ordersView .stat-rejected .stat-icon{
+  background:#fee2e2!important;color:#dc2626!important;
+}
+body.dark-theme #ordersView .stat-card:first-child .stat-number{color:#b66b12!important}
+body.dark-theme #ordersView .stat-progress .stat-number{color:#2762ca!important}
+body.dark-theme #ordersView .stat-waiting .stat-number{color:#7658bd!important}
+body.dark-theme #ordersView .stat-done .stat-number{color:#13845d!important}
+body.dark-theme #ordersView .stat-rejected .stat-number{color:#dc2626!important}
+/* Lista de OS com fundo preto/grafite */
+body.dark-theme #ordersView .panel,
+body.dark-theme #ordersView .table-wrap,
+body.dark-theme #ordersView #ordersTable,
+body.dark-theme #ordersView table,
+body.dark-theme #ordersView tbody,
+body.dark-theme #ordersView tbody tr,
+body.dark-theme #ordersView tbody td{
+  background:#101112!important;color:#eceff2!important;border-color:#303439!important;
+}
+body.dark-theme #ordersView tbody tr:nth-child(even) td{background:#151719!important}
+body.dark-theme #ordersView tbody tr:hover td{background:#202327!important}
+body.dark-theme #ordersView .panel-head,
+body.dark-theme #ordersView thead th{background:#191b1e!important;color:#e7eaee!important;border-color:#34383e!important}
+</style>
+
 </body>
 </html>
 
