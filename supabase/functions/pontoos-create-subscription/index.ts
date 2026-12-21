@@ -45,6 +45,9 @@ Deno.serve(async (req) => {
     if (!user?.id || !user?.email) return json({ error: "Conta sem e-mail válido." }, 400);
 
     const requestBody = await req.json().catch(() => ({}));
+    const returnUrl = requestBody?.return_url === "landing"
+      ? "https://walacebaltar20.github.io/testeos/site.html"
+      : "https://walacebaltar20.github.io/testeos/";
     const plans = {
       monthly: { amount: 59.90, frequency: 1, reason: "PontoOS — plano mensal" },
       quarterly: { amount: 149.70, frequency: 3, reason: "PontoOS — plano trimestral" },
@@ -179,7 +182,7 @@ Deno.serve(async (req) => {
           transaction_amount: selectedPlan.amount,
           currency_id: "BRL",
         },
-        back_url: "https://walacebaltar20.github.io/testeos/",
+        back_url: returnUrl,
       }),
     });
 
