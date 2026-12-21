@@ -3341,4 +3341,54 @@ with check (
     .finance-candle-scroll{width:100%;overflow-x:auto;overflow-y:hidden;padding-bottom:5px}.finance-candle-chart{display:block;max-width:none}.finance-chart-range{font-size:10px;color:#8290a2;margin-top:8px}
     @media(max-width:900px){.dashboard-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:600px){.dashboard-greeting h2{font-size:22px}.dashboard-money-grid{gap:9px}.dashboard-money-card{padding:14px}.dashboard-money-card .stat-number{font-size:22px}.dashboard-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-quick-card{min-height:84px}.finance-candle-chart{height:220px}}
+
+/* Refinamento global do tema escuro */
+body.dark-theme{--bg:#070b12;--surface:#0d1420;--surface-soft:#121c2b;--ink:#e8eef8;--muted:#9aa9bd;--line:#202d40;--primary:#78a7ff;--primary-dark:#5489f0;--primary-soft:#172b49;--green:#4adea0;--green-soft:#102d27;--orange:#f4b860;--orange-soft:#302313;--red:#ff8585;--red-soft:#321b22;--purple:#b8a3ff;--purple-soft:#28203f;--shadow:0 14px 38px rgba(0,0,0,.42);color-scheme:dark;background:#070b12;color:#e8eef8}
+body.dark-theme .app,body.dark-theme .main{background:#070b12;color:#e8eef8}
+body.dark-theme .sidebar{height:100vh;height:100dvh;min-height:0;position:sticky;top:0;overflow-y:auto;background:#0a101a;border-color:#202d40}
+body.dark-theme .sidebar-bottom{margin-top:auto;padding-bottom:28px;flex-shrink:0}
+body.dark-theme .nav-btn,body.dark-theme .nav-btn:visited{background:transparent!important;color:#aab8cc!important}
+body.dark-theme .nav-btn:hover,body.dark-theme .nav-btn:focus-visible{background:#1b2b40!important;color:#f3f7ff!important}
+body.dark-theme .nav-btn.active,body.dark-theme .nav-btn.active:hover{background:#172d4b!important;color:#8db6ff!important}
+body.dark-theme .nav-btn svg{color:currentColor}
+body.dark-theme .brand-name,body.dark-theme .panel-title,body.dark-theme h1,body.dark-theme h2,body.dark-theme h3,body.dark-theme h4,body.dark-theme strong{color:inherit}
+body.dark-theme .panel,body.dark-theme .stat-card,body.dark-theme .tip-card,body.dark-theme .theme-switcher,body.dark-theme .modal,body.dark-theme .modal-content,body.dark-theme .account-settings-layout,body.dark-theme .account-menu,body.dark-theme .dashboard-greeting,body.dark-theme .finance-history,body.dark-theme .finance-chart-panel{background:#0d1420;color:#e8eef8;border-color:#202d40}
+body.dark-theme .panel-head,body.dark-theme .modal-head{border-color:#202d40}
+body.dark-theme .panel-subtitle,body.dark-theme .eyebrow,body.dark-theme .today,body.dark-theme .nav-label,body.dark-theme .brand-sub,body.dark-theme .stat-top,body.dark-theme .stat-note,body.dark-theme .field label{color:#9aa9bd}
+body.dark-theme .btn,body.dark-theme button:not(.btn-primary):not(.nav-btn):not(.quick-profile-btn):not(.theme-toggle),body.dark-theme .select-control,body.dark-theme input,body.dark-theme select,body.dark-theme textarea{color:#e8eef8;border-color:#2a3a50}
+body.dark-theme .btn,body.dark-theme .select-control,body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#121d2c}
+body.dark-theme .btn:hover{background:#1a2a40;color:#fff;border-color:#3b5270}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#7789a2}
+body.dark-theme option{background:#121d2c;color:#e8eef8}
+body.dark-theme .table-wrap{background:#0d1420;border-color:#202d40}
+body.dark-theme table{background:#0d1420;color:#e8eef8}
+body.dark-theme th{background:#142033!important;color:#c8d5e7!important;border-color:#26364c!important}
+body.dark-theme td{background:#0d1420!important;color:#dce6f4!important;border-color:#202d40!important}
+body.dark-theme tbody tr:hover td{background:#142238!important}
+body.dark-theme .empty,body.dark-theme .empty-state{background:#111c2b;color:#aab8cc;border-color:#26364c}
+body.dark-theme .dashboard-quick-card{background:#111c2b!important;color:#e8eef8!important;border-color:#26364c!important}
+body.dark-theme .dashboard-quick-card:hover{background:#1b2b40!important;color:#fff!important}
+body.dark-theme .dashboard-quick-card small{color:#aab8cc}
+body.dark-theme .quick-profile-menu{background:#111c2b!important;border-color:#26364c!important}
+body.dark-theme .quick-profile-menu button{background:transparent!important;color:#e8eef8!important}
+body.dark-theme .quick-profile-menu button:hover{background:#1b2b40!important}
+body.dark-theme .account-menu-btn{background:#172b49!important;color:#e8eef8!important;border-color:#29466d!important}
+body.dark-theme .account-menu-btn:hover{background:#203b60!important}
+body.dark-theme .account-menu-btn small{color:#c0d0e4!important}
+body.dark-theme .search{background:#121d2c;border-color:#2a3a50}
+body.dark-theme .search input{background:transparent!important}
+body.dark-theme .stock-icon-action{background:#172438;color:#8db6ff;border-color:#344b69}
+body.dark-theme .stock-icon-delete{background:#321b22;color:#ff9999;border-color:#63313b}
+body.dark-theme .theme-toggle{background:#172b49;color:#e8eef8;border-color:#29466d}
+body.dark-theme .theme-toggle-state{background:#263c5a;color:#dbe8fa}
+body.dark-theme .auth-card{background:#0d1420!important;color:#e8eef8;border-color:#26364c}
+body.dark-theme .auth-showcase{color:#edf4ff}
+body.dark-theme .finance-payment-method,body.dark-theme .check-item-wrap{border-color:#26364c}
+body.dark-theme .check-item,body.dark-theme .checklist-group{background:#111c2b;color:#e8eef8;border-color:#26364c}
+body.dark-theme .check-item-hint{color:#9aa9bd}
+body.dark-theme .modal-backdrop{background:rgba(0,0,0,.78)}
+body.dark-theme [style*="background:#fff"],body.dark-theme [style*="background: #fff"],body.dark-theme [style*="background:white"],body.dark-theme [style*="background: white"]{background-color:#0d1420!important}
+body.dark-theme [style*="color:#718096"],body.dark-theme [style*="color: #718096"],body.dark-theme [style*="color:#64748b"]{color:#9aa9bd!important}
+@media(min-width:851px){.sidebar-bottom{margin-top:auto;padding-bottom:26px}}
+
 </style>
