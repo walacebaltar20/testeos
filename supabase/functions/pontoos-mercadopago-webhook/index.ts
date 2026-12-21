@@ -68,6 +68,7 @@ Deno.serve(async (req) => {
     if (!resourceId) return reply({ received: true, ignored: true });
 
     let preapprovalId = "";
+    let authorizedCharge: Record<string, any> | null = null;
     if (topic === "subscription_preapproval" || topic === "preapproval") {
       preapprovalId = resourceId;
     } else if (topic === "subscription_authorized_payment") {
@@ -80,6 +81,7 @@ Deno.serve(async (req) => {
         return reply({ error: "Não foi possível consultar a cobrança." }, 502);
       }
       const charge = await chargeRes.json();
+      authorizedCharge = charge;
       preapprovalId = String(charge.preapproval_id || "");
     } else {
       // Outros tópicos, como pagamentos, não alteram diretamente o estado da assinatura.
@@ -130,6 +132,37 @@ Deno.serve(async (req) => {
     if (!dbRes.ok) {
       console.error("Subscription update failed", dbRes.status, await dbRes.text());
       return reply({ error: "Não foi possível atualizar a assinatura no PontoOS." }, 502);
+    }
+
+    // Registra cada cobrança autorizada uma única vez para o painel administrativo.
+    if (authorizedCharge) {
+      const paymentId = String(authorizedCharge.id || resourceId);
+      const paymentAmount = Number(authorizedCharge.transaction_amount || authorizedCharge.transaction_details?.total_paid_amount || 0);
+      if (paymentId && paymentAmount > 0) {
+        const paymentRes = await fetch(`${supabaseUrl}/rest/v1/pontoos_payments?on_conflict=provider_payment_id`, {
+          method: "POST",
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify({
+            provider: "mercadopago",
+            provider_payment_id: paymentId,
+            provider_subscription_id: String(subscription.id),
+            user_id: String(subscription.external_reference),
+            amount: paymentAmount,
+            currency: String(authorizedCharge.currency_id || "BRL"),
+            status: String(authorizedCharge.status || "approved"),
+            paid_at: authorizedCharge.date_approved || authorizedCharge.date_created || new Date().toISOString(),
+          }),
+        });
+        if (!paymentRes.ok) {
+          console.error("Payment ledger insert failed", paymentRes.status, await paymentRes.text());
+          return reply({ error: "Assinatura atualizada, mas não foi possível registrar a cobrança." }, 502);
+        }
+      }
     }
 
     return reply({ received: true, updated: true });
