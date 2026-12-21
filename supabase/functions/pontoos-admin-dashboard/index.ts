@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
       return {
         id: u.id,
         email: u.email || "",
+        company: u.user_metadata?.company_name || u.user_metadata?.workshop_name || u.user_metadata?.company || u.user_metadata?.full_name || "",
         created_at: u.created_at || null,
         last_sign_in_at: u.last_sign_in_at || null,
         status: sub?.status || "registered",
