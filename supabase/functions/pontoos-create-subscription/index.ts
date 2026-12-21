@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     if (!jwt) return json({ error: "Faça login novamente." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const anonKey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const mpToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
     if (!supabaseUrl || !anonKey || !serviceKey || !mpToken) {
