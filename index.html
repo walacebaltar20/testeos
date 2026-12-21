@@ -3343,6 +3343,19 @@ with check (
     @media(max-width:900px){.dashboard-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:600px){.dashboard-greeting h2{font-size:22px}.dashboard-money-grid{gap:9px}.dashboard-money-card{padding:14px}.dashboard-money-card .stat-number{font-size:22px}.dashboard-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-quick-card{min-height:84px}.finance-candle-chart{height:220px}}
 
+
+/* Alinhamento e acabamento dos produtos do estoque */
+#stockView #stockList{width:100%;box-sizing:border-box;padding:0 20px 16px!important;margin:0!important}
+#stockView .stock-product-list{width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:0!important;margin:0!important}
+#stockView .stock-product-card{display:flex;width:100%!important;max-width:none!important;min-width:0;box-sizing:border-box!important}
+@media(max-width:600px){#stockView #stockList{padding-left:14px!important;padding-right:14px!important}}
+body.dark-theme #stockView #stockList,body.dark-theme #stockView .stock-product-list{background:transparent!important}
+body.dark-theme #stockView .stock-product-card,body.dark-theme #stockView .stock-product-card[style]{background:#121c2b!important;background-color:#121c2b!important;color:#e8eef8!important;border-color:#26364c!important}
+body.dark-theme #stockView .stock-product-card *{color:inherit}
+body.dark-theme #stockView .stock-product-card strong,body.dark-theme #stockView .stock-product-card b{color:#e8eef8!important}
+body.dark-theme #stockView .stock-product-card [style*="color:var(--text)"],body.dark-theme #stockView .stock-product-card [style*="color:var(--muted)"]{color:#cbd8e9!important}
+body.dark-theme #stockView .stock-product-card img{background:#172438!important}
+
 /* Refinamento global do tema escuro */
 body.dark-theme{--bg:#070b12;--surface:#0d1420;--surface-soft:#121c2b;--ink:#e8eef8;--muted:#9aa9bd;--line:#202d40;--primary:#78a7ff;--primary-dark:#5489f0;--primary-soft:#172b49;--green:#4adea0;--green-soft:#102d27;--orange:#f4b860;--orange-soft:#302313;--red:#ff8585;--red-soft:#321b22;--purple:#b8a3ff;--purple-soft:#28203f;--shadow:0 14px 38px rgba(0,0,0,.42);color-scheme:dark;background:#070b12;color:#e8eef8}
 body.dark-theme .app,body.dark-theme .main{background:#070b12;color:#e8eef8}
