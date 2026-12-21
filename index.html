@@ -3517,6 +3517,36 @@ body.dark-theme #ordersView .panel-head,
 body.dark-theme #ordersView thead th{background:#191b1e!important;color:#e7eaee!important;border-color:#34383e!important}
 </style>
 
+
+<style id="pontoos-orders-card-color-refinement">
+/* Tema claro: OS em aberto em laranja */
+body:not(.dark-theme) #ordersView .stat-card:first-child{
+  background:rgba(245,158,11,.10)!important;
+  border-color:rgba(245,158,11,.28)!important;
+}
+body:not(.dark-theme) #ordersView .stat-card:first-child .stat-number{
+  color:#b66b12!important;
+}
+/* Tema escuro: aguardando peça em amarelo */
+body.dark-theme #ordersView .stat-card.stat-waiting{
+  background:rgba(234,179,8,.13)!important;
+  border-color:rgba(234,179,8,.30)!important;
+}
+body.dark-theme #ordersView .stat-waiting .stat-number{
+  color:#facc15!important;
+}
+/* Ícones dos quadrados: branco sobre azul, como os atalhos do menu principal */
+body.dark-theme #ordersView .stat-card:first-child .stat-icon,
+body.dark-theme #ordersView .stat-waiting .stat-icon{
+  background:#30445d!important;
+  color:#ffffff!important;
+}
+body.dark-theme #ordersView .stat-card:first-child .stat-icon svg,
+body.dark-theme #ordersView .stat-waiting .stat-icon svg{
+  color:#ffffff!important;
+  stroke:#ffffff!important;
+}
+</style>
 </body>
 </html>
 
