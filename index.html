@@ -2108,7 +2108,7 @@ module.exports = QRCode;
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   };
   const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Aguardando aprovação':'s-aguardando','Pronto':'s-concluida','Concluída':'s-concluida','Devolvido':'s-entregue','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
+  const statusClass = (status) => ({'Aberta':'s-aberta','Em andamento':'s-andamento','Aguardando peça':'s-aguardando','Aguardando aprovação':'s-aguardando','Pronto':'s-concluida','Concluída':'s-concluida','Devolvido':'s-rejected','Não aprovado/devolução':'s-rejected','Entregue':'s-entregue','Cancelada':'s-cancelada'}[status] || 's-entregue');
   const statusHTML = (status) => `<span class="status ${statusClass(status)}">${escapeHTML(status)}</span>`;
 
   function loadOrders() { return []; }
@@ -4112,4 +4112,83 @@ body.dark-theme .nav-btn:not(.active):hover{background:#202b3a!important;color:#
 body.dark-theme .status{color:inherit}
 body.dark-theme .status.s-entregue{color:#c9dcf5!important;background:#243b56!important;border-color:#385574!important}
 body.dark-theme .divider,body.dark-theme hr{border-color:#353d47!important}
+</style>
+
+
+<style id="pontoos-detail-finance-status-polish">
+/* Visualização da OS: bordas, resultados e campos legíveis no tema grafite */
+body.dark-theme #detailModal .detail-block{
+  background:#1a1d21!important;
+  border:1px solid #3a4654!important;
+  color:#fff!important;
+}
+body.dark-theme #detailModal .detail-label,
+body.dark-theme #detailModal .detail-block :is(label,.check-item-name,.checklist-group-title,.checklist-detail-row,.checklist-detail-row strong,.cell-sub){
+  color:#fff!important;
+}
+body.dark-theme #detailModal .detail-block :is(textarea,input,select,.check-select){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:#15191e!important;
+  border:1px solid #526174!important;
+}
+body.dark-theme #detailModal .detail-block textarea::placeholder,
+body.dark-theme #detailModal .detail-block input::placeholder{
+  color:#aab5c2!important;
+  -webkit-text-fill-color:#aab5c2!important;
+}
+body.dark-theme #detailModal .detail-block .check-select.is-pass{
+  background:#173b2d!important;border-color:#26845d!important;color:#b8f0d2!important;-webkit-text-fill-color:#b8f0d2!important;
+}
+body.dark-theme #detailModal .detail-block .check-select.is-fail{
+  background:#432326!important;border-color:#a84848!important;color:#ffc4c4!important;-webkit-text-fill-color:#ffc4c4!important;
+}
+body.dark-theme #detailModal .detail-block .check-select.is-na{
+  background:#292e35!important;border-color:#505a66!important;color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important;
+}
+/* Status com cores consistentes nos dois temas */
+.status.s-entregue{
+  color:#15803d!important;background:#dcfce7!important;border:1px solid #bbf7d0!important;
+}
+.status.s-concluida{
+  color:#15803d!important;background:#dcfce7!important;border:1px solid #bbf7d0!important;
+}
+.status.s-rejected,.status.s-cancelada{
+  color:#b91c1c!important;background:#fee2e2!important;border:1px solid #fecaca!important;
+}
+body.dark-theme .status.s-entregue,
+body.dark-theme .status.s-concluida{
+  color:#86efac!important;background:#173b2d!important;border-color:#286847!important;
+}
+body.dark-theme .status.s-rejected,
+body.dark-theme .status.s-cancelada{
+  color:#fca5a5!important;background:#432326!important;border-color:#874044!important;
+}
+/* Ícones da aba Ordens: o traço acompanha exatamente a cor do quadrado */
+#ordersView .stat-icon{color:inherit}
+#ordersView .stat-icon svg{stroke:currentColor!important;fill:none!important}
+#ordersView .stat-icon svg *{stroke:currentColor!important}
+/* Caixa no tema escuro: textos brancos, valores de entrada/saída coloridos */
+body.dark-theme #financeView{color:#fff!important}
+body.dark-theme #financeView :is(.panel-title,.panel-subtitle,.finance-history-highlight,.finance-history-highlight strong,.finance-history-highlight small,.finance-report-head,.finance-report-head strong,.finance-report-head small,.finance-total-card span,.finance-total-card strong,.finance-history-info strong,.finance-history-info small,.finance-tab){
+  color:#fff!important;
+}
+body.dark-theme #financeView .finance-total-card.income strong,
+body.dark-theme #financeView .finance-history-value.in{color:#22c55e!important}
+body.dark-theme #financeView .finance-total-card.expense strong,
+body.dark-theme #financeView .finance-history-value.out{color:#ef4444!important}
+body.dark-theme #financeView .finance-total-card.balance strong{color:#fff!important}
+/* Cabeçalhos de histórico e relatório sem faixa colorida */
+body.dark-theme #financeView .finance-panel-head,
+body.dark-theme #financeView .finance-history-highlight,
+body.dark-theme #financeView .finance-report-head,
+body.dark-theme #financeView .finance-tabs{
+  background:#111315!important;
+  background-color:#111315!important;
+  border-color:#353d47!important;
+}
+body.dark-theme #financeView .finance-tab.active{
+  color:#60a5fa!important;
+  border-bottom-color:#60a5fa!important;
+}
 </style>
