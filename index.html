@@ -634,8 +634,8 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><button class="btn btn-primary" type="button" id="openTechnicianModal" style="margin:8px 0 14px">Cadastrar técnico</button><div id="technicianList"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Conta e acesso</h3><p style="font-size:12px;color:#718096;line-height:1.6">Encerre sua sessão para sair desta oficina ou entrar com outra conta. Seus dados sincronizados permanecem salvos na nuvem.</p><div id="pontoosSubscriptionPanel" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)">
 <h3 style="margin:0 0 6px">Assinatura PontoOS</h3>
-<p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Plano profissional: R$ 49,90/mês. Cobrança imediata e renovação automática no cartão de crédito.</p>
-<div id="pontoosPlanDetails" class="hidden" style="margin:12px 0;padding:13px;border-radius:10px;background:var(--bg);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="pontoosPlanName">Plano Profissional</strong><strong id="pontoosPlanState">Ativo</strong></div><div style="font-size:13px;line-height:1.8;margin-top:8px"><div>Valor: <strong id="pontoosPlanAmount">R$ 49,90/mês</strong></div><div>Renovação: <strong>Automática no cartão de crédito</strong></div><div id="pontoosNextPaymentRow">Próxima cobrança: <strong id="pontoosNextPayment">Aguardando informação</strong></div></div><p style="font-size:11px;color:var(--muted);margin:8px 0 0">Os dados de pagamento são gerenciados com segurança pelo Mercado Pago.</p></div>
+<p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Escolha um plano PontoOS. Cobrança imediata e renovação automática no cartão de crédito.</p>
+<div id="pontoosPlanDetails" class="hidden" style="margin:12px 0;padding:13px;border-radius:10px;background:var(--bg);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="pontoosPlanName">Plano Profissional</strong><strong id="pontoosPlanState">Ativo</strong></div><div style="font-size:13px;line-height:1.8;margin-top:8px"><div>Valor: <strong id="pontoosPlanAmount">R$ 59,90/mês</strong></div><div>Renovação: <strong>Automática no cartão de crédito</strong></div><div id="pontoosNextPaymentRow">Próxima cobrança: <strong id="pontoosNextPayment">Aguardando informação</strong></div></div><p style="font-size:11px;color:var(--muted);margin:8px 0 0">Os dados de pagamento são gerenciados com segurança pelo Mercado Pago.</p></div>
 <button type="button" class="btn btn-primary" id="pontoosOpenSubscription">Assinar com cartão</button>
 <button type="button" class="btn hidden" id="pontoosManageSubscription" style="margin-left:8px;border:1px solid var(--line)">Ver plano</button>
 <button type="button" class="btn hidden" id="pontoosCancelSubscription" style="margin:8px 0 0;border:1px solid #dc2626;color:#b91c1c">Cancelar assinatura</button>
@@ -645,11 +645,24 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 </div>
 
 <div class="modal-backdrop hidden" id="pontoosSubscriptionModal" role="dialog" aria-modal="true" aria-labelledby="pontoosSubscriptionTitle">
-<div class="modal" style="max-width:920px;width:min(920px,100%);height:min(92dvh,850px);display:flex;flex-direction:column;overflow:hidden">
-<div class="modal-head"><div><h2 id="pontoosSubscriptionTitle">Assinar PontoOS</h2><p>Checkout oficial do Mercado Pago · R$ 49,90 por mês, com cobrança imediata e renovação automática.</p></div><button type="button" class="icon-btn" id="pontoosCloseSubscription" aria-label="Fechar">×</button></div>
-<div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><p id="pontoosCardMessage" role="status" style="font-size:13px;line-height:1.5;color:var(--muted);margin:0">Carregue o checkout seguro do Mercado Pago.</p><a id="pontoosExternalCheckout" class="btn btn-primary hidden" href="#" target="_blank" rel="noopener noreferrer">Abrir checkout em nova aba</a></div>
-<div style="flex:1;min-height:0;padding:0 12px 12px"><iframe id="pontoosCheckoutFrame" title="Checkout oficial do Mercado Pago" src="about:blank" style="width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#fff" referrerpolicy="strict-origin-when-cross-origin" allow="payment *"></iframe></div>
-</div></div>
+<div class="modal" style="max-width:1040px;width:min(1040px,100%);max-height:92dvh;overflow:auto">
+<div class="modal-head"><div><h2 id="pontoosSubscriptionTitle">Planos PontoOS</h2><p>Escolha seu plano. Pagamento seguro pelo Mercado Pago, com renovação automática no cartão.</p></div><button type="button" class="icon-btn" id="pontoosCloseSubscription" aria-label="Fechar">×</button></div>
+<div style="padding:18px 20px 22px">
+<p id="pontoosCardMessage" role="status" style="font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 16px">Selecione o plano ideal para sua assistência técnica.</p>
+<div id="pontoosPlanCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+<div class="pontoos-plan-card" data-plan-card="monthly" style="position:relative;border:1px solid var(--line);border-radius:15px;padding:20px;background:var(--surface)">
+<div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px">Mensal</div><div style="font-size:30px;font-weight:850;letter-spacing:-1px;margin:12px 0 2px">R$ 59,90</div><div style="font-size:12px;color:var(--muted)">por mês</div><p style="font-size:12px;line-height:1.5;color:var(--muted);min-height:38px">Flexibilidade para pagar mês a mês.</p><button type="button" class="btn btn-primary pontoos-plan-buy" data-plan="monthly" style="width:100%">Assinar mensal</button><div class="pontoos-plan-current hidden" style="font-size:12px;font-weight:800;color:#138a61;margin-top:10px;text-align:center">Seu plano atual</div>
+</div>
+<div class="pontoos-plan-card" data-plan-card="quarterly" style="position:relative;border:1px solid var(--line);border-radius:15px;padding:20px;background:var(--surface)">
+<div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px">Trimestral</div><div style="font-size:30px;font-weight:850;letter-spacing:-1px;margin:12px 0 2px">R$ 149,70</div><div style="font-size:12px;color:var(--muted)">a cada 3 meses · R$ 49,90/mês</div><p style="font-size:12px;line-height:1.5;color:var(--muted);min-height:38px">Economize R$ 30,00 a cada trimestre.</p><button type="button" class="btn btn-primary pontoos-plan-buy" data-plan="quarterly" style="width:100%">Assinar trimestral</button><div class="pontoos-plan-current hidden" style="font-size:12px;font-weight:800;color:#138a61;margin-top:10px;text-align:center">Seu plano atual</div>
+</div>
+<div class="pontoos-plan-card" data-plan-card="annual" style="position:relative;border:2px solid #2563eb;border-radius:15px;padding:20px;background:var(--surface)">
+<div style="position:absolute;right:12px;top:-11px;background:#2563eb;color:white;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:800">MELHOR CUSTO-BENEFÍCIO</div>
+<div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px">Anual</div><div style="font-size:30px;font-weight:850;letter-spacing:-1px;margin:12px 0 2px">R$ 478,80</div><div style="font-size:12px;color:var(--muted)">por ano · R$ 39,90/mês</div><p style="font-size:12px;line-height:1.5;color:var(--muted);min-height:38px">Economize R$ 240,00 por ano.</p><button type="button" class="btn btn-primary pontoos-plan-buy" data-plan="annual" style="width:100%">Assinar anual</button><div class="pontoos-plan-current hidden" style="font-size:12px;font-weight:800;color:#138a61;margin-top:10px;text-align:center">Seu plano atual</div>
+</div>
+</div>
+<div id="pontoosActivePlanNotice" class="hidden" style="margin-top:16px;padding:13px;border:1px solid var(--line);border-radius:11px;font-size:12px;line-height:1.6;color:var(--muted)">Você já tem uma assinatura ativa. Para contratar outro período, cancele primeiro o plano atual. <button type="button" class="btn btn-small" id="pontoosModalCancelSubscription" style="margin-left:8px;border-color:#dc2626;color:#b91c1c">Cancelar plano atual</button></div>
+</div></div></div>
 <style>
 #pontoosSubscriptionModal .modal-head{flex:0 0 auto}
 #pontoosSubscriptionModal #pontoosCardMessage{color:var(--muted)}
@@ -3674,24 +3687,34 @@ body.dark-theme #dashboardView .panel-head{
 <script id="pontoos-subscription-client">
 (()=>{
  const $=id=>document.getElementById(id);
- const modal=$('pontoosSubscriptionModal'), message=$('pontoosCardMessage');
- let loading=false;
+ const modal=$('pontoosSubscriptionModal'),message=$('pontoosCardMessage');
+ let loading=false,activePlanId=null;
  const billingContext=()=>window.pontoosGetBillingContext?.()||{};
+ const plans={monthly:{amount:59.90,label:'Mensal',price:'R$ 59,90/mês'},quarterly:{amount:149.70,label:'Trimestral',price:'R$ 149,70 a cada 3 meses'},annual:{amount:478.80,label:'Anual',price:'R$ 478,80/ano'}};
  function removeSubscriptionLock(){document.getElementById('pontoosSubscriptionLock')?.remove();}
+ function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
+ function close(){modal?.classList.add('hidden');showMessage('Selecione o plano ideal para sua assistência técnica.');}
+ function openPlans(){renderPlanCards();modal?.classList.remove('hidden');}
+ function planFromAmount(amount){return Object.keys(plans).find(id=>Math.abs(plans[id].amount-Number(amount))<0.01)||null;}
+ function renderPlanCards(){
+   document.querySelectorAll('[data-plan-card]').forEach(card=>{
+     const id=card.getAttribute('data-plan-card'),current=id===activePlanId;
+     const buy=card.querySelector('.pontoos-plan-buy'),tag=card.querySelector('.pontoos-plan-current');
+     if(buy){buy.classList.toggle('hidden',!!activePlanId);buy.disabled=!!activePlanId;}
+     if(tag)tag.classList.toggle('hidden',!current);
+     card.style.opacity=activePlanId&&!current?'.62':'1';
+     card.style.borderColor=current?'#138a61':(id==='annual'?'#2563eb':'var(--line)');
+   });
+   $('pontoosActivePlanNotice')?.classList.toggle('hidden',!activePlanId);
+ }
  function showSubscriptionLock(){
    if(document.getElementById('pontoosSubscriptionLock'))return;
    const overlay=document.createElement('div');
-   overlay.id='pontoosSubscriptionLock';
-   overlay.setAttribute('role','alertdialog');
-   overlay.setAttribute('aria-modal','true');
+   overlay.id='pontoosSubscriptionLock';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
    overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.96);display:flex;align-items:center;justify-content:center;padding:22px;font-family:system-ui,sans-serif;color:#fff;text-align:center';
-   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px">Assinatura cancelada</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">O acesso às ferramentas do PontoOS está pausado porque sua assinatura foi cancelada. Seus dados continuam guardados. Assine novamente para liberar o sistema.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Assinar novamente · R$ 49,90/mês</button><p style="font-size:11px;color:#94a3b8;margin:13px 0 0">Você será direcionado ao checkout seguro do Mercado Pago.</p></div>';
+   overlay.innerHTML='<div style="width:min(100%,440px);background:#1e293b;border:1px solid #475569;border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><div style="font-size:38px;margin-bottom:12px">🔒</div><h2 style="margin:0 0 10px;font-size:23px;color:#fff">Assinatura cancelada</h2><p style="margin:0 0 20px;color:#cbd5e1;line-height:1.6">O acesso às ferramentas do PontoOS está pausado. Seus dados continuam guardados. Escolha um plano para liberar o sistema novamente.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Ver planos</button></div>';
    document.body.appendChild(overlay);
-   $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{
-     const tab=openCheckoutTab();
-     if(!tab)return;
-     startCheckout(tab);
-   });
+   $('pontoosUnlockSubscribe')?.addEventListener('click',()=>{removeSubscriptionLock();openPlans();});
  }
  window.pontoosRefreshSubscriptionGate=async()=>{
    const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
@@ -3703,111 +3726,87 @@ body.dark-theme #dashboardView .panel-head{
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.ok)throw new Error(data.error||'Falha ao consultar assinatura');
      if(data.status==='cancelled'){
+       activePlanId=null;
        if(statusEl)statusEl.textContent='Assinatura cancelada. Seus dados continuam preservados.';
-       if(details)details.classList.add('hidden');if(manage)manage.classList.add('hidden');if(cancel)cancel.classList.add('hidden');
-       if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Assinar novamente';}
+       details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
+       if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Ver planos';}
        showSubscriptionLock();
      }else if(data.status==='authorized'){
-       removeSubscriptionLock();
-       if(statusEl)statusEl.textContent='Seu plano está ativo. Consulte os detalhes e gerencie sua assinatura abaixo.';
-       if(details)details.classList.remove('hidden');
-       if(manage){manage.classList.remove('hidden');manage.textContent='Ver plano';}
-       if(cancel)cancel.classList.add('hidden');
-       if(subscribe)subscribe.classList.add('hidden');
-       const amount=Number(data.plan_amount??49.90).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-       if($('pontoosPlanAmount'))$('pontoosPlanAmount').textContent=amount+'/mês';
+       removeSubscriptionLock();activePlanId=planFromAmount(data.plan_amount);
+       if(statusEl)statusEl.textContent='Seu plano está ativo. Abra Gerenciar assinatura para ver os detalhes.';
+       details?.classList.remove('hidden');manage?.classList.remove('hidden');manage.textContent='Gerenciar assinatura';
+       cancel?.classList.add('hidden');subscribe?.classList.add('hidden');
+       if($('pontoosPlanName'))$('pontoosPlanName').textContent=activePlanId?('Plano '+plans[activePlanId].label):'Plano PontoOS';
+       if($('pontoosPlanAmount'))$('pontoosPlanAmount').textContent=activePlanId?plans[activePlanId].price:Number(data.plan_amount||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
        if($('pontoosPlanState'))$('pontoosPlanState').textContent='Ativo';
        if($('pontoosNextPayment'))$('pontoosNextPayment').textContent=data.next_payment_date?new Date(data.next_payment_date).toLocaleDateString('pt-BR'):'Aguardando atualização do Mercado Pago';
      }else{
-       if(statusEl)statusEl.textContent='Plano profissional: R$ 49,90/mês. Cobrança imediata e renovação automática no cartão de crédito.';
-       if(details)details.classList.add('hidden');if(manage)manage.classList.add('hidden');if(cancel)cancel.classList.add('hidden');
-       if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Assinar com cartão';}
+       activePlanId=null;
+       if(statusEl)statusEl.textContent='Escolha um plano PontoOS. Cobrança imediata e renovação automática no cartão de crédito.';
+       details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
+       if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Ver planos';}
      }
+     renderPlanCards();
    }catch(err){if(statusEl)statusEl.textContent='Não foi possível atualizar o status agora. Tente novamente em instantes.';console.warn('PontoOS subscription status check:',err);}
  };
- function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
- function close(){modal?.classList.add('hidden');showMessage('');}
  function openCheckoutTab(){
-   // Abrir a aba de forma síncrona no clique para evitar bloqueadores de pop-up.
    const tab=window.open('about:blank','_blank');
    if(!tab){showMessage('O navegador bloqueou a nova aba. Permita pop-ups para este site e tente novamente.',true);return null;}
-   try{
-     tab.document.open();
-     tab.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assinatura PontoOS</title><body style="font:16px system-ui;padding:32px;color:#1f2937"><h2>Preparando sua assinatura...</h2><p>Conectando ao checkout seguro do Mercado Pago.</p></body></html>');
-     tab.document.close();
-   }catch{}
+   try{tab.document.open();tab.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assinatura PontoOS</title><body style="font:16px system-ui;padding:32px;color:#1f2937"><h2>Preparando sua assinatura...</h2><p>Conectando ao checkout seguro do Mercado Pago.</p></body></html>');tab.document.close();}catch{}
    return tab;
  }
- async function startCheckout(tab){
+ async function startCheckout(tab,planId){
    if(loading)return;
-   const context=billingContext();
-   const cfg=context.config||{};
-   const token=context.accessToken||'';
-   if(!token){if(tab&&!tab.closed)tab.location.href='https://walacebaltar20.github.io/testeos/';showMessage('Não encontrei uma sessão ativa do PontoOS. Entre novamente e tente assinar.',true);return;}
+   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
+   if(!token){if(tab&&!tab.closed)tab.location.href='https://walacebaltar20.github.io/testeos/';showMessage('Entre novamente na sua conta PontoOS para assinar.',true);return;}
    if(!cfg.supabaseUrl||!cfg.publishableKey){if(tab&&!tab.closed)tab.close();showMessage('Configuração de conexão do PontoOS indisponível.',true);return;}
-   loading=true;showMessage('Abrindo o checkout oficial em uma nova aba...');
+   loading=true;showMessage('Preparando o plano '+plans[planId].label+' no Mercado Pago...');
    try{
-     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
+     const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({plan:planId})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível gerar o checkout do Mercado Pago.');
      if(data.status==='authorized'){
        if(tab&&!tab.closed)tab.location.replace('https://walacebaltar20.github.io/testeos/');
-       $('pontoosSubscriptionStatus').textContent='Assinatura ativa · R$ 49,90/mês · renovação automática.';
-       $('pontoosOpenSubscription').classList.add('hidden');
-       $('pontoosManageSubscription').classList.remove('hidden');
-       removeSubscriptionLock();
-       close();
-       return;
+       removeSubscriptionLock();close();await window.pontoosRefreshSubscriptionGate?.();return;
      }
      if(!data.init_point)throw new Error('O Mercado Pago não retornou o endereço do checkout.');
      if(tab&&!tab.closed)tab.location.replace(data.init_point);
-     showMessage('Checkout enviado para a nova aba. Você pode fechar esta janela.');
-     $('pontoosSubscriptionStatus').textContent='Checkout de assinatura aberto em nova aba.';
-     close();
+     showMessage('Checkout aberto em nova aba. Conclua o pagamento no Mercado Pago.');
    }catch(err){
-     if(tab&&!tab.closed){
-       try{tab.document.body.innerHTML='<h2>Não foi possível abrir a assinatura</h2><p>'+String(err.message||'Erro ao preparar checkout.')+'</p><p>Volte ao PontoOS, atualize a página e tente novamente.</p>';}catch{}
-     }
+     if(tab&&!tab.closed){try{tab.document.body.innerHTML='<h2>Não foi possível abrir a assinatura</h2><p>'+String(err.message||'Erro ao preparar checkout.')+'</p><p>Volte ao PontoOS e tente novamente.</p>';}catch{}}
      showMessage(err.message||'Falha ao preparar checkout.',true);
    }finally{loading=false;}
  }
- $('pontoosOpenSubscription')?.addEventListener('click',()=>{
-   const tab=openCheckoutTab();
-   if(!tab)return;
-   modal.classList.remove('hidden');
-   startCheckout(tab);
- });
- $('pontoosCloseSubscription')?.addEventListener('click',close);
- modal?.addEventListener('click',e=>{if(e.target===modal)close();});
- const manageBtn=$('pontoosManageSubscription');
- manageBtn?.addEventListener('click',()=>{
-   $('pontoosPlanDetails')?.classList.remove('hidden');
-   $('pontoosCancelSubscription')?.classList.remove('hidden');
-   manageBtn.textContent='Plano ativo';
- });
- $('pontoosCancelSubscription')?.addEventListener('click',async()=>{
-   if(!confirm('Deseja cancelar sua assinatura PontoOS? As próximas cobranças serão interrompidas. Esta ação é definitiva e, para voltar a assinar, será necessário contratar novamente.'))return;
-   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
-   const note=$('pontoosManageMessage');
+ async function cancelSubscription(){
+   if(!confirm('Deseja cancelar sua assinatura PontoOS? As próximas cobranças serão interrompidas. Para voltar a assinar, será necessário contratar novamente.'))return;
+   const context=billingContext(),cfg=context.config||{},token=context.accessToken||'',note=$('pontoosManageMessage');
    if(!token||!cfg.supabaseUrl||!cfg.publishableKey){if(note)note.textContent='Sessão indisponível. Entre novamente e tente.';return;}
-   manageBtn.disabled=true;manageBtn.textContent='Cancelando...';
+   const cancelBtn=$('pontoosCancelSubscription'),modalCancel=$('pontoosModalCancelSubscription');
+   if(cancelBtn)cancelBtn.disabled=true;if(modalCancel)modalCancel.disabled=true;
    try{
      const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-manage-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'cancel'})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível cancelar a assinatura.');
-     $('pontoosSubscriptionStatus').textContent='Assinatura cancelada. Nenhuma nova renovação será realizada.';
-     manageBtn.classList.add('hidden');
-     $('pontoosCancelSubscription')?.classList.add('hidden');
-     $('pontoosPlanDetails')?.classList.add('hidden');
-     $('pontoosOpenSubscription').classList.remove('hidden');
-     $('pontoosOpenSubscription').textContent='Assinar novamente';
+     if($('pontoosSubscriptionStatus'))$('pontoosSubscriptionStatus').textContent='Assinatura cancelada. Nenhuma nova renovação será realizada.';
+     $('pontoosManageSubscription')?.classList.add('hidden');cancelBtn?.classList.add('hidden');
+     $('pontoosPlanDetails')?.classList.add('hidden');$('pontoosOpenSubscription')?.classList.remove('hidden');
+     if($('pontoosOpenSubscription'))$('pontoosOpenSubscription').textContent='Ver planos';
      if(note)note.textContent='Cancelamento confirmado pelo Mercado Pago.';
-     showSubscriptionLock();
+     activePlanId=null;renderPlanCards();close();showSubscriptionLock();
    }catch(err){
      if(note)note.textContent=err.message||'Falha ao cancelar assinatura.';
-     const cancelBtn=$('pontoosCancelSubscription');if(cancelBtn){cancelBtn.disabled=false;cancelBtn.textContent='Cancelar assinatura';}
-   }
- });
+   }finally{if(cancelBtn)cancelBtn.disabled=false;if(modalCancel)modalCancel.disabled=false;}
+ }
+ $('pontoosOpenSubscription')?.addEventListener('click',openPlans);
+ $('pontoosCloseSubscription')?.addEventListener('click',close);
+ modal?.addEventListener('click',e=>{if(e.target===modal)close();});
+ document.querySelectorAll('.pontoos-plan-buy').forEach(button=>button.addEventListener('click',()=>{
+   const tab=openCheckoutTab();if(!tab)return;
+   startCheckout(tab,button.getAttribute('data-plan'));
+ }));
+ $('pontoosManageSubscription')?.addEventListener('click',()=>{openPlans();});
+ $('pontoosModalCancelSubscription')?.addEventListener('click',cancelSubscription);
+ $('pontoosCancelSubscription')?.addEventListener('click',cancelSubscription);
 })();
 </script></body>
 
