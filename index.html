@@ -632,11 +632,43 @@ body.dark-theme .quick-profile-menu{background:#202327!important;border-color:#3
 <div id="accountDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountDataTitle"><div class="modal" style="max-width:620px;width:calc(100% - 24px);max-height:88vh;overflow:auto"><div class="modal-head"><div><h2 id="accountDataTitle">Dados cadastrais</h2><p>Edite as informações da sua oficina.</p></div><button class="btn btn-small" type="button" id="closeAccountData">Fechar</button></div><div class="form-grid" style="gap:10px"><div class="field"><label for="accountCompany">Razão Social</label><input id="accountCompany" autocomplete="organization"></div><div class="field"><label for="accountEmail">E-mail atual</label><input id="accountEmail" type="email" readonly></div><div class="field"><label for="accountWhatsapp">WhatsApp</label><input id="accountWhatsapp" type="tel" inputmode="tel"></div><div class="field"><label for="accountDocumentType">Tipo de documento</label><select id="accountDocumentType" disabled title="O tipo de documento não pode ser alterado após o cadastro."><option value="CNPJ">CNPJ</option><option value="CPF">CPF</option></select></div><div class="field"><label for="accountDocument">CNPJ ou CPF <span title="Não é possível editar o documento após o cadastro por segurança e integridade fiscal." style="cursor:help">🔒</span></label><input id="accountDocument" inputmode="numeric" readonly title="Não é possível editar o CPF/CNPJ após o cadastro por motivos de segurança e integridade fiscal."></div><div class="field"><label for="accountPartnerCode">Código de parceiro</label><input id="accountPartnerCode"></div><div class="field" style="grid-column:1/-1"><label for="accountNewEmail">Novo e-mail (opcional)</label><input id="accountNewEmail" type="email" autocomplete="email" placeholder="novoemail@exemplo.com"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" type="button" id="accountSaveProfile">Salvar dados</button><button class="btn" type="button" id="accountChangeEmail">Solicitar alteração de e-mail</button></div><div id="accountProfileMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div><div id="accountEmailMessage" style="font-size:12px;margin-top:5px;color:#475569" role="status"></div></div></div>
 <div id="accountSecurityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountSecurityTitle"><div class="modal" style="max-width:480px;width:calc(100% - 24px)"><div class="modal-head"><div><h2 id="accountSecurityTitle">Segurança da conta</h2><p>Enviaremos um código para <strong id="accountSecurityEmail"></strong>.</p></div><button class="btn btn-small" type="button" id="closeAccountSecurity">Fechar</button></div><div class="field"><label for="accountOtpCode">Código recebido por e-mail</label><input id="accountOtpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Digite o código"></div><button class="btn" type="button" id="accountSendOtp" style="margin-top:8px">Enviar código para meu e-mail</button><div class="form-grid" style="gap:10px;margin-top:12px"><div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label for="accountConfirmPassword">Confirmar nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password"></div></div><button class="btn btn-primary" type="button" id="accountChangePassword" style="margin-top:12px">Confirmar código e atualizar senha</button><div id="accountPasswordMessage" style="font-size:12px;margin-top:9px;color:#475569" role="status"></div></div></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><button class="btn btn-primary" type="button" id="openTechnicianModal" style="margin:8px 0 14px">Cadastrar técnico</button><div id="technicianList"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Conta e acesso</h3><p style="font-size:12px;color:#718096;line-height:1.6">Encerre sua sessão para sair desta oficina ou entrar com outra conta. Seus dados sincronizados permanecem salvos na nuvem.</p><div class="account-danger-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="profileLogoutBtn" style="border:1px solid #dc2626;color:#b91c1c;background:#fff">Sair da conta</button><button class="btn" type="button" id="openClearWorkspace" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #fecaca;color:#b91c1c;background:#fff7f7"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>Apagar todos os dados</button></div></div></section></section>
+<h3 style="margin:0 0 8px">Integração online</h3><p style="font-size:12px;color:#718096;line-height:1.6">Configure a conexão para enviar o checklist ao celular por QR Code e receber os resultados automaticamente.</p><button class="btn btn-primary" type="button" id="profileOnlineSetupBtn">Configurar online</button><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Técnicos cadastrados</h3><p style="font-size:12px;color:#718096">Cadastre os nomes para selecionar na ordem de serviço.</p><button class="btn btn-primary" type="button" id="openTechnicianModal" style="margin:8px 0 14px">Cadastrar técnico</button><div id="technicianList"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3 style="margin:0 0 8px">Conta e acesso</h3><p style="font-size:12px;color:#718096;line-height:1.6">Encerre sua sessão para sair desta oficina ou entrar com outra conta. Seus dados sincronizados permanecem salvos na nuvem.</p><div id="pontoosSubscriptionPanel" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)">
+<h3 style="margin:0 0 6px">Assinatura PontoOS</h3>
+<p id="pontoosSubscriptionStatus" style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 12px">Plano profissional: R$ 49,90/mês, com 7 dias grátis. Pagamento recorrente no cartão de crédito.</p>
+<button type="button" class="btn btn-primary" id="pontoosOpenSubscription">Assinar com cartão</button>
+</div><div class="account-danger-actions" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="profileLogoutBtn" style="border:1px solid #dc2626;color:#b91c1c;background:#fff">Sair da conta</button><button class="btn" type="button" id="openClearWorkspace" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #fecaca;color:#b91c1c;background:#fff7f7"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>Apagar todos os dados</button></div></div></section></section>
 </main>
 </div>
 
-<div class="modal-backdrop hidden" id="technicianModal" role="dialog" aria-modal="true" aria-labelledby="technicianModalTitle"><div class="modal" style="max-width:480px"><div class="modal-head"><div><h2 id="technicianModalTitle">Cadastrar técnico</h2><p>Informe os dados do profissional.</p></div><button class="icon-btn" type="button" data-close="technicianModal" aria-label="Fechar">×</button></div><form id="technicianForm"><div class="form-body"><div class="field"><label for="newTechnician">Nome do técnico *</label><input id="newTechnician" required placeholder="Nome do técnico"></div><div class="field"><label for="newTechnicianPhone">Contato</label><input id="newTechnicianPhone" placeholder="WhatsApp / telefone"></div><div class="field"><label for="newTechnicianSpecialty">Especialidade</label><input id="newTechnicianSpecialty" placeholder="Ex.: iPhone, Android, notebook"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" type="button" data-close="technicianModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar técnico</button></div></form></div></div>
+<div class="modal-backdrop hidden" id="pontoosSubscriptionModal" role="dialog" aria-modal="true" aria-labelledby="pontoosSubscriptionTitle">
+<div class="modal" style="max-width:560px;width:min(560px,100%);max-height:92dvh;overflow:auto">
+<div class="modal-head"><div><h2 id="pontoosSubscriptionTitle">Assinar PontoOS</h2><p>7 dias grátis; depois R$ 49,90 por mês no cartão de crédito.</p></div><button type="button" class="icon-btn" id="pontoosCloseSubscription" aria-label="Fechar">×</button></div>
+<form id="pontoosCardForm" style="padding:16px">
+<div class="field"><label>Número do cartão</label><div id="pontoosCardNumber" class="mp-card-field"></div></div>
+<div class="form-grid">
+<div class="field"><label>Validade</label><div id="pontoosExpiration" class="mp-card-field"></div></div>
+<div class="field"><label>CVV</label><div id="pontoosSecurityCode" class="mp-card-field"></div></div>
+</div>
+<div class="field"><label for="pontoosCardholder">Nome impresso no cartão</label><input id="pontoosCardholder" autocomplete="cc-name" required></div>
+<div class="form-grid">
+<div class="field"><label for="pontoosIssuer">Banco emissor</label><select id="pontoosIssuer"></select></div>
+<div class="field"><label for="pontoosInstallments">Parcelas</label><select id="pontoosInstallments"></select></div>
+</div>
+<div class="form-grid">
+<div class="field"><label for="pontoosDocType">Tipo de documento</label><select id="pontoosDocType"></select></div>
+<div class="field"><label for="pontoosDocNumber">CPF/CNPJ do titular</label><input id="pontoosDocNumber" inputmode="numeric" autocomplete="off" required></div>
+</div>
+<div class="field"><label for="pontoosCardEmail">E-mail do titular</label><input id="pontoosCardEmail" type="email" autocomplete="email" required></div>
+<p id="pontoosCardMessage" role="status" style="font-size:13px;line-height:1.5;color:var(--muted)"></p>
+<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pontoosCancelSubscription">Cancelar</button><button type="submit" class="btn btn-primary" id="pontoosSubmitSubscription">Confirmar assinatura</button></div>
+</form></div></div>
+<style>
+#pontoosSubscriptionModal .mp-card-field{min-height:42px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+#pontoosSubscriptionModal .field{margin:10px 0}
+#pontoosSubscriptionModal .field input,#pontoosSubscriptionModal .field select{width:100%;min-height:42px}
+#pontoosSubscriptionModal .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){#pontoosSubscriptionModal .form-grid{grid-template-columns:1fr}}
+</style><div class="modal-backdrop hidden" id="technicianModal" role="dialog" aria-modal="true" aria-labelledby="technicianModalTitle"><div class="modal" style="max-width:480px"><div class="modal-head"><div><h2 id="technicianModalTitle">Cadastrar técnico</h2><p>Informe os dados do profissional.</p></div><button class="icon-btn" type="button" data-close="technicianModal" aria-label="Fechar">×</button></div><form id="technicianForm"><div class="form-body"><div class="field"><label for="newTechnician">Nome do técnico *</label><input id="newTechnician" required placeholder="Nome do técnico"></div><div class="field"><label for="newTechnicianPhone">Contato</label><input id="newTechnicianPhone" placeholder="WhatsApp / telefone"></div><div class="field"><label for="newTechnicianSpecialty">Especialidade</label><input id="newTechnicianSpecialty" placeholder="Ex.: iPhone, Android, notebook"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" type="button" data-close="technicianModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar técnico</button></div></form></div></div>
 
 <div class="modal-backdrop hidden" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
   <div class="modal">
@@ -3651,7 +3683,63 @@ body.dark-theme #dashboardView .panel-head{
   background-color:var(--bg)!important;
 }
 </style>
-</body>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script id="pontoos-subscription-client">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const modal=$('pontoosSubscriptionModal'), form=$('pontoosCardForm'), message=$('pontoosCardMessage');
+ let cardForm=null, loading=false;
+ const publicKey='APP_USR-d25db711-7fa8-4839-8d92-91f1a77beceb';
+ function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
+ function close(){modal?.classList.add('hidden');if(cardForm){try{cardForm.unmount();}catch{}cardForm=null;}form?.reset();showMessage('');}
+ async function mount(){
+   if(!window.MercadoPago){showMessage('Não foi possível carregar o formulário de cartão. Atualize a página.',true);return;}
+   if(cardForm)return;
+   try{
+     const mp=new window.MercadoPago(publicKey,{locale:'pt-BR'});
+     cardForm=mp.cardForm({amount:'49.90',iframe:true,form:{
+       id:'pontoosCardForm',
+       cardNumber:{id:'pontoosCardNumber',placeholder:'Número do cartão'},
+       expirationDate:{id:'pontoosExpiration',placeholder:'MM/AA'},
+       securityCode:{id:'pontoosSecurityCode',placeholder:'CVV'},
+       cardholderName:{id:'pontoosCardholder',placeholder:'Nome do titular'},
+       issuer:{id:'pontoosIssuer',placeholder:'Banco emissor'},
+       installments:{id:'pontoosInstallments',placeholder:'Parcelas'},
+       identificationType:{id:'pontoosDocType',placeholder:'Tipo de documento'},
+       identificationNumber:{id:'pontoosDocNumber',placeholder:'CPF/CNPJ'},
+       cardholderEmail:{id:'pontoosCardEmail',placeholder:'E-mail'}
+     },callbacks:{
+       onFormMounted:error=>{if(error)showMessage('Erro ao carregar os campos do cartão. Tente novamente.',true);},
+       onSubmit:async event=>{
+         event.preventDefault();if(loading)return;
+         const tokenData=cardForm.getCardFormData();
+         if(!tokenData?.token){showMessage('Não foi possível tokenizar o cartão. Confira os dados.',true);return;}
+         if(!authSession?.access_token){showMessage('Sua sessão expirou. Entre novamente.',true);return;}
+         loading=true;$('pontoosSubmitSubscription').disabled=true;showMessage('Processando a assinatura de teste...');
+         try{
+           const cfg=authConfig();
+           const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-create-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+authSession.access_token,'Content-Type':'application/json'},body:JSON.stringify({card_token_id:tokenData.token})});
+           const data=await res.json().catch(()=>({}));
+           if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível criar a assinatura.');
+           showMessage('Solicitação enviada. Status recebido: '+(data.status||'em processamento')+'. Atualize a página em instantes para conferir.');
+           $('pontoosSubscriptionStatus').textContent='Assinatura enviada ao Mercado Pago. Status: '+(data.status||'em processamento')+'.';
+           setTimeout(close,3500);
+         }catch(err){showMessage(err.message||'Falha ao processar assinatura.',true);}
+         finally{loading=false;$('pontoosSubmitSubscription').disabled=false;}
+       },
+       onFetching:()=>()=>{}
+     }});
+   }catch(e){showMessage('Não foi possível iniciar o formulário seguro do Mercado Pago.',true);}
+ }
+ $('pontoosOpenSubscription')?.addEventListener('click',async()=>{
+   if(!authSession?.access_token){showMessage('Entre na sua conta para assinar.',true);return;}
+   modal.classList.remove('hidden');await mount();
+ });
+ $('pontoosCloseSubscription')?.addEventListener('click',close);
+ $('pontoosCancelSubscription')?.addEventListener('click',close);
+ modal?.addEventListener('click',e=>{if(e.target===modal)close();});
+})();
+</script></body>
 
 <style id="pontoos-dashboard-title-greeting-blue">
 /* Azul consistente para o título do painel e a saudação com nome fantasia */
