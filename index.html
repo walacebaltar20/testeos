@@ -332,6 +332,23 @@
 #printArea .print-footer{font-size:8px;line-height:1.4}
 #printArea .print-copy-label{font-size:8.5px}
 
+
+body.dark-theme{--bg:#0b1220;--surface:#111c2d;--surface-soft:#172438;--ink:#e7edf7;--muted:#9aa9bd;--line:#26364d;--primary:#6b9cff;--primary-dark:#4d83ee;--primary-soft:#1b3154;--green:#4adea0;--green-soft:#12372f;--orange:#f5b65e;--orange-soft:#3b2b19;--red:#ff8585;--red-soft:#3b2229;--purple:#b6a0ff;--purple-soft:#30264b;--shadow:0 14px 38px rgba(0,0,0,.28);color-scheme:dark}
+body.dark-theme .sidebar,body.dark-theme .panel,body.dark-theme .stat-card,body.dark-theme .modal,body.dark-theme .auth-card{background:var(--surface);color:var(--ink);border-color:var(--line)}
+body.dark-theme .sidebar{background:#0e1929}body.dark-theme .nav-btn{color:#aab8cb}body.dark-theme .nav-btn:hover{background:#1a2a40;color:#fff}body.dark-theme .nav-btn.active{background:#1b3154;color:#8db5ff}
+body.dark-theme .btn,body.dark-theme .select-control,body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#172438;color:var(--ink);border-color:#34465f}
+body.dark-theme input::placeholder,body.dark-theme textarea::placeholder{color:#8292a8}
+body.dark-theme .tip-card,body.dark-theme .dashboard-quick-card{background:#172438;color:var(--ink);border-color:var(--line)}
+body.dark-theme th{background:#19283d;color:#b9c7d9}body.dark-theme td{color:#dbe5f2;border-color:var(--line)}
+body.dark-theme .modal-head,body.dark-theme .panel-head{border-color:var(--line)}
+body.dark-theme .quick-profile-menu{background:#172438;border-color:var(--line);box-shadow:0 14px 36px #0008}body.dark-theme .quick-profile-menu button{color:var(--ink)}
+body.dark-theme .account-menu-btn small,body.dark-theme .panel-subtitle,body.dark-theme .stat-note{color:#a5b4c8}
+.theme-switcher{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft)}
+.theme-switcher-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:0 0 8px 2px}
+.theme-toggle{width:100%;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;text-align:left}
+.theme-toggle-state{margin-left:auto;font-size:9px;color:var(--muted);border-radius:20px;background:var(--surface-soft);padding:4px 6px}
+body.dark-theme .theme-switcher{background:#111c2d;border-color:#26364d}body.dark-theme .theme-toggle{background:#1b3154;border-color:#36537b;color:#e8f1ff}body.dark-theme .theme-toggle-state{background:#29476e;color:#d8e7ff}
+
 </style>
 </head>
 <body>
@@ -512,9 +529,7 @@
         <button class="nav-btn" data-view="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg>Perfil / Configurações</button>
       </nav>
     </div>
-    <div class="sidebar-bottom">
-      
-    </div>
+    <div class="sidebar-bottom"><div class="theme-switcher"><div class="theme-switcher-label">Aparência</div><button type="button" id="themeToggle" class="theme-toggle" aria-label="Ativar tema escuro"><span id="themeToggleIcon">☾</span><span id="themeToggleText">Tema escuro</span><span class="theme-toggle-state" id="themeToggleState">OFF</span></button></div></div>
   </aside>
   <main class="main">
     <header class="topbar">
@@ -532,8 +547,8 @@
         <button class="dashboard-quick-card" type="button" data-dashboard-go="orders"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><path d="M7 3h8l5 5v13H7zM15 3v5h5M10 13h7M10 17h7M4 7v14"/></svg></span><strong>Ordens de serviço</strong><small id="dashOrderCount">0 OS</small></button>
         <button class="dashboard-quick-card" type="button" data-dashboard-go="customers"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 2.7-5.5 6.5-5.5s6 1.9 6.5 5.5M16 5.5a3.5 3.5 0 0 1 0 6.8M17 15c2.6.4 4.1 2.1 4.5 5"/></svg></span><strong>Clientes</strong><small id="dashCustomers">0 clientes</small></button>
         <button class="dashboard-quick-card" type="button" data-dashboard-go="stock"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4ZM3 7v10l9 4 9-4V7M12 11v10"/></svg></span><strong>Estoque</strong><small id="dashStockCount">0 itens</small></button>
-        <button class="dashboard-quick-card" type="button" data-dashboard-go="profile"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><strong>Perfil / Configurações</strong><small>Dados e preferências</small></button>
         <button class="dashboard-quick-card" type="button" data-dashboard-go="finance"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><strong>Caixa</strong><small>Entradas e saídas</small></button>
+        <button class="dashboard-quick-card" type="button" data-dashboard-go="profile"><span class="dashboard-quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.6-4.1 3.1-6.2 7.5-6.2s6.9 2.1 7.5 6.2"/></svg></span><strong>Perfil / Configurações</strong><small>Dados e preferências</small></button>
       </div>
       <section class="panel">
         <div class="panel-head"><div><div class="panel-title">Ordens de serviço recentes</div><div class="panel-subtitle">Acompanhe os últimos atendimentos cadastrados</div></div><div class="tools"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Buscar OS ou cliente..." /></div><select class="select-control" id="dashboardStatus"><option value="">Todos os status</option><option>Aberta</option><option>Em andamento</option><option>Aguardando peça</option><option>Aguardando aprovação</option><option>Pronto</option><option>Entregue</option><option>Não aprovado/devolução</option></select></div></div>
@@ -3115,8 +3130,8 @@ with check (
   $('profileLogoutBtn').addEventListener('click',logout);
   $('addManualCustomer').addEventListener('click',()=>{$('manualCustomerForm').reset();openModal('manualCustomerModal');});
   $('manualCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('manualCustomerName').value.trim(),phone=$('manualCustomerPhone').value.trim(),document=$('manualCustomerDocument').value.trim();if(!name||!phone){showToast('Informe nome e telefone do cliente.');return;}const digits=phone.replace(/\D/g,''),docDigits=document.replace(/\D/g,''),key=digits||docDigits||name.toLocaleLowerCase('pt-BR');const index=savedCustomers.findIndex(c=>(digits&&String(c.phone||'').replace(/\D/g,'')===digits)||(!digits&&docDigits&&String(c.document||'').replace(/\D/g,'')===docDigits));const record={...(index>=0?savedCustomers[index]:{}),key,name,phone,document};if(index>=0)savedCustomers[index]=record;else savedCustomers.push(record);deletedCustomerKeys=deletedCustomerKeys.filter(k=>k!==key);try{await saveExtraData();closeModal('manualCustomerModal');renderCustomers();renderDashboardShortcuts();showToast('Cliente cadastrado com sucesso.');}catch(err){showToast(err.message);}});
-  $('quickProfileBtn').addEventListener('click',()=>{$('quickProfileMenu').classList.toggle('hidden');const logo=authSession?.user?.user_metadata?.pontoos_profile_logo;$ ('quickProfileBtn').innerHTML=logo?'<img alt="Perfil" src="'+logo+'">' : '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';});
-  $('quickAccountData').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');renderAccountManager();$('accountDataModal').classList.remove('hidden');});
+  const applyTheme=dark=>{document.body.classList.toggle('dark-theme',!!dark);$('themeToggleIcon').textContent=dark?'☀':'☾';$('themeToggleText').textContent=dark?'Tema claro':'Tema escuro';$('themeToggleState').textContent=dark?'ON':'OFF';$('themeToggle').setAttribute('aria-label',dark?'Ativar tema claro':'Ativar tema escuro');try{localStorage.setItem('pontoos_theme',dark?'dark':'light');}catch(e){}};let savedTheme='light';try{savedTheme=localStorage.getItem('pontoos_theme')||'light';}catch(e){}applyTheme(savedTheme==='dark');$('themeToggle').addEventListener('click',()=>applyTheme(!document.body.classList.contains('dark-theme')));$('quickProfileBtn').addEventListener('click',()=>{$('quickProfileMenu').classList.toggle('hidden');const logo=authSession?.user?.user_metadata?.pontoos_profile_logo;$ ('quickProfileBtn').innerHTML=logo?'<img alt="Perfil" src="'+logo+'">' : '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';});
+  $('quickAccountData').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');renderAccountManager();$('accountDataModal').classList.remove('hidden');});
   $('quickProfileLogo').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');$('openProfilePhoto').click();});
   $('quickProfileSettings').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('quickProfileMenu').classList.add('hidden');setView('profile');});
   $('openClearWorkspace').addEventListener('click',()=>{$('clearWorkspaceStepOne').classList.remove('hidden');$('clearWorkspaceStepTwo').classList.add('hidden');$('clearWorkspaceCode').value='';openModal('clearWorkspaceModal');});
