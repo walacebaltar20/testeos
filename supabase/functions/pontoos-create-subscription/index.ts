@@ -7,8 +7,9 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const FUNCTION_VERSION = "2026-12-21-auto-cancel-pending-v2";
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
+  new Response(JSON.stringify({ ...((body && typeof body === "object") ? body : { result: body }), function_version: FUNCTION_VERSION }), {
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
