@@ -3886,4 +3886,26 @@ body.dark-theme .modal .empty-state{
   background:#292e33!important;
   border:1px solid #454b52!important;
 }
+
+    /* Dark theme: keep the output checklist summary readable without pure-white text. */
+    body.dark-theme .checklist-summary .check-count {
+      background: #30343a !important;
+      color: #c5ccd5 !important;
+      border: 1px solid #454b54;
+    }
+    body.dark-theme .checklist-summary .check-count.pass {
+      background: #173b2b !important;
+      color: #86d6a5 !important;
+      border-color: #285b40;
+    }
+    body.dark-theme .checklist-summary .check-count.fail {
+      background: #482326 !important;
+      color: #f2a0a0 !important;
+      border-color: #69343a;
+    }
+    body.dark-theme .checklist-summary .check-count.pending {
+      background: #30343a !important;
+      color: #c5ccd5 !important;
+      border-color: #454b54;
+    }
 </style>
