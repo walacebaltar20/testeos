@@ -4192,3 +4192,32 @@ body.dark-theme #financeView .finance-tab.active{
   border-bottom-color:#60a5fa!important;
 }
 </style>
+
+
+<style id="pontoos-dark-theme-white-text-gray-subtext">
+/* Tipografia uniforme no tema escuro: texto principal branco e apoio cinza */
+body.dark-theme :is(h1,h2,h3,h4,h5,h6,p,label,span,strong,b,em,th,td,li,a,button,legend,summary,figcaption,dt,dd,option,.panel-title,.detail-label,.field label,.check-item-name){
+  color:#f5f7fa;
+}
+/* Textos secundários, instruções e metadados */
+body.dark-theme :is(small,.cell-sub,.panel-subtitle,.stat-note,.stat-top,.eyebrow,.today,.hint,.muted,.text-muted,.description,.subtitle,.check-item-hint,.finance-history-info small,.empty p,.form-hint,.field-hint,.detail-hint){
+  color:#aeb7c2!important;
+}
+/* Placeholders também ficam em cinza discreto */
+body.dark-theme :is(input,textarea)::placeholder{
+  color:#9aa5b1!important;
+  opacity:1;
+}
+/* Preserva cores funcionais dos status e dos valores financeiros */
+body.dark-theme .status.s-entregue,
+body.dark-theme .status.s-concluida{color:#86efac!important}
+body.dark-theme .status.s-rejected,
+body.dark-theme .status.s-cancelada{color:#fca5a5!important}
+body.dark-theme #financeView .finance-total-card.income strong,
+body.dark-theme #financeView .finance-history-value.in{color:#22c55e!important}
+body.dark-theme #financeView .finance-total-card.expense strong,
+body.dark-theme #financeView .finance-history-value.out{color:#ef4444!important}
+body.dark-theme #financeView .finance-total-card.balance strong{color:#fff!important}
+/* Mantém a cor própria dos ícones dos cartões de resumo */
+body.dark-theme #ordersView .stat-icon{color:inherit}
+</style>
