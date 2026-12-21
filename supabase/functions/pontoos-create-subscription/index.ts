@@ -43,6 +43,16 @@ Deno.serve(async (req) => {
     const user = await userRes.json();
     if (!user?.id || !user?.email) return json({ error: "Conta sem e-mail válido." }, 400);
 
+    const requestBody = await req.json().catch(() => ({}));
+    const plans = {
+      monthly: { amount: 59.90, frequency: 1, reason: "PontoOS — plano mensal" },
+      quarterly: { amount: 149.70, frequency: 3, reason: "PontoOS — plano trimestral" },
+      annual: { amount: 478.80, frequency: 12, reason: "PontoOS — plano anual" },
+    } as const;
+    const planId = requestBody?.plan as keyof typeof plans;
+    const selectedPlan = plans[planId];
+    if (!selectedPlan) return json({ error: "Selecione um plano válido." }, 400);
+
     const dbHeaders = {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
@@ -51,7 +61,7 @@ Deno.serve(async (req) => {
     };
 
     const existingRes = await fetch(
-      `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=status,provider_subscription_id`,
+      `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&select=status,provider_subscription_id,plan_amount`,
       { headers: dbHeaders },
     );
     if (!existingRes.ok) return json({ error: "Não foi possível consultar a assinatura atual." }, 502);
@@ -67,6 +77,9 @@ Deno.serve(async (req) => {
         });
       }
       if (current.status === "pending") {
+        if (Number(current.plan_amount) !== selectedPlan.amount) {
+          return json({ error: "Você já tem um checkout pendente de outro plano. Conclua ou cancele essa cobrança antes de escolher outro plano." }, 409);
+        }
         // Se o usuário fechou o checkout sem concluir, reutiliza a assinatura pendente.
         const resumeRes = await fetch(
           `https://api.mercadopago.com/preapproval/${encodeURIComponent(current.provider_subscription_id)}`,
@@ -134,14 +147,14 @@ Deno.serve(async (req) => {
         "X-Idempotency-Key": crypto.randomUUID(),
       },
       body: JSON.stringify({
-        reason: "PontoOS — assinatura mensal",
+        reason: selectedPlan.reason,
         external_reference: user.id,
         payer_email: payerEmail,
         status: "pending",
         auto_recurring: {
-          frequency: 1,
+          frequency: selectedPlan.frequency,
           frequency_type: "months",
-          transaction_amount: 49.90,
+          transaction_amount: selectedPlan.amount,
           currency_id: "BRL",
         },
         back_url: "https://walacebaltar20.github.io/testeos/",
@@ -165,7 +178,7 @@ Deno.serve(async (req) => {
         provider: "mercadopago",
         provider_subscription_id: String(mpData.id),
         status: "pending",
-        plan_amount: 49.90,
+        plan_amount: selectedPlan.amount,
         currency: "BRL",
         trial_start: null,
         trial_end: null,
