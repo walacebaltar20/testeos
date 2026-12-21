@@ -18,7 +18,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
 
   try {
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const authHeader = req.headers.get("Authorization") || "";
+    const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+    const jwt = (bearerMatch?.[1] || authHeader).trim();
     if (!jwt) return json({ error: "Faça login novamente." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -32,7 +34,12 @@ Deno.serve(async (req) => {
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
       headers: { apikey: anonKey, Authorization: `Bearer ${jwt}` },
     });
-    if (!userRes.ok) return json({ error: "Sessão inválida. Entre novamente." }, 401);
+    if (!userRes.ok) {
+      const authError = await userRes.json().catch(() => ({}));
+      const detail = authError.msg || authError.message || authError.error_description || authError.error || "O Supabase recusou o token.";
+      console.error("PontoOS auth validation failed", userRes.status, detail);
+      return json({ error: `Validação de sessão recusada pelo Supabase (HTTP ${userRes.status}): ${detail}` }, 401);
+    }
     const user = await userRes.json();
     if (!user?.id || !user?.email) return json({ error: "Conta sem e-mail válido." }, 400);
 
