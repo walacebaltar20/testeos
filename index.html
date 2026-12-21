@@ -3400,6 +3400,34 @@ body.dark-theme [style*="color: #64748b"]{color:#d7dce1!important}
   body.dark-theme,body.dark-theme *{color-scheme:light!important}
 }
 </style>
+
+<style id="pontoos-dashboard-icon-blue-contrast">
+/* Ícones do painel com o azul-grafite usado no menu principal */
+body.dark-theme #dashboardView .dashboard-quick-icon,
+body.dark-theme #dashboardView .dashboard-entry .stat-icon,
+body.dark-theme #dashboardView .dashboard-exit .stat-icon{
+  background:#30445d!important;
+  border:1px solid #405873!important;
+}
+/* Atalhos: ícones brancos sobre o fundo azul */
+body.dark-theme #dashboardView .dashboard-quick-icon,
+body.dark-theme #dashboardView .dashboard-quick-icon svg{
+  color:#fff!important;
+  stroke:#fff!important;
+}
+/* Entrada: seta verde; saída: seta vermelha, mantendo o mesmo fundo azul */
+body.dark-theme #dashboardView .dashboard-entry .stat-icon,
+body.dark-theme #dashboardView .dashboard-entry .stat-icon svg{
+  color:#42c878!important;
+  stroke:#42c878!important;
+}
+body.dark-theme #dashboardView .dashboard-exit .stat-icon,
+body.dark-theme #dashboardView .dashboard-exit .stat-icon svg{
+  color:#ff6268!important;
+  stroke:#ff6268!important;
+}
+</style>
+
 </body>
 </html>
 
