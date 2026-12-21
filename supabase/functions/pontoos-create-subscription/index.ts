@@ -58,7 +58,34 @@ Deno.serve(async (req) => {
     const existing = await existingRes.json();
     if (Array.isArray(existing) && existing[0]?.provider_subscription_id &&
         ["trialing", "authorized", "pending", "active"].includes(existing[0].status)) {
-      return json({ error: "Sua conta já possui uma assinatura em andamento." }, 409);
+      const current = existing[0];
+      if (current.status === "pending") {
+        // Se o usuário fechou o checkout sem concluir, reutiliza a assinatura pendente.
+        const resumeRes = await fetch(
+          `https://api.mercadopago.com/preapproval/${encodeURIComponent(current.provider_subscription_id)}`,
+          { headers: { Authorization: `Bearer ${mpToken}` } },
+        );
+        const resumeData = await resumeRes.json().catch(() => ({}));
+        if (resumeRes.ok && resumeData.init_point && resumeData.status === "pending") {
+          return json({
+            ok: true,
+            status: "pending",
+            subscription_id: String(resumeData.id),
+            init_point: resumeData.init_point,
+            message: "Checkout pendente recuperado.",
+          });
+        }
+        if (!resumeRes.ok) {
+          console.error("Mercado Pago pending checkout lookup failed", resumeData);
+          return json({ error: "Não foi possível recuperar seu checkout pendente. Tente novamente em instantes." }, 502);
+        }
+        // Se a assinatura já mudou de estado no Mercado Pago, não cria outra.
+        if (["authorized", "paused"].includes(resumeData.status)) {
+          return json({ error: "Sua assinatura já foi autorizada no Mercado Pago." }, 409);
+        }
+      } else {
+        return json({ error: "Sua conta já possui uma assinatura em andamento." }, 409);
+      }
     }
 
     // O checkout hospedado exige uma assinatura pendente, sem card_token_id.
