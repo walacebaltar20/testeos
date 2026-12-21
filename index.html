@@ -4284,3 +4284,46 @@ body.dark-theme #financeView .finance-total-card.expense strong,body.dark-theme 
 body.dark-theme #financeView .finance-total-card.balance strong{color:#fff!important}
 body.dark-theme #ordersView .stat-icon{color:inherit!important}
 </style>
+
+
+<style id="pontoos-dark-theme-force-neutral-text-v3">
+/* Neutraliza textos azuis herdados no tema escuro */
+body.dark-theme *{
+  color:#f5f7fa!important;
+  -webkit-text-fill-color:currentColor;
+}
+body.dark-theme #pageTitle,
+body.dark-theme #dashboardView .dashboard-greeting h2,
+body.dark-theme .os-number,
+body.dark-theme .text-button,
+body.dark-theme .link-button,
+body.dark-theme .finance-tab.active{
+  color:#f5f7fa!important;
+  -webkit-text-fill-color:#f5f7fa!important;
+}
+/* Metadados e textos auxiliares continuam discretos */
+body.dark-theme :is(small,.cell-sub,.panel-subtitle,.stat-note,.stat-top,.eyebrow,.today,.hint,.muted,.text-muted,.description,.subtitle,.check-item-hint,.finance-history-info small,.empty p,.form-hint,.field-hint,.detail-hint,.nav-label,.brand-sub){
+  color:#aeb7c2!important;
+  -webkit-text-fill-color:#aeb7c2!important;
+}
+/* Preserva cores de estados e indicadores financeiros */
+body.dark-theme .status.s-entregue,
+body.dark-theme .status.s-concluida{
+  color:#86efac!important;-webkit-text-fill-color:#86efac!important;
+}
+body.dark-theme .status.s-rejected,
+body.dark-theme .status.s-cancelada{
+  color:#fca5a5!important;-webkit-text-fill-color:#fca5a5!important;
+}
+body.dark-theme #financeView .finance-total-card.income strong,
+body.dark-theme #financeView .finance-history-value.in{
+  color:#22c55e!important;-webkit-text-fill-color:#22c55e!important;
+}
+body.dark-theme #financeView .finance-total-card.expense strong,
+body.dark-theme #financeView .finance-history-value.out{
+  color:#ef4444!important;-webkit-text-fill-color:#ef4444!important;
+}
+body.dark-theme #financeView .finance-total-card.balance strong{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+</style>
