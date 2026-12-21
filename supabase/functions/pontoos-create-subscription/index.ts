@@ -59,6 +59,13 @@ Deno.serve(async (req) => {
     if (Array.isArray(existing) && existing[0]?.provider_subscription_id &&
         ["trialing", "authorized", "pending", "active"].includes(existing[0].status)) {
       const current = existing[0];
+      if (["authorized", "active"].includes(current.status)) {
+        return json({
+          ok: true,
+          status: "authorized",
+          message: "Sua assinatura já está autorizada.",
+        });
+      }
       if (current.status === "pending") {
         // Se o usuário fechou o checkout sem concluir, reutiliza a assinatura pendente.
         const resumeRes = await fetch(
@@ -79,9 +86,33 @@ Deno.serve(async (req) => {
           console.error("Mercado Pago pending checkout lookup failed", resumeData);
           return json({ error: "Não foi possível recuperar seu checkout pendente. Tente novamente em instantes." }, 502);
         }
-        // Se a assinatura já mudou de estado no Mercado Pago, não cria outra.
-        if (["authorized", "paused"].includes(resumeData.status)) {
-          return json({ error: "Sua assinatura já foi autorizada no Mercado Pago." }, 409);
+        // Se o Mercado Pago já autorizou a assinatura, sincroniza o estado local
+        // e informa o frontend sem tentar abrir um segundo checkout.
+        if (resumeRes.ok && resumeData.status === "authorized") {
+          const syncRes = await fetch(
+            `${supabaseUrl}/rest/v1/pontoos_subscriptions?user_id=eq.${encodeURIComponent(user.id)}&provider_subscription_id=eq.${encodeURIComponent(String(resumeData.id))}`,
+            {
+              method: "PATCH",
+              headers: { ...dbHeaders, Prefer: "return=minimal" },
+              body: JSON.stringify({
+                status: "authorized",
+                next_payment_date: resumeData.next_payment_date || null,
+                updated_at: new Date().toISOString(),
+              }),
+            },
+          );
+          if (!syncRes.ok) {
+            console.error("Could not sync authorized subscription", syncRes.status, await syncRes.text());
+            return json({ error: "O Mercado Pago autorizou sua assinatura, mas não conseguimos sincronizar o PontoOS. Não tente assinar novamente." }, 502);
+          }
+          return json({
+            ok: true,
+            status: "authorized",
+            message: "Sua assinatura já está autorizada.",
+          });
+        }
+        if (resumeRes.ok && resumeData.status === "paused") {
+          return json({ error: "Sua assinatura está pausada no Mercado Pago. Entre em contato com o suporte antes de tentar novamente." }, 409);
         }
       } else {
         return json({ error: "Sua conta já possui uma assinatura em andamento." }, 409);
