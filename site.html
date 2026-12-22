@@ -1299,6 +1299,45 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
  #funcionalidades .p2-feature-grid>article{min-height:0!important}
 }
 </style>
+
+<style id="pontoos-tools-four-by-two-layout">
+/* Ferramentas: quatro cards por linha, em duas linhas no desktop */
+#funcionalidades .p2-feature-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+  grid-auto-rows:1fr!important;
+  width:100%!important;
+  max-width:100%!important;
+}
+#funcionalidades .p2-feature-grid>article{
+  min-width:0!important;
+  min-height:165px!important;
+  padding:17px 15px!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+}
+#funcionalidades .p2-feature-grid>article h3{
+  font-size:15px!important;
+  line-height:1.28!important;
+  margin:0 0 6px!important;
+}
+#funcionalidades .p2-feature-grid>article p{
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+@media(max-width:850px){
+  #funcionalidades .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #funcionalidades .p2-feature-grid>article{min-height:150px!important;padding:15px!important}
+}
+@media(max-width:480px){
+  #funcionalidades .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #funcionalidades .p2-feature-grid>article{min-height:138px!important;padding:12px 10px!important}
+  #funcionalidades .p2-feature-grid>article h3{font-size:13px!important}
+  #funcionalidades .p2-feature-grid>article p{font-size:10.5px!important}
+}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
