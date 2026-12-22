@@ -11,7 +11,11 @@
     toggle.setAttribute('aria-expanded',String(open));
     toggle.setAttribute('aria-label',open ? 'Fechar menu' : 'Abrir menu');
   }
-  toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));
+  toggle.addEventListener('click',event=>{
+    const opening = !menu.classList.contains('open');
+    setMenu(opening);
+    if (opening && event.detail===0) links[0].focus();
+  });
   document.addEventListener('click',event=>{
     if (!toggle.contains(event.target)) setMenu(false);
   });

@@ -296,17 +296,18 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 
 /* Guias e grades da página */
 .section {
-  padding-block: clamp(68px, 6.4vw, 96px);
+  padding-block: clamp(58px, 20vh - 128px, 88px) clamp(68px, 6.4vw, 96px);
   border-top: 1px solid #a6caff18;
   background: var(--surface);
 }
 #fluxo, #quem-somos { background: #0b203e }
+#quem-somos { padding-bottom: clamp(76px, 18vh - 52px, 125px) }
 .p2-character-panel {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(30px, 3.5vw, 54px);
   align-items: center;
-  margin-bottom: clamp(35px, 3.8vw, 60px);
+  margin-bottom: clamp(32px, 4vh, 48px);
 }
 .p2-character-speech {
   border: 1px solid #30557f;
@@ -350,7 +351,7 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
   background: linear-gradient(145deg,#112b4f,#0d213f);
   box-shadow: 0 5px 0 #03112755;
 }
-.p2-feature-grid article { transition: transform .23s, border-color .23s }
+.p2-feature-grid article { padding-block: clamp(19px, 1.55vw, 24px); transition: transform .23s, border-color .23s }
 .tile {
   width: 48px;
   height: 48px;
@@ -389,10 +390,13 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 .step { flex: none; color: #82cfff; background: #1a3b61; border-radius: 14px; width: 48px; height: 48px; display: grid; place-items: center; font-size: 18px; font-weight: 700 }
 [aria-selected="true"] .step { color: white; background: #1672ec }
 .step-body strong { font-size: clamp(18px, 1.52vw, 21px); line-height: 1.28; display: block; letter-spacing: -.03em }
-.step-body span { margin-top: 6px; display: block; font-size: 15px; line-height: 1.48; color: var(--copy) }
+.step-body > span { margin-top: 6px; display: block; font-size: 15px; line-height: 1.48; color: var(--copy) }
 .p2-flow-cards .icon { margin-left: auto; color: var(--cyan); visibility: hidden }
 .p2-flow-cards [aria-selected="true"] .icon { visibility: visible }
 .preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   overflow: hidden;
   background: white;
   color: #102540;
@@ -403,7 +407,9 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 }
 .demo-top { display: flex; justify-content: space-between; align-items: center; background: #0a1d3a; padding: 19px 6%; color: #afc9e9; font-size: 13px }
 .demo-top .brand { font-size: 21px }
-.panel { padding: 5% 6%; animation: appear .32s ease-out }
+/* Os três exemplos dividem a mesma célula e reservam a altura do mais alto. */
+.panel { grid-area: 2/1; padding: 5% 6%; animation: appear .32s ease-out }
+.panel[hidden] { display: block !important; visibility: hidden; pointer-events: none; animation: none }
 .panel:focus-visible { outline-offset: -5px; outline-color: #1466ec }
 .panel h3 { font-size: clamp(20px,1.8vw,26px) }
 .panel h4 { font-size: 16px; margin-bottom: 10px }
@@ -515,7 +521,7 @@ dt { font-size: 13px; font-weight: 700 }
   .step { width: 36px; height: 36px; border-radius: 10px; font-size: 16px }
   .metrics { gap: 7px }
   .metrics dt { font-size: 12px }
-  .step-body span, .p2-plans p, .p2-plans li { font-size: 14px }
+  .step-body > span, .p2-plans p, .p2-plans li { font-size: 14px }
   .p2-plans article { padding-inline: 17px }
   .plan-title > span { font-size: 11px; padding: 5px 7px }
   .footer { grid-template-columns: 1fr 1fr; gap: 14px; padding-block: 24px }
@@ -572,7 +578,7 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-character-speech { padding: 22px 24px }
   .p2-character-speech h2 { font-size: 28px }
   .p2-character-speech p { font-size: 15px }
-  .section { padding-block: 58px }
+  .section, #quem-somos { padding-block: 58px }
   .flow-grid { grid-template-columns: minmax(0,1fr) }
   .p2-flow-cards { gap: 10px; grid-auto-rows: auto }
   .p2-flow-cards button { padding: 16px 21px; align-items: center }
@@ -611,7 +617,7 @@ dt { font-size: 13px; font-weight: 700 }
   h1 { font-size: clamp(36px,11.35vw,60px); margin-block: 13px 21px }
   .scroll-hint, .motion-switch { width: 38px; height: 38px; bottom: 17px }
   .scroll-hint { left: calc(50% - 19px) }
-  .section { padding-block: 46px }
+  .section, #quem-somos { padding-block: 46px }
   #planos { padding-top: 62px }
   .p2-character-panel { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 28px; margin-bottom: 22px }
   .p2-character-speech { padding: 24px; width: 100%; text-align: center; border-radius: 21px }
@@ -648,10 +654,8 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-feature-grid p { margin: 0; grid-column: 2 }
   .tile { margin: 0; width: 41px; height: 41px; grid-row: span 2; border-radius: 12px }
   .tile .icon { width: 23px; height: 23px }
-  .p2-flow-cards button { padding: 15px; gap: 12px }
+  .p2-flow-cards button { padding: 15px; gap: 12px; align-items: flex-start }
   .p2-flow-cards .icon { display: none }
-  .p2-flow-cards button:not([aria-selected=true]) .step-body span { display: none }
-  .p2-flow-cards button[aria-selected=true] { align-items: flex-start }
   .step-body strong { font-size: 17px }
   .step { width: 32px; height: 32px; font-size: 14px }
   .preview { border-width: 4px; border-radius: 19px; min-height: 376px }
