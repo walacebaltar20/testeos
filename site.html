@@ -459,6 +459,21 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
 .p2-heading .p2-section-guide{margin-top:0}
 @media(max-width:520px){.p2-section-guide{padding:8px 10px;gap:9px}.p2-section-guide svg{width:54px;height:54px}.p2-section-guide span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.p2-section-guide svg{animation:none}}
+</style><style id="pontoos-mascot-motion">
+.p2-mascot{transform-origin:50% 85%;animation:p2botfloat 3.4s ease-in-out infinite}
+.p2-mascot svg{animation:p2bot-tilt 5.5s ease-in-out infinite;transform-origin:50% 75%}
+#funcionalidades .p2-section-guide svg{animation:p2-nico 3.2s ease-in-out infinite;transform-origin:50% 80%}
+#fluxo .p2-section-guide svg{animation:p2-tuca 3.8s ease-in-out infinite;transform-origin:50% 85%}
+#planos .p2-section-guide svg{animation:p2-cifrao 4.2s ease-in-out infinite;transform-origin:50% 50%}
+#quem-somos .p2-section-guide svg{animation:p2-lumi 3.1s ease-in-out infinite;transform-origin:50% 55%}
+.p2-section-guide{transition:transform .25s ease,box-shadow .25s ease}
+.p2-section-guide:hover{transform:translateY(-3px);box-shadow:0 12px 28px #061a3326}
+@keyframes p2bot-tilt{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}
+@keyframes p2-nico{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes p2-tuca{0%,100%{transform:translateY(0) rotate(1deg)}30%{transform:translateY(-4px) rotate(-5deg)}65%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes p2-cifrao{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(-6px) rotate(5deg) scale(1.06)}}
+@keyframes p2-lumi{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.09)}}
+@media(prefers-reduced-motion:reduce){.p2-mascot,.p2-mascot svg,.p2-section-guide svg{animation:none!important}.p2-section-guide,.p2-section-guide:hover{transition:none;transform:none}}
 </style></head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Funcionalidades</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Testar grátis</a></header>
 <main class="p2">
