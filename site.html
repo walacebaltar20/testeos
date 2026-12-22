@@ -1218,6 +1218,87 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
  #funcionalidades .p2-feature-grid>article{min-height:0!important}
 }
 </style>
+
+<style id="pontoos-readable-type-and-nico-above-grid">
+/* Aumenta a leitura dos textos em toda a landing page */
+.p2{font-size:16px!important}
+.p2 p{font-size:15px!important;line-height:1.65!important}
+.p2 li{font-size:15px!important;line-height:1.6!important}
+.p2 small,.p2 .p2-eyebrow{font-size:12px!important}
+.p2 h1{font-size:clamp(36px,4.4vw,54px)!important;line-height:1.12!important}
+.p2 h2{font-size:clamp(25px,2.8vw,34px)!important;line-height:1.2!important}
+.p2 h3{font-size:19px!important;line-height:1.3!important}
+.p2 .p2-header nav a,.p2 .p2-header-actions a{font-size:14px!important}
+.p2 .p2-feature-grid>article h3{font-size:19px!important}
+.p2 .p2-feature-grid>article p{font-size:15px!important;line-height:1.65!important}
+.p2 .p2-flow-cards>article,.p2 .p2-plans>article{font-size:15px!important}
+.p2 .p2-character-speech small{font-size:11px!important}
+.p2 .p2-character-speech h2{font-size:clamp(26px,2.8vw,34px)!important}
+.p2 .p2-character-speech p{font-size:15px!important;line-height:1.65!important}
+/* Nico e diálogo ficam em uma faixa própria, acima da grade, sem sobreposição */
+#funcionalidades .p2-wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#funcionalidades .p2-heading{
+ display:block!important;position:static!important;inset:auto!important;
+ order:0!important;flex:0 0 auto!important;width:100%!important;height:auto!important;
+ min-height:0!important;margin:0 0 30px!important;padding:0!important;
+ overflow:visible!important;clear:both!important;z-index:auto!important;
+}
+#funcionalidades .p2-heading>.p2-character-panel{
+ display:grid!important;position:static!important;inset:auto!important;
+ float:none!important;clear:both!important;order:0!important;
+ grid-template-columns:180px minmax(0,1fr)!important;
+ align-items:center!important;gap:24px!important;
+ width:100%!important;max-width:940px!important;height:auto!important;
+ min-height:190px!important;margin:0 auto!important;padding:0!important;
+ overflow:visible!important;transform:none!important;
+}
+#funcionalidades .p2-character-panel>img{
+ width:180px!important;height:205px!important;max-width:180px!important;
+ object-fit:contain!important;position:static!important;transform:none!important;
+}
+#funcionalidades .p2-character-panel .p2-character-speech{
+ width:100%!important;max-width:700px!important;padding:21px 25px!important;
+}
+#funcionalidades .p2-feature-grid{
+ display:grid!important;position:static!important;inset:auto!important;
+ order:1!important;flex:0 0 auto!important;clear:both!important;
+ float:none!important;transform:none!important;
+ width:100%!important;margin:0 auto!important;padding:0!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:20px!important;align-items:stretch!important;
+}
+#funcionalidades .p2-feature-grid>article{
+ position:static!important;inset:auto!important;float:none!important;
+ transform:none!important;margin:0!important;height:auto!important;
+ min-height:220px!important;padding:24px!important;
+}
+@media(max-width:760px){
+ .p2 p,.p2 li{font-size:14px!important}
+ .p2 h3{font-size:18px!important}
+ #funcionalidades .p2-heading{margin-bottom:24px!important}
+ #funcionalidades .p2-heading>.p2-character-panel{
+  grid-template-columns:125px minmax(0,1fr)!important;gap:14px!important;min-height:145px!important
+ }
+ #funcionalidades .p2-character-panel>img{width:125px!important;height:155px!important;max-width:125px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech{padding:15px 17px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech h2{font-size:23px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech p{font-size:13px!important}
+ #funcionalidades .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+ #funcionalidades .p2-feature-grid>article{min-height:190px!important;padding:18px!important}
+}
+@media(max-width:480px){
+ .p2 p,.p2 li{font-size:14px!important}
+ .p2 h1{font-size:34px!important}
+ .p2 h2{font-size:25px!important}
+ #funcionalidades .p2-heading>.p2-character-panel{grid-template-columns:92px minmax(0,1fr)!important;gap:10px!important}
+ #funcionalidades .p2-character-panel>img{width:92px!important;height:120px!important;max-width:92px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech{padding:12px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech h2{font-size:19px!important}
+ #funcionalidades .p2-character-panel .p2-character-speech p{font-size:12px!important}
+ #funcionalidades .p2-feature-grid{grid-template-columns:1fr!important}
+ #funcionalidades .p2-feature-grid>article{min-height:0!important}
+}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
