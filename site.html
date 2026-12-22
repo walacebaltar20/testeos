@@ -89,6 +89,32 @@ main>.section{display:block;position:relative;z-index:auto;top:auto;left:auto;ri
 .feature-icon{box-shadow:0 6px 15px #3478f61a}
 @media(max-width:520px){.product-window{transform:none}.product-window-top{padding:0 10px;gap:7px}.preview-live{font-size:7px}.product-window-body{padding:12px;min-height:220px}.preview-stats{gap:5px}.preview-stats>div{padding:8px 6px}.preview-stats small{font-size:8px}.preview-stats b{font-size:16px}.preview-list>div{padding:9px 8px}}
 
+
+/* Alinha os painéis dos mascotes exatamente à largura do conteúdo textual da seção */
+.p2-section .p2-heading,
+.p2-flow .p2-heading,
+.p2-pricing .p2-heading,
+.p2-about-copy{
+  width:100%!important;
+  max-width:940px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.p2-section .p2-heading>.p2-character-panel,
+.p2-flow .p2-heading>.p2-character-panel,
+.p2-pricing .p2-heading>.p2-character-panel,
+.p2-about-copy>.p2-character-panel{
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+@media(max-width:650px){
+  .p2-section .p2-heading,.p2-flow .p2-heading,.p2-pricing .p2-heading,.p2-about-copy{
+    width:100%!important;max-width:100%!important;
+  }
+}
+
 </style><style>/* Layout totalmente vertical: cada bloco aparece em sequência na rolagem */
 
 /* Layout totalmente vertical: cada bloco aparece em sequência na rolagem */
