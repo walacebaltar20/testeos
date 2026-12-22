@@ -220,7 +220,7 @@
         // Começa com metade do personagem à vista. Só uma saída completa
         // permite outra entrada, evitando repetições em pequenas rolagens.
         if (visible<=0 && player.entered) {
-          if (player.time<player.total) player.draw(0);
+          player.draw(0);
           player.entered = false;
           player.time = 0;
           player.last = null;
@@ -237,6 +237,7 @@
       player.time = Math.min(player.total,player.time+delta);
       player.draw(player.time);
       if (player.time<player.total) active = true;
+      else player.last = null;
     }
     if (active) schedule();
   }
