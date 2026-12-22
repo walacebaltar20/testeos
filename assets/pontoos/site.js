@@ -78,7 +78,7 @@
           continue;
         }
         if (target.dataset.entrance !== 'waiting') continue;
-        if (document.documentElement.classList.contains('still') ||
+        if (boundingClientRect.bottom <= 0 || document.documentElement.classList.contains('still') ||
             document.body.classList.contains('p2-editing') || target.matches(':focus-within')) {
           delete target.dataset.entrance;
           continue;
@@ -87,9 +87,13 @@
         const group = target.parentElement;
         const index = groups.get(group) || 0;
         groups.set(group, index+1);
-        target.style.setProperty('--stagger', Math.min(index,4)*70+'ms');
+        target.style.setProperty('--stagger', index*55+'ms');
         target.dataset.entrance = 'entering';
       }
+    }, {
+      // Inclui o trecho acima da tela para reconhecer também os blocos
+      // ultrapassados de uma só vez ao navegar pelos links do menu.
+      rootMargin: document.documentElement.scrollHeight+'px 0px 0px 0px'
     });
     targets.forEach(el=>reveal.observe(el));
     function clearEntrance(event) {
