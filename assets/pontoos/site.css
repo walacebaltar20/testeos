@@ -292,7 +292,7 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 .cash { right: 12%; bottom: 17%; --turn: -12deg; --light: #ffe782; --deep: #ff9e0e; --shade: #db7402; border-radius: 50%; width: 12%; animation-delay: -4s }
 .cash .icon { stroke-width: 3.1 }
 @keyframes drift { from { transform: translateY(-4px) rotate(var(--turn)) } to { transform: translateY(6px) rotate(calc(var(--turn) + 5deg)) } }
-.still .satellite { animation: none }
+.still .satellite { animation-play-state: paused }
 
 /* Guias e grades da página */
 .section {
@@ -690,6 +690,28 @@ dt { font-size: 13px; font-weight: 700 }
 @media(max-height: 700px) and (min-width: 801px) {
   .hero { padding-block: 24px 68px }
   .scroll-hint, .motion-switch { bottom: 14px }
+}
+/* A posição na grade não muda durante a entrada. A propriedade translate
+   deixa o transform de cada cartão livre para o hover e o editor visual. */
+@keyframes section-enter {
+  0% { opacity: 0; translate: var(--arrival, 0 24px) }
+  72% { opacity: 1 }
+  100% { opacity: 1; translate: 0 0 }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not(.still) body:not(.p2-editing) [data-entrance="waiting"]:not(:focus-within) {
+    opacity: 0;
+    translate: var(--arrival, 0 24px);
+  }
+  html:not(.still) body:not(.p2-editing) [data-entrance="entering"]:not(:focus-within) {
+    animation: section-enter .72s cubic-bezier(.22,.75,.22,1) var(--stagger, 0ms) backwards;
+  }
+  .section .stage { --arrival: -20px 16px }
+  .p2-character-speech, .preview { --arrival: 18px 16px }
+  .payment-note, .footer { --arrival: 0 14px }
+}
+@media(max-width: 800px) {
+  .section [data-entrance] { --arrival: 0 16px }
 }
 @media(prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }

@@ -58,6 +58,51 @@
   addEventListener('load',update);
   update();
 
+  // Só preparamos elementos que estão inteiramente abaixo da janela. Assim
+  // a volta para cima e a abertura direta de uma seção mantêm o texto visível.
+  if ('IntersectionObserver' in window) {
+    const targets = document.querySelectorAll([
+      '.section .stage', '.p2-character-speech', '.p2-feature-grid article',
+      '.p2-flow-cards button', '.preview', '.p2-plans article',
+      '.payment-note', '.banner', 'footer .footer'
+    ].join(','));
+    const reveal = new IntersectionObserver(entries=>{
+      const groups = new Map();
+      for (const {target, isIntersecting, boundingClientRect, rootBounds} of entries) {
+        if (!isIntersecting) {
+          if (boundingClientRect.top >= (rootBounds?.bottom ?? innerHeight)) {
+            target.dataset.entrance = 'waiting';
+          } else {
+            delete target.dataset.entrance;
+          }
+          continue;
+        }
+        if (target.dataset.entrance !== 'waiting') continue;
+        if (document.documentElement.classList.contains('still') ||
+            document.body.classList.contains('p2-editing') || target.matches(':focus-within')) {
+          delete target.dataset.entrance;
+          continue;
+        }
+        // Apenas os itens que chegam juntos recebem um intervalo em sequência.
+        const group = target.parentElement;
+        const index = groups.get(group) || 0;
+        groups.set(group, index+1);
+        target.style.setProperty('--stagger', Math.min(index,4)*70+'ms');
+        target.dataset.entrance = 'entering';
+      }
+    });
+    targets.forEach(el=>reveal.observe(el));
+    function clearEntrance(event) {
+      const el = event.target;
+      if (event.animationName==='section-enter' && el.dataset.entrance==='entering') {
+        delete el.dataset.entrance;
+        el.style.removeProperty('--stagger');
+      }
+    }
+    document.addEventListener('animationend',clearEntrance);
+    document.addEventListener('animationcancel',clearEntrance);
+  }
+
   const steps = [...document.querySelectorAll('[role=tab]')];
   function select(tab) {
     steps.forEach(item=>{

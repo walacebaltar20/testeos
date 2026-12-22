@@ -10,7 +10,6 @@
   const control = document.querySelector('.motion-switch');
   let paused = false;
   try { paused = localStorage.getItem('pontoos-pausar') === 'sim'; } catch {}
-  const stopped = () => paused || reduced.matches || document.hidden;
   const glow = (x,y,r,fill='#ffcd52') =>
     `<path fill="${fill}" transform="translate(${x} ${y}) scale(${r/20})" d="M0-22Q3-3 20 0Q3 3 0 22Q-3 3-20 0Q-3-3 0-22"/>`;
   const lines = (x,y,angle,scale=1) =>
@@ -106,11 +105,19 @@
 
   // Os gestos vão do ombro à mão. O corpo mantém o apoio no chão enquanto
   // olhos, mãos e acessórios seguem ritmos próprios.
-  function gesture(button) {
+  function createLoop(button) {
     const name = button.dataset.character;
+    const tracks = new Map();
+    let gestureEnd = 0;
     const track = (part,frames,duration,delay=0,easing='ease-in-out') => {
       button.querySelectorAll(`[data-joint="${part}"]`).forEach(el => {
-        el.animate(frames,{duration,delay,easing,fill:'none'});
+        gestureEnd = Math.max(gestureEnd,delay+duration);
+        if (!tracks.has(el)) tracks.set(el,[]);
+        const sequence = tracks.get(el);
+        frames.forEach((frame,i)=>{
+          const t = frame.offset ?? i/(frames.length-1);
+          sequence.push({easing,...frame,offset:delay + t*duration});
+        });
       });
     };
     const swing = (part,angles,duration,delay) => track(part,angles.map(a=>({
@@ -165,57 +172,77 @@
     }
     pop('spark',name==='cifrao'?330:710);
     pop('rays',505);
+
+    // O ciclo inteiro, inclusive o repouso, tem a mesma duração para todas
+    // as peças. Assim, as duas piscadas do Nico continuam no tempo dos braços.
+    const period = gestureEnd + 1750;
+    const animations = [];
+    for (const [joint,frames] of tracks) {
+      frames.forEach(frame=>frame.offset /= period);
+      if (frames[0].offset>0) frames.unshift({...frames[0],offset:0});
+      frames.push({...frames[frames.length-1],offset:1});
+      animations.push(joint.animate(frames,{duration:period,iterations:Infinity}));
+    }
+    return {animations,period,gestureEnd};
   }
 
   const players = new Map();
-  function cancel(button) {
+  function sync(button,interactive=false) {
     const player = players.get(button);
-    clearTimeout(player.timer);
-    player.timer = 0;
-    button.querySelectorAll('[data-joint]').forEach(node => node.getAnimations().forEach(a=>a.cancel()));
-  }
-  function play(button,repeat=false) {
-    const player = players.get(button);
-    if (stopped() || !player.ready || document.body.classList.contains('p2-editing')) return;
-    if (repeat && player.timer && performance.now()-player.last < 2000) return;
-    cancel(button);
-    player.last = performance.now();
-    gesture(button);
-    if (player.visible) player.timer = setTimeout(()=>play(button),7800+Math.random()*2600);
+    if (!player.ready) return;
+    if (!player.visible || reduced.matches) {
+      player.loop?.animations.forEach(a=>a.cancel());
+      player.loop = null;
+      return;
+    }
+    if (paused || document.hidden || document.body.classList.contains('p2-editing')) {
+      player.loop?.animations.forEach(a=>a.pause());
+      return;
+    }
+    if (!player.loop) {
+      player.loop = createLoop(button);
+      return;
+    }
+    const {animations,period,gestureEnd} = player.loop;
+    // Um toque durante a pausa antecipa o próximo gesto sem cortar o atual.
+    const restart = interactive && animations[0].currentTime % period >= gestureEnd;
+    animations.forEach(a=>{
+      if (restart) a.currentTime=0;
+      if (a.playState==='paused') a.play();
+    });
   }
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
-    entries.forEach(({target,intersectionRatio})=>{
+    entries.forEach(({target,intersectionRatio,isIntersecting})=>{
       const player = players.get(target);
-      player.visible = intersectionRatio >= .35;
-      if (player.visible) play(target,true);
-      else cancel(target);
+      // Deixe terminar o gesto durante a saída. Fora da tela, não há animações.
+      player.visible = isIntersecting && (player.visible || intersectionRatio >= .35);
+      sync(target);
     });
   },{threshold:[0,.35]}) : null;
 
   document.querySelectorAll('button[data-character]').forEach(button=>{
-    const player = {last:-Infinity,visible:!observer,ready:false};
+    const player = {loop:null,visible:!observer,ready:false};
     players.set(button,player);
     const img = button.querySelector('img');
     const ready = () => {
       if (player.ready || !img.naturalWidth) return;
       player.ready = !!assemble(button);
       if (observer) observer.observe(button);
-      else play(button);
+      else sync(button);
     };
     if(img.complete) ready();
     else img.addEventListener('load',ready,{once:true});
-    button.addEventListener('pointerenter',e=>{if(fine.matches && e.pointerType==='mouse')play(button,true)});
-    button.addEventListener('click',()=>play(button));
+    button.addEventListener('pointerenter',e=>{if(fine.matches && e.pointerType==='mouse')sync(button,true)});
+    button.addEventListener('click',()=>sync(button,true));
   });
   function refresh() {
     document.documentElement.classList.toggle('still',paused||reduced.matches);
     control.hidden = reduced.matches;
     control.setAttribute('aria-label',paused?'Ativar animações':'Pausar animações');
     control.title = control.getAttribute('aria-label');
-    for (const [button,player] of players) {
+    for (const button of players.keys()) {
       button.disabled = reduced.matches || paused;
-      cancel(button);
-      if (!stopped() && player.visible) play(button);
+      sync(button);
     }
   }
   control.addEventListener('click',()=>{
@@ -225,5 +252,6 @@
   });
   document.addEventListener('visibilitychange',refresh);
   reduced.addEventListener('change',refresh);
+  new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});
   refresh();
 })();
