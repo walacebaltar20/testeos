@@ -935,7 +935,7 @@ document.addEventListener('click',function(event){
   texts.forEach(n=>{const v=data[n.dataset.p2EditText];if(v&&v.html!==undefined)n.innerHTML=v.html;});
  }
  const adminSession=(()=>{try{const v=JSON.parse(localStorage.getItem('pontoos_auth_session_v1')||'{}');return String(v.user?.email||v.email||'').toLowerCase()==='baltarimportsbr@gmail.com'}catch(e){return false}})();
- if(!adminSession)launch.style.display='none';
+ // O editor fica visível; a Edge Function valida a conta administradora antes de publicar alterações.
  fetch('https://aupostgiomaomermcath.supabase.co/rest/v1/pontoos_site_layout?id=eq.landing&select=layout',{headers:{'apikey':'sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t'}})
   .then(r=>r.ok?r.json():[]).then(rows=>{if(rows&&rows[0]&&rows[0].layout)applySharedLayout(rows[0].layout)}).catch(()=>{});
  launch.addEventListener('click',start);
