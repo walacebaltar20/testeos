@@ -362,6 +362,59 @@ body.p2-scroll-enabled [data-p2-reveal].p2-visible{opacity:1;transform:translate
 .p2-header nav a{transition:color .2s,border-color .2s}.p2-header nav a.p2-nav-active{color:#176de0;border-bottom:2px solid #176de0}
 @media(prefers-reduced-motion:reduce){body.p2-scroll-enabled [data-p2-reveal]{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
+<style id="pontoos-dark-blue-alignment-fix">
+/* Paleta azul-marinho consistente e navegação alinhada */
+:root{--p2-deep:#061329;--p2-navy:#0a1d3a;--p2-panel:#10294d;--p2-panel-2:#132f56;--p2-blue:#3985ff;--p2-cyan:#69d5ff;--p2-text:#edf5ff;--p2-muted:#b2c5df;--p2-border:#29466b}
+html{background:var(--p2-deep);scroll-padding-top:82px}
+body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
+.p2-header{position:relative;z-index:20;width:min(1200px,calc(100% - 48px));max-width:1200px;height:76px;margin:0 auto;padding:0;display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);align-items:center;column-gap:24px}
+.p2-logo{grid-column:1;justify-self:start;color:#f4f8ff;font-size:25px;white-space:nowrap}
+.p2-logo span{color:var(--p2-cyan)}
+.p2-header nav{grid-column:2;justify-self:center;display:flex!important;align-items:center;justify-content:center;gap:clamp(14px,2.1vw,30px);height:100%;margin:0;padding:0;white-space:nowrap;color:#d0def0;font-size:13px}
+.p2-header nav a,.p2-header nav a:first-child{height:100%;display:inline-flex;align-items:center;padding:0 2px!important;border:0;border-bottom:2px solid transparent!important;color:#d0def0!important;transition:color .2s,border-color .2s}
+.p2-header nav a:hover,.p2-header nav a.p2-nav-active{color:#fff!important;border-bottom-color:var(--p2-cyan)!important}
+.p2-login{grid-column:3;justify-self:end;white-space:nowrap;background:linear-gradient(120deg,#2879ef,#1555bf);color:white;padding:11px 20px;border-radius:24px;font-size:12px;font-weight:850;box-shadow:0 7px 20px #00112d66}
+.p2-hero{background:radial-gradient(ellipse at 82% 15%,#174b83 0,transparent 38%),linear-gradient(120deg,#07152c,#0d2749 62%,#0a1b36)!important;color:var(--p2-text)!important}
+.p2-hero:after{background:#174477!important;opacity:.24!important}
+.p2-copy h1{color:#f3f7ff!important}.p2-copy h1 em{color:var(--p2-cyan)!important}
+.p2-copy>p,.p2-proof{color:#c2d2e7!important}
+.p2-tag{color:#8bdfff!important}
+.p2-outline{background:#ffffff0b!important;border-color:#6685ad!important;color:#eaf4ff!important}
+.p2-strip{background:#0b1d38!important;border-color:#294466!important}
+.p2-strip .p2-wrap,.p2-strip span{color:#c0d0e5!important}.p2-strip b{color:#f1f6ff!important}.p2-strip .p2-wrap>div{color:#c5d8f0!important}.p2-strip i{color:#78d7ff!important}
+.p2-section,.p2-benefit-band,.p2-pricing{background:#08172e!important}
+.p2-flow{background:#0c203d!important}
+.p2-heading h2,.p2-benefit-copy h2{color:#f0f6ff!important}
+.p2-heading p,.p2-benefit-copy li{color:#b7c9e0!important}
+.p2-heading>span,.p2-benefit-copy>span{background:#17385f!important;color:#8bdcff!important}
+.p2-feature-grid article{background:linear-gradient(145deg,#11294b,#0c1f3c)!important;border-color:#294568!important;box-shadow:0 9px 25px #0002!important}
+.p2-feature-grid article>i{background:#193d68!important;color:#83d9ff!important}
+.p2-feature-grid h3{color:#f0f6ff!important}.p2-feature-grid p{color:#b4c7df!important}
+.p2-work-visual{background:linear-gradient(145deg,#12345c,#0d2342)!important}
+.p2-work-window{background:#f8fbff!important}
+.p2-floating-note{background:#eaf3ff!important;color:#16365e!important}
+.p2-flow-cards article{background:linear-gradient(145deg,#11294b,#0d203c)!important;border-color:#294568!important}
+.p2-flow-cards h3{color:#f1f6ff!important}.p2-flow-cards p{color:#b4c7df!important}
+.p2-flow-cards article>b{color:#7dd8ff!important}
+.p2-plans article{background:linear-gradient(145deg,#11294b,#0d203c)!important;border-color:#294568!important}
+.p2-plans article.p2-featured{border-color:#4a9aff!important;box-shadow:0 12px 32px #00112d66!important}
+.p2-plans h3{color:#f3f7ff!important}.p2-plans article>p,.p2-plans ul{color:#b7c9df!important}
+.p2-plans small{color:#83d7ff!important}.p2-plans article>a{border-color:#47668e!important;color:#d8eaff!important}
+.p2-featured label{background:#1b4779!important;color:#a5e5ff!important}
+.p2-note{color:#a8bbd4!important}
+.p2-final{background:linear-gradient(105deg,#071a35,#104b89 60%,#1269c8)!important}
+#p2-scroll-progress{background:#142b4b!important}
+#p2-scroll-progress span{background:linear-gradient(90deg,#2879ef,#70ddff)!important}
+@media(max-width:760px){
+ .p2-header{width:calc(100% - 30px);height:auto;min-height:64px;padding:10px 0 8px;grid-template-columns:1fr auto;grid-template-rows:38px 38px;column-gap:12px;row-gap:7px}
+ .p2-logo{grid-column:1;grid-row:1;font-size:22px}
+ .p2-login{grid-column:2;grid-row:1;padding:9px 14px}
+ .p2-header nav{grid-column:1 / -1;grid-row:2;justify-self:stretch;width:100%;height:38px;display:flex!important;justify-content:flex-start;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap}
+ .p2-header nav::-webkit-scrollbar{display:none}
+ .p2-header nav a,.p2-header nav a:first-child{height:35px;flex:0 0 auto;padding:0 13px!important;font-size:11px}
+}
+@media(max-width:390px){.p2-header nav a,.p2-header nav a:first-child{padding:0 10px!important;font-size:10px}.p2-login{font-size:11px;padding:8px 12px}}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Funcionalidades</a><a href="#beneficios">Benefícios</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a></nav><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Testar grátis</a></header>
 <main class="p2">
