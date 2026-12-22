@@ -842,7 +842,32 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
 @media(max-width:520px){
  #funcionalidades .p2-heading,#fluxo .p2-heading{width:calc(100% - 30px)!important;max-width:none!important}
 }
-</style></head><body><div id="page-slide-transition" aria-hidden="true"></div>
+</style><style id="pontoos-all-character-panels-same-width">
+/* Padroniza todos os retângulos dos mascotes: mesma largura, alinhamento e caixa */
+.p2-section .p2-heading,
+.p2-flow .p2-heading,
+.p2-pricing .p2-heading,
+.p2-about-copy,
+.p2-about-copy>.p2-character-panel,
+.p2-section .p2-heading>.p2-character-panel,
+.p2-flow .p2-heading>.p2-character-panel,
+.p2-pricing .p2-heading>.p2-character-panel{
+  width:min(100%,900px)!important;max-width:900px!important;
+  margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;
+}
+.p2-character-panel{width:100%!important;max-width:900px!important;min-width:0!important;box-sizing:border-box!important}
+.p2-about-grid{width:100%!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
+@media(max-width:650px){
+  .p2-section .p2-heading,.p2-flow .p2-heading,.p2-pricing .p2-heading,
+  .p2-about-copy,.p2-about-copy>.p2-character-panel,
+  .p2-section .p2-heading>.p2-character-panel,
+  .p2-flow .p2-heading>.p2-character-panel,
+  .p2-pricing .p2-heading>.p2-character-panel,.p2-character-panel,.p2-about-grid{
+    width:100%!important;max-width:100%!important;
+  }
+}
+</style>
+</head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
 <section class="p2-hero" id="inicio"><div class="p2-wrap p2-hero-grid"><div class="p2-copy"><span class="p2-tag"><i></i> GESTÃO FEITA PARA ASSISTÊNCIAS TÉCNICAS</span><h1>Sua assistência mais organizada, <em>produtiva e no controle.</em></h1><p>Gerencie ordens de serviço, clientes, técnicos, estoque e financeiro em um só lugar. Menos tarefas espalhadas, mais clareza para cuidar do seu negócio.</p><div class="p2-actions"><a class="p2-btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login"><span>Comece agora gratuitamente</span><b>→</b></a><a class="p2-outline" href="#funcionalidades">Conheça o sistema</a></div><div class="p2-proof"><span>✓ 7 dias grátis</span><span>✓ Acesso pela internet</span><span>✓ Dados na nuvem</span></div></div><div class="p2-device-mock"><div class="p2-device-sidebar"><b>▥ PontoOS</b><span class="active">▦ Visão geral</span><span>▤ Ordens de serviço</span><span>♙ Clientes</span><span>⚙ Técnicos</span><span>▧ Estoque</span><span>R$ Financeiro</span></div><div class="p2-device-main"><div class="p2-device-top"><b>Painel da assistência</b><span>● Visão geral</span></div><div class="p2-device-kpis"><article><small>Ordens abertas</small><b>24</b><i>Em acompanhamento</i></article><article><small>Em andamento</small><b>08</b><i>Com a equipe</i></article><article><small>Concluídas</small><b>16</b><i>Prontas para entrega</i></article></div><div class="p2-device-title"><b>Ordens recentes</b><small>EXEMPLO ILUSTRATIVO</small></div><div class="p2-device-row"><b>#1048 · Smartphone</b><span>Em análise</span></div><div class="p2-device-row"><b>#1047 · Notebook</b><span class="ok">Em serviço</span></div><div class="p2-device-row"><b>#1046 · Tablet</b><span class="done">Pronta</span></div><div class="p2-device-bottom"><span>Organização para sua rotina</span><b>PontoOS</b></div></div></div></div></section>
