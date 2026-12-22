@@ -624,11 +624,36 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
   .p2-character-panel{width:100%!important;max-width:940px!important}
 }
 </style>
+<style id="pontoos-capabilities-strip-redesign">
+.p2-capabilities{padding:30px 0 32px!important;background:linear-gradient(180deg,#f7faff,#edf4fc)!important;border-top:1px solid #e8eff8!important;border-bottom:1px solid #e0eaf5!important}
+.p2-capabilities .p2-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:20px!important}
+.p2-cap-title{text-align:center;max-width:760px}
+.p2-cap-title>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#3479df}
+.p2-cap-title h2{font-size:clamp(20px,2.5vw,27px);line-height:1.2;letter-spacing:-.65px;color:#102b4b;margin:7px 0 0}
+.p2-cap-title h2 em{font-style:normal;color:#3479df}
+.p2-cap-items{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:940px}
+.p2-cap-item{display:flex;align-items:center;justify-content:center;gap:9px;min-height:66px;padding:10px 12px;background:#fff;border:1px solid #e0eaf5;border-radius:13px;box-shadow:0 5px 15px #18395c0a;color:#294563;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.p2-cap-item:hover{transform:translateY(-3px);border-color:#a9c9f4;box-shadow:0 10px 22px #18395c12}
+.p2-cap-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#eaf3ff,#dceaff);color:#2868d7}
+.p2-cap-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.p2-cap-item b{font-size:11px;font-weight:800;line-height:1.25}
+@media(max-width:760px){.p2-cap-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.p2-cap-item{flex-direction:column;gap:6px;text-align:center;min-height:82px;padding:10px 6px}.p2-cap-item b{font-size:10px}}
+@media(max-width:420px){.p2-cap-items{grid-template-columns:repeat(2,minmax(0,1fr))}.p2-cap-title h2{font-size:20px}}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Testar grátis</a></header>
 <main class="p2">
 <section class="p2-hero" id="inicio"><div class="p2-wrap p2-hero-grid"><div class="p2-copy"><span class="p2-tag"><i></i> GESTÃO FEITA PARA ASSISTÊNCIAS TÉCNICAS</span><h1>Sua assistência mais organizada, <em>produtiva e no controle.</em></h1><p>Gerencie ordens de serviço, clientes, técnicos, estoque e financeiro em um só lugar. Menos tarefas espalhadas, mais clareza para cuidar do seu negócio.</p><div class="p2-actions"><a class="p2-btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login"><span>Comece agora gratuitamente</span><b>→</b></a><a class="p2-outline" href="#funcionalidades">Conheça o sistema</a></div><div class="p2-proof"><span>✓ 7 dias grátis</span><span>✓ Acesso pela internet</span><span>✓ Dados na nuvem</span></div></div><div class="p2-device-mock"><div class="p2-device-sidebar"><b>▥ PontoOS</b><span class="active">▦ Visão geral</span><span>▤ Ordens de serviço</span><span>♙ Clientes</span><span>⚙ Técnicos</span><span>▧ Estoque</span><span>R$ Financeiro</span></div><div class="p2-device-main"><div class="p2-device-top"><b>Painel da assistência</b><span>● Visão geral</span></div><div class="p2-device-kpis"><article><small>Ordens abertas</small><b>24</b><i>Em acompanhamento</i></article><article><small>Em andamento</small><b>08</b><i>Com a equipe</i></article><article><small>Concluídas</small><b>16</b><i>Prontas para entrega</i></article></div><div class="p2-device-title"><b>Ordens recentes</b><small>EXEMPLO ILUSTRATIVO</small></div><div class="p2-device-row"><b>#1048 · Smartphone</b><span>Em análise</span></div><div class="p2-device-row"><b>#1047 · Notebook</b><span class="ok">Em serviço</span></div><div class="p2-device-row"><b>#1046 · Tablet</b><span class="done">Pronta</span></div><div class="p2-device-bottom"><span>Organização para sua rotina</span><b>PontoOS</b></div></div></div></div><div class="p2-mascot" aria-label="Mascote robô do PontoOS"><img src="pontoos.png" alt="Mascote PontoOS, robô branco e azul com notebook"><span>Seu parceiro de oficina!</span></div></section>
-<section class="p2-strip"><div class="p2-wrap"><b>Tudo o que sua assistência precisa</b><span> para funcionar melhor.</span><div><i>▤</i> OS <i>♙</i> Clientes <i>⚙</i> Técnicos <i>▧</i> Estoque <i>R$</i> Caixa</div></div></section>
+<section class="p2-strip p2-capabilities"><div class="p2-wrap">
+  <div class="p2-cap-title"><span>GESTÃO COMPLETA PARA SUA OFICINA</span><h2>Tudo o que sua assistência precisa <em>para funcionar melhor.</em></h2></div>
+  <div class="p2-cap-items">
+    <div class="p2-cap-item"><span class="p2-cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 3v15H4V3h3Z M8 3v6h8V3 M8 14h8 M8 18h5"/></svg></span><b>Ordens de serviço</b></div>
+    <div class="p2-cap-item"><span class="p2-cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2 M17 4a4 4 0 0 1 0 8 M18 15a6 6 0 0 1 4 6"/></svg></span><b>Clientes</b></div>
+    <div class="p2-cap-item"><span class="p2-cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.5-2.6 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.5 2.6-1.4 1.1a8 8 0 0 1 0 1.9Z"/></svg></span><b>Técnicos</b></div>
+    <div class="p2-cap-item"><span class="p2-cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 12 3l9 5v11H3V8Z M3 8l9 5 9-5 M12 13v6"/></svg></span><b>Estoque</b></div>
+    <div class="p2-cap-item"><span class="p2-cap-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20 M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span><b>Caixa e financeiro</b></div>
+  </div>
+</div></section>
 
 
 
