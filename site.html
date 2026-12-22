@@ -867,6 +867,70 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
   }
 }
 </style>
+<style id="pontoos-landing-spacing-alignment-system">
+/* Sistema único de alinhamento e espaçamento para os blocos da landing */
+:root{--p2-content-width:940px;--p2-card-gap:16px;--p2-card-radius:16px}
+.p2-section .p2-wrap,.p2-flow .p2-wrap,.p2-pricing .p2-wrap,.p2-about .p2-wrap,
+.p2-benefit-band .p2-wrap,.p2-capabilities .p2-wrap{
+  width:min(var(--p2-content-width),calc(100% - 40px))!important;
+  max-width:var(--p2-content-width)!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+.p2-section .p2-heading,.p2-flow .p2-heading,.p2-pricing .p2-heading{
+  width:100%!important;max-width:100%!important;
+  margin:0 auto 24px!important;box-sizing:border-box!important;
+}
+.p2-section .p2-heading>.p2-character-panel,
+.p2-flow .p2-heading>.p2-character-panel,
+.p2-pricing .p2-heading>.p2-character-panel,
+.p2-about-copy>.p2-character-panel{
+  width:100%!important;max-width:100%!important;
+  margin:0 auto!important;box-sizing:border-box!important;
+}
+.p2-feature-grid,.p2-flow-cards,.p2-plans{
+  width:100%!important;max-width:100%!important;
+  margin-left:auto!important;margin-right:auto!important;
+  gap:var(--p2-card-gap)!important;align-items:stretch!important;
+  box-sizing:border-box!important;
+}
+.p2-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.p2-flow-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.p2-plans{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.p2-feature-grid>article,.p2-flow-cards>article,.p2-plans>article{
+  width:100%!important;min-width:0!important;height:100%!important;
+  box-sizing:border-box!important;border-radius:var(--p2-card-radius)!important;
+}
+.p2-feature-grid>article{min-height:190px!important;padding:18px!important}
+.p2-flow-cards>article{min-height:160px!important;padding:19px!important}
+.p2-plans>article{min-height:260px!important;padding:21px!important;display:flex!important;flex-direction:column!important}
+.p2-plans>article ul{flex:1}
+.p2-about-grid,.p2-about-copy{width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
+.p2-about-copy>.p2-about-link{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:16px auto 0!important}
+.p2-benefit-layout{gap:var(--p2-card-gap)!important}
+.p2-benefit-layout>*{min-width:0!important;box-sizing:border-box!important}
+.p2-capabilities .p2-cap-items{width:100%!important;max-width:100%!important;gap:var(--p2-card-gap)!important}
+.p2-capabilities .p2-cap-item{min-width:0!important;box-sizing:border-box!important}
+.p2-final .p2-wrap{width:min(var(--p2-content-width),calc(100% - 40px))!important;max-width:var(--p2-content-width)!important;margin:0 auto!important}
+@media(max-width:850px){
+  .p2-section .p2-wrap,.p2-flow .p2-wrap,.p2-pricing .p2-wrap,.p2-about .p2-wrap,
+  .p2-benefit-band .p2-wrap,.p2-capabilities .p2-wrap{width:calc(100% - 36px)!important}
+  .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .p2-flow-cards,.p2-plans{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .p2-feature-grid>article{min-height:175px!important}
+}
+@media(max-width:620px){
+  :root{--p2-card-gap:12px;--p2-card-radius:14px}
+  .p2-section .p2-wrap,.p2-flow .p2-wrap,.p2-pricing .p2-wrap,.p2-about .p2-wrap,
+  .p2-benefit-band .p2-wrap,.p2-capabilities .p2-wrap{width:calc(100% - 30px)!important}
+  .p2-section .p2-heading,.p2-flow .p2-heading,.p2-pricing .p2-heading{margin-bottom:18px!important}
+  .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .p2-flow-cards,.p2-plans{grid-template-columns:1fr!important}
+  .p2-feature-grid>article,.p2-flow-cards>article,.p2-plans>article{
+    min-height:0!important;height:auto!important;padding:15px!important
+  }
+  .p2-plans>article ul{flex:initial}
+}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
