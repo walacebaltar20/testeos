@@ -1340,6 +1340,94 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
 </style>
 
 
+
+<style id="pontoos-global-alignment-wide-cards">
+/* Alinhamento global e cards mais largos, preservando a paleta original */
+.p2{--p2-layout-width:1160px;--p2-layout-gap:20px}
+.p2 .p2-wrap{
+  width:min(var(--p2-layout-width),calc(100% - 48px))!important;
+  max-width:var(--p2-layout-width)!important;
+  margin-left:auto!important;margin-right:auto!important;
+  box-sizing:border-box!important
+}
+.p2-section,.p2-flow,.p2-pricing,.p2-about,.p2-final{
+  width:100%;box-sizing:border-box
+}
+.p2-section .p2-wrap,.p2-flow .p2-wrap,.p2-pricing .p2-wrap,.p2-about .p2-wrap{
+  display:flex;flex-direction:column;align-items:stretch;gap:var(--p2-layout-gap)
+}
+.p2 .p2-heading{
+  width:100%;max-width:100%;margin:0 auto!important;
+  display:flex;justify-content:center;align-items:center
+}
+.p2 .p2-section-guide.p2-character-panel{
+  width:100%;max-width:1040px!important;min-height:0!important;
+  margin:0 auto!important;box-sizing:border-box;
+  display:grid!important;grid-template-columns:170px minmax(0,1fr)!important;
+  align-items:center!important;justify-items:stretch!important;
+  gap:22px!important;position:relative;left:auto!important;top:auto!important;
+  transform:none!important
+}
+.p2 .p2-character-panel>img{
+  display:block;width:170px!important;height:185px!important;
+  max-width:100%;object-fit:contain;justify-self:center;align-self:center
+}
+.p2 .p2-character-panel>div{min-width:0;width:100%;display:flex;flex-direction:column;align-items:stretch}
+.p2 .p2-character-panel .p2-character-speech{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  box-sizing:border-box!important;margin:0!important;text-align:left!important
+}
+.p2 .p2-character-panel .p2-character-speech h2,
+.p2 .p2-character-panel .p2-character-speech p{max-width:none}
+.p2 .p2-feature-grid{
+  width:100%!important;max-width:none!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:1fr;align-items:stretch;align-content:stretch;
+  gap:var(--p2-layout-gap)!important;margin:0!important
+}
+.p2 .p2-feature-grid>article{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:100%;min-height:190px;box-sizing:border-box;margin:0!important;
+  position:relative;left:auto!important;top:auto!important;transform:none!important
+}
+.p2 .p2-flow-cards,.p2 .p2-plans{
+  width:100%!important;max-width:none!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:1fr;align-items:stretch;gap:var(--p2-layout-gap)!important;
+  margin:0!important
+}
+.p2 .p2-flow-cards>article,.p2 .p2-plans>article{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:100%;box-sizing:border-box;margin:0!important;
+  position:relative;left:auto!important;top:auto!important;transform:none!important
+}
+.p2 .p2-about-grid{
+  width:100%;max-width:none!important;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);
+  align-items:center;gap:var(--p2-layout-gap)
+}
+.p2 .p2-about-copy{min-width:0;width:100%}
+.p2 .p2-about-link{align-self:stretch;box-sizing:border-box}
+.p2 .p2-hero-grid{width:100%;max-width:none;align-items:center}
+@media(max-width:900px){
+ .p2{--p2-layout-gap:16px}
+ .p2 .p2-wrap{width:min(100% - 36px,var(--p2-layout-width))!important}
+ .p2 .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .p2 .p2-flow-cards,.p2 .p2-plans{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .p2 .p2-section-guide.p2-character-panel{max-width:100%!important;grid-template-columns:140px minmax(0,1fr)!important;gap:16px!important}
+ .p2 .p2-character-panel>img{width:140px!important;height:160px!important}
+}
+@media(max-width:600px){
+ .p2 .p2-wrap{width:calc(100% - 28px)!important}
+ .p2 .p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .p2 .p2-flow-cards,.p2 .p2-plans{grid-template-columns:1fr!important;gap:14px!important}
+ .p2 .p2-section-guide.p2-character-panel{grid-template-columns:86px minmax(0,1fr)!important;gap:12px!important}
+ .p2 .p2-character-panel>img{width:86px!important;height:112px!important}
+ .p2 .p2-character-panel .p2-character-speech{padding:12px!important}
+ .p2 .p2-feature-grid>article{min-height:0;padding:14px!important}
+ .p2 .p2-about-grid{grid-template-columns:1fr;gap:16px}
+}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
