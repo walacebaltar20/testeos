@@ -906,8 +906,8 @@ document.addEventListener('click',function(event){
  let editing=false,selected=null,drag=null,saved={};
  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  const blocks=[];selectors.forEach(q=>document.querySelectorAll(q).forEach(el=>{if(!blocks.includes(el))blocks.push(el)}));
- blocks.forEach((el,i)=>{el.dataset.p2EditBlock='b'+i;const v=saved['b'+i];if(v&&typeof v==='object'){if(typeof v.html==='string')el.innerHTML=v.html;if(typeof v.transform==='string')el.style.transform=v.transform;if(typeof v.width==='string')el.style.width=v.width;if(typeof v.height==='string')el.style.height=v.height;if(typeof v.left==='string')el.style.left=v.left;}});
- const texts=[];blocks.forEach((el,i)=>el.querySelectorAll(textSelector).forEach((n,j)=>{if(!texts.includes(n)){texts.push(n);n.dataset.p2EditText='t'+i+'-'+j;const v=saved[n.dataset.p2EditText];if(typeof v==='string')n.innerHTML=v;else if(v&&typeof v==='object'&&typeof v.html==='string')n.innerHTML=v.html;}}));
+ blocks.forEach((el,i)=>{el.dataset.p2EditBlock='b'+i;const v=saved['b'+i];if(v&&typeof v==='object'){if(typeof v.html==='string'&&!v.html.includes('[object Object]'))el.innerHTML=v.html;if(typeof v.transform==='string')el.style.transform=v.transform;if(typeof v.width==='string')el.style.width=v.width;if(typeof v.height==='string')el.style.height=v.height;if(typeof v.left==='string')el.style.left=v.left;}});
+ const texts=[];blocks.forEach((el,i)=>el.querySelectorAll(textSelector).forEach((n,j)=>{if(!texts.includes(n)){texts.push(n);n.dataset.p2EditText='t'+i+'-'+j;const v=saved[n.dataset.p2EditText];if(typeof v==='string'&&!v.includes('[object Object]'))n.innerHTML=v;else if(v&&typeof v==='object'&&typeof v.html==='string'&&!v.html.includes('[object Object]'))n.innerHTML=v.html;}}));
  const launch=document.createElement('button');launch.id='p2-editor-launch';launch.type='button';launch.textContent='✎ Editar visual';document.body.appendChild(launch);
  const bar=document.createElement('div');bar.id='p2-editor-bar';bar.innerHTML='<strong>EDITOR VISUAL</strong><span>⠿ mover · ↘ redimensionar · clique no texto para editar</span><button data-action="save">Salvar</button><button data-action="exit">Concluir</button><button data-action="cancel">Cancelar</button>';document.body.appendChild(bar);
  function choose(el){if(selected)selected.classList.remove('p2-edit-selected');selected=el;if(el)el.classList.add('p2-edit-selected')}
@@ -933,10 +933,10 @@ document.addEventListener('click',function(event){
   if(!data||typeof data!=='object'||Array.isArray(data))return;
   // Ignore malformed layout payloads instead of rendering "[object Object]" over page content.
   const entries=Object.values(data);
-  if(entries.some(v=>v&&typeof v==='object'&&v.html!==undefined&&typeof v.html!=='string'))return;
-  blocks.forEach(el=>{const v=data[el.dataset.p2EditBlock];if(v&&typeof v==='object'){if(typeof v.html==='string')el.innerHTML=v.html;if(typeof v.transform==='string')el.style.transform=v.transform;if(typeof v.width==='string')el.style.width=v.width;if(typeof v.height==='string')el.style.height=v.height;if(typeof v.left==='string')el.style.left=v.left;}});
+  if(entries.some(v=>v&&typeof v==='object'&&v.html!==undefined&&(typeof v.html!=='string'||v.html.includes('[object Object]'))))return;
+  blocks.forEach(el=>{const v=data[el.dataset.p2EditBlock];if(v&&typeof v==='object'){if(typeof v.html==='string'&&!v.html.includes('[object Object]'))el.innerHTML=v.html;if(typeof v.transform==='string')el.style.transform=v.transform;if(typeof v.width==='string')el.style.width=v.width;if(typeof v.height==='string')el.style.height=v.height;if(typeof v.left==='string')el.style.left=v.left;}});
   // Rebind text nodes after block HTML has been restored.
-  blocks.forEach((el,i)=>el.querySelectorAll(textSelector).forEach((n,j)=>{const key='t'+i+'-'+j;const v=data[key];if(v&&typeof v==='object'&&typeof v.html==='string')n.innerHTML=v.html;}));
+  blocks.forEach((el,i)=>el.querySelectorAll(textSelector).forEach((n,j)=>{const key='t'+i+'-'+j;const v=data[key];if(v&&typeof v==='object'&&typeof v.html==='string'&&!v.html.includes('[object Object]'))n.innerHTML=v.html;}));
  }
  const adminSession=(()=>{try{const v=JSON.parse(localStorage.getItem('pontoos_auth_session_v1')||'{}');return String(v.user?.email||v.email||'').toLowerCase()==='baltarimportsbr@gmail.com'}catch(e){return false}})();
  // O editor fica visível; a Edge Function valida a conta administradora antes de publicar alterações.
