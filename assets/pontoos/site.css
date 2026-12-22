@@ -211,6 +211,8 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 }
 .scroll-hint { left: calc(50% - 21px) }
 .motion-switch { right: 0 }
+.still .motion-switch { width: auto; padding: 0 13px; grid-auto-flow: column; gap: 7px; border-radius: 22px }
+.still .motion-switch::after { content: "Animar"; font-weight: 700; font-size: 13px }
 .motion-switch .icon { width: 17px; stroke-width: 3.4 }
 .motion-switch .icon + .icon, .still .motion-switch .icon:first-child { display: none }
 .still .motion-switch .icon + .icon { display: block }
@@ -300,8 +302,10 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
   border-top: 1px solid #a6caff18;
   background: var(--surface);
 }
-#fluxo, #quem-somos { background: #0b203e }
-#quem-somos { padding-bottom: clamp(76px, 18vh - 52px, 125px) }
+/* Ferramentas, demonstração e planos compartilham o mesmo fundo contínuo. */
+#fluxo, #planos { border-top: 0 }
+#fluxo .stage::before { content: none }
+#quem-somos { background: #0b203e; padding-bottom: clamp(76px, 18vh - 52px, 125px) }
 .p2-character-panel {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -398,42 +402,40 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   overflow: hidden;
-  background: white;
-  color: #102540;
-  border: 6px solid #365881;
-  border-radius: 24px;
-  box-shadow: 0 12px 26px #00102b35;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 21px;
   font-size: 15px;
 }
-.demo-top { display: flex; justify-content: space-between; align-items: center; background: #0a1d3a; padding: 19px 6%; color: #afc9e9; font-size: 13px }
+.demo-top { display: flex; justify-content: space-between; align-items: center; background: #10294d; border-bottom: 1px solid var(--line); padding: 19px 6%; color: var(--copy); font-size: 13px }
 .demo-top .brand { font-size: 21px }
 /* Os três exemplos dividem a mesma célula e reservam a altura do mais alto. */
 .panel { grid-area: 2/1; padding: 5% 6%; animation: appear .32s ease-out }
 .panel[hidden] { display: block !important; visibility: hidden; pointer-events: none; animation: none }
-.panel:focus-visible { outline-offset: -5px; outline-color: #1466ec }
+.panel:focus-visible { outline-offset: -5px; outline-color: var(--cyan) }
 .panel h3 { font-size: clamp(20px,1.8vw,26px) }
 .panel h4 { font-size: 16px; margin-bottom: 10px }
 .metrics, .mock-form { display: grid; gap: 12px; margin-top: 22px }
 .metrics { grid-template-columns: repeat(3,1fr); margin-bottom: 26px }
-.metrics div, .mock-form div { padding: 12px 16px; border-radius: 12px; background: #eaf3ff; color: #1753b2 }
-.metrics div:nth-child(2) { background: #f0edff; color: #6346ba }
-.metrics div:nth-child(3) { background: #ddf9ef; color: #087658 }
+.metrics div, .mock-form div { padding: 12px 16px; border-radius: 12px; background: #12335d; color: #8ed9ff }
+.metrics div:nth-child(2) { background: #292952; color: #c6b4ff }
+.metrics div:nth-child(3) { background: #0d383c; color: #73edc9 }
 dt { font-size: 13px; font-weight: 700 }
 .metrics dd { font-size: 28px; font-weight: 700; letter-spacing: -.05em; line-height: 1.3 }
-.demo-row { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; border-top: 1px solid #e4ebf3; padding: 11px 0 }
+.demo-row { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; border-top: 1px solid var(--line); padding: 11px 0 }
 .demo-row:last-child { padding-bottom: 0 }
-.demo-row .icon { color: #6785a4 }
-.demo-row span { font-size: 12px; border-radius: 9px; padding: 4px 10px; background: #fff4d9; color: #89510c; margin-left: auto }
-.demo-row:nth-last-child(2) span { background: #eaf3ff; color: #2256b5 }
-.demo-row:last-child span { background: #ddf9ef; color: #087658 }
+.demo-row .icon { color: #93bde7 }
+.demo-row span { font-size: 12px; border-radius: 9px; padding: 4px 10px; background: #3d3025; color: #ffcd80; margin-left: auto }
+.demo-row:nth-last-child(2) span { background: #12335d; color: #8ed9ff }
+.demo-row:last-child span { background: #0d383c; color: #73edc9 }
 .mock-form { grid-template-columns: 1fr 1fr }
-.mock-form div { background: #f2f7fc; color: #586e8c }
+.mock-form div { background: var(--raised); color: var(--copy) }
 .mock-form div:nth-child(3) { grid-column: span 2 }
-.mock-form dd { font-weight: 700; color: #142e50; margin-top: 3px }
+.mock-form dd { font-weight: 700; color: var(--white); margin-top: 3px }
 .timeline { list-style: none; padding: 8px 0 0 }
-.timeline li { display: flex; align-items: center; gap: 14px; padding: 20px 0; border-bottom: 1px solid #e1e9f4; font-weight: 700 }
-.timeline li:last-child { color: #087658; border: 0 }
-.timeline .icon { color: #00a576; width: 24px; height: 24px }
+.timeline li { display: flex; align-items: center; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--line); font-weight: 700 }
+.timeline li:last-child { color: #73edc9; border: 0 }
+.timeline .icon { color: #56e7b8; width: 24px; height: 24px }
 @keyframes appear { from { opacity: .45; transform: translateY(7px) } }
 
 /* Assinaturas e encerramento */
@@ -658,7 +660,7 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-flow-cards .icon { display: none }
   .step-body strong { font-size: 17px }
   .step { width: 32px; height: 32px; font-size: 14px }
-  .preview { border-width: 4px; border-radius: 19px; min-height: 376px }
+  .preview { border-radius: 19px; min-height: 376px }
   .demo-top { font-size: 11px; padding: 17px 5% }
   .demo-top .brand { font-size: 18px }
   .panel { padding: 21px 5% }

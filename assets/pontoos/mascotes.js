@@ -4,12 +4,11 @@
  */
 (() => {
   'use strict';
-  if (!('animate' in Element.prototype)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const control = document.querySelector('.motion-switch');
-  let paused = false;
-  try { paused = localStorage.getItem('pontoos-pausar') === 'sim'; } catch {}
+  // A pausa vale nesta visita. A preferência do sistema é o padrão ao abrir.
+  let paused = reduced.matches;
   const glow = (x,y,r,fill='#ffcd52') =>
     `<path fill="${fill}" transform="translate(${x} ${y}) scale(${r/20})" d="M0-22Q3-3 20 0Q3 3 0 22Q-3 3-20 0Q-3-3 0-22"/>`;
   const lines = (x,y,angle,scale=1) =>
@@ -27,8 +26,9 @@
       return `<use href="#${name}-art" clip-path="url(#${id})"/>`;
     };
     const base = (...cuts) => piece(`M0 0H${w}V${h}H0Z ${cuts.join(' ')}`);
+    // Pivô local em unidades da ilustração, inclusive nos grupos aninhados.
     const joint = (part,x,y,body,hidden=false) =>
-      `<g data-joint="${part}" style="transform-origin:${x}px ${y}px"${hidden?' opacity="0"':''}>${body}</g>`;
+      `<g transform="translate(${x} ${y})"><g data-joint="${part}"${hidden?' opacity="0"':''}><g transform="translate(${-x} ${-y})">${body}</g></g></g>`;
     const spark = (x,y,r) => joint('spark',x,y,glow(x,y,r)+glow(x+r,y-r*1.4,r*.45,'white'),true);
     const cheer = (x,y,angle,s) => joint('rays',x,y,lines(x,y,angle,s),true);
     let drawing;
@@ -103,155 +103,184 @@
     return svg;
   }
 
-  // Os gestos vão do ombro à mão. O corpo mantém o apoio no chão enquanto
-  // olhos, mãos e acessórios seguem ritmos próprios.
-  function createLoop(button) {
-    const name = button.dataset.character;
-    const tracks = new Map();
-    let gestureEnd = 0;
-    const track = (part,frames,duration,delay=0,easing='ease-in-out') => {
-      button.querySelectorAll(`[data-joint="${part}"]`).forEach(el => {
-        gestureEnd = Math.max(gestureEnd,delay+duration);
-        if (!tracks.has(el)) tracks.set(el,[]);
-        const sequence = tracks.get(el);
-        frames.forEach((frame,i)=>{
-          const t = frame.offset ?? i/(frames.length-1);
-          sequence.push({easing,...frame,offset:delay + t*duration});
-        });
-      });
+  // Interpola entre poses com velocidade zero em cada mudança de direção.
+  const clamp = value => Math.min(1,Math.max(0,value));
+  const ease = k => k*k*(3-2*k);
+  function curve(t, values) {
+    const pos = clamp(t)*(values.length-1);
+    const i = Math.min(Math.floor(pos),values.length-2);
+    return values[i] + (values[i+1]-values[i])*ease(pos-i);
+  }
+  function pulse(t, start, duration, fade) {
+    return ease(clamp(Math.min(t-start,start+duration-t)/fade));
+  }
+
+  function createLoop(svg,name) {
+    const parts = {};
+    svg.querySelectorAll('[data-joint]').forEach(el=>parts[el.dataset.joint]=el);
+    const tracks = [];
+    const end = {ponto:1710,nico:1480,tuca:1615,cifrao:1530,lumi:1830}[name];
+    const period = end + 740;
+    const move = (part,transform) => {
+      const el = parts[part];
+      if (el.getAttribute('transform')!==transform) el.setAttribute('transform',transform);
     };
-    const swing = (part,angles,duration,delay) => track(part,angles.map(a=>({
-      transform: `rotate(${a}deg)`, easing:'ease-in-out'
-    })),duration,delay,'linear');
-    const pop = (part,delay) => track(part,[
-      {opacity:0,transform:'scale(.1) rotate(-25deg)'},
-      {opacity:1,transform:'scale(1.2) rotate(8deg)',offset:.33},
-      {opacity:1,transform:'scale(.95)',offset:.64},
-      {opacity:0,transform:'scale(.3) rotate(18deg)'}
-    ],720,delay);
-    const blink = delay => track('blink',[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.76},{opacity:0}],168,delay);
-    if(name==='ponto') {
-      swing('head',[0,-3,9,6,8,0],1640,0);
-      swing('arm',[0,-11,9,1,10,-2,0],1670,40);
-      track('eye',[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.9},{opacity:0}],584,60);
+    const show = (part,value) => {
+      const el = parts[part], opacity = String(value);
+      if (el.getAttribute('opacity')!==opacity) el.setAttribute('opacity',opacity);
+      return value>0;
+    };
+
+    // O último trecho devolve a mão e a cabeça à posição inicial suavemente,
+    // sem congelar a pose ou interromper o gesto na virada do ciclo.
+    function swing(part,values,duration,delay=0) {
+      const settle = values[values.length-1];
+      tracks.push(t=>{
+        const angle = t < delay+duration
+          ? curve((t-delay)/duration,values)
+          : settle*ease(clamp((period-t)/(period-delay-duration)));
+        move(part,'rotate('+angle+')');
+      });
     }
-    if(name==='nico') {
-      swing('head',[0,4,-8,-3,1,0],1430);
-      swing('arm',[0,18,4,23,5,17,0],1480);
-      blink(360); blink(1100);
+    function pop(part,delay) {
+      if (!parts[part]) return;
+      tracks.push(t=>{
+        if (!show(part,pulse(t,delay,720,225))) return;
+        const x = (t-delay)/720;
+        move(part,'scale('+curve(x,[.1,1.2,.95,.3])+') rotate('+curve(x,[-25,8,0,18])+')');
+      });
     }
-    if(name==='tuca') {
-      track('head',[0,13,-6,10,-3,0].map(y=>({transform:`translateY(${y}px) rotate(${y*.26}deg)`,easing:'ease-in-out'})),1320,0,'linear');
-      swing('arm',[0,8,-14,-6,-13,2,0],1580,35);
-      for(let i=0;i<3;i++)track('tick'+i,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{opacity:0}],1390-i*185,100+i*185);
+    if (name==='ponto') {
+      swing('head',[0,-3,9,6,8,2],1640);
+      swing('arm',[0,-11,9,1,10,-2,3],1670,40);
+      tracks.push(t=>show('eye',pulse(t,60,584,64)));
     }
-    if(name==='cifrao') {
+    if (name==='nico') {
+      swing('head',[0,4,-8,-3,1,-2],1430);
+      swing('arm',[0,18,4,23,5,17,5],1480);
+      tracks.push(t=>show('blink',pulse(t,360,168,36)+pulse(t,1100,168,36)));
+    }
+    if (name==='tuca') {
+      tracks.push(t=>{
+        const y = curve(t/1460,[0,13,-6,10,-3,0]);
+        move('head','translate(0 '+y+') rotate('+y*.26+')');
+        for (let i=0;i<3;i++) show('tick'+i,pulse(t,100+i*185,1390-i*185,135));
+      });
+      swing('arm',[0,8,-16,-6,-13,2,-5],1580,35);
+    }
+    if (name==='cifrao') {
       swing('arm',[0,-6,11,-1,6,-3,0],1510);
-      swing('thumb',[0,7,-12,1,-6,0],1450,80);
-      track('coin',[
-        {transform:'translateY(0)',easing:'ease-in'},
-        {transform:'translateY(12px)',offset:.16,easing:'cubic-bezier(.2,.8,.3,1)'},
-        {transform:'translate(0,-137px)',offset:.48,easing:'cubic-bezier(.7,0,.8,.25)'},
-        {transform:'translateY(-7px)',offset:.79,easing:'ease-out'},
-        {transform:'translateY(8px)',offset:.87,easing:'ease-in-out'},
-        {transform:'translateY(0)'}
-      ],1440,0,'linear');
-      track('flip',[1,.08,-1,-.08,1].map(s=>({transform:'scaleX('+s+')'})),780,255,'linear');
+      swing('thumb',[0,7,-12,1,-8,-4],1450,80);
+      tracks.push(t=>{
+        // Impulso, trajetória parabólica e amortecimento na luva.
+        const flight = clamp((t-230)/910);
+        const y = t<230 ? curve(t/230,[0,12]) : t<1140
+          ? 12-19*flight-558*flight*(1-flight)
+          : curve((t-1140)/300,[-7,8,0]);
+        move('coin','translate(0 '+y+')');
+        move('flip','scale('+Math.cos(2*Math.PI*clamp((t-255)/780))+' 1)');
+      });
       pop('shine',765);
     }
-    if(name==='lumi') {
-      swing('arm',[0,-2,22,14,21,8,0],1830);
+    if (name==='lumi') {
+      swing('arm',[0,-2,22,14,21,8,4],1830);
       swing('hand',[0,18,-8,26,-5,23,0],1350,260);
-      blink(512);
-      track('heart',[
-        {opacity:0,transform:'translateY(128px) scale(.2)'},
-        {opacity:1,transform:'translateY(53px) rotate(-12deg) scale(1.1)',offset:.38},
-        {opacity:1,transform:'translateY(6px) rotate(8deg) scale(.92)',offset:.77},
-        {opacity:0,transform:'translateY(-24px) scale(.75)'}
-      ],1240,390);
+      tracks.push(t=>{
+        show('blink',pulse(t,512,168,36));
+        if (!show('heart',pulse(t,390,1240,285))) return;
+        const x = (t-390)/1240;
+        move('heart','translate(0 '+curve(x,[128,53,6,-24])+') rotate('+curve(x,[0,-12,8,0])+') scale('+curve(x,[.2,1.1,.92,.75])+')');
+      });
     }
     pop('spark',name==='cifrao'?330:710);
     pop('rays',505);
-
-    // O ciclo inteiro, inclusive o repouso, tem a mesma duração para todas
-    // as peças. Assim, as duas piscadas do Nico continuam no tempo dos braços.
-    const period = gestureEnd + 1750;
-    const animations = [];
-    for (const [joint,frames] of tracks) {
-      frames.forEach(frame=>frame.offset /= period);
-      if (frames[0].offset>0) frames.unshift({...frames[0],offset:0});
-      frames.push({...frames[frames.length-1],offset:1});
-      animations.push(joint.animate(frames,{duration:period,iterations:Infinity}));
-    }
-    return {animations,period,gestureEnd};
+    return {period,end,draw:t=>tracks.forEach(track=>track(t))};
   }
 
+  // Um único relógio para todas as articulações. A rolagem apenas atualiza
+  // a lista de personagens na tela. Cada gesto continua sem novos eventos.
   const players = new Map();
-  function sync(button,interactive=false) {
-    const player = players.get(button);
-    if (!player.ready) return;
-    if (!player.visible || reduced.matches) {
-      player.loop?.animations.forEach(a=>a.cancel());
-      player.loop = null;
-      return;
+  let frame = null, measure = true;
+  function schedule() {
+    if (frame===null && !paused && !document.hidden && !document.body.classList.contains('p2-editing')) {
+      frame = requestAnimationFrame(render);
     }
-    if (paused || document.hidden || document.body.classList.contains('p2-editing')) {
-      player.loop?.animations.forEach(a=>a.pause());
-      return;
-    }
-    if (!player.loop) {
-      player.loop = createLoop(button);
-      return;
-    }
-    const {animations,period,gestureEnd} = player.loop;
-    // Um toque durante a pausa antecipa o próximo gesto sem cortar o atual.
-    const restart = interactive && animations[0].currentTime % period >= gestureEnd;
-    animations.forEach(a=>{
-      if (restart) a.currentTime=0;
-      if (a.playState==='paused') a.play();
-    });
   }
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
-    entries.forEach(({target,intersectionRatio,isIntersecting})=>{
-      const player = players.get(target);
-      // Deixe terminar o gesto durante a saída. Fora da tela, não há animações.
-      player.visible = isIntersecting && (player.visible || intersectionRatio >= .35);
-      sync(target);
-    });
-  },{threshold:[0,.35]}) : null;
+  function recheck() {
+    measure = true;
+    schedule();
+  }
+  function render(now) {
+    frame = null;
+    if (paused || document.hidden || document.body.classList.contains('p2-editing')) return;
+    if (measure) {
+      measure = false;
+      for (const [button,player] of players) {
+        const rect = button.getBoundingClientRect();
+        player.visible = rect.bottom>0 && rect.top<innerHeight;
+        if (!player.visible) {
+          player.time = 0;
+          player.last = null;
+          player.hurry = false;
+        }
+      }
+    }
+    let active = false;
+    for (const player of players.values()) {
+      if (!player.visible) continue;
+      active = true;
+      const delta = player.last===null ? 0 : Math.min(now-player.last,100);
+      player.last = now;
+      player.time += delta*(player.hurry?4:1);
+      if (player.time>=player.period) {
+        player.time %= player.period;
+        player.hurry = false;
+      }
+      player.draw(player.time);
+    }
+    if (active) schedule();
+  }
 
   document.querySelectorAll('button[data-character]').forEach(button=>{
-    const player = {loop:null,visible:!observer,ready:false};
-    players.set(button,player);
     const img = button.querySelector('img');
-    const ready = () => {
-      if (player.ready || !img.naturalWidth) return;
-      player.ready = !!assemble(button);
-      if (observer) observer.observe(button);
-      else sync(button);
-    };
-    if(img.complete) ready();
+    function ready() {
+      if (!img.naturalWidth || players.has(button)) return;
+      const svg = assemble(button);
+      if (!svg) return;
+      const player = {...createLoop(svg,button.dataset.character),time:0,last:null,hurry:false};
+      players.set(button,player);
+      function interact() {
+        if (player.time>=player.end) player.hurry = true;
+        recheck();
+      }
+      button.addEventListener('pointerenter',e=>{if(fine.matches && e.pointerType==='mouse') interact()});
+      button.addEventListener('click',interact);
+      recheck();
+    }
+    if (img.naturalWidth) ready();
     else img.addEventListener('load',ready,{once:true});
-    button.addEventListener('pointerenter',e=>{if(fine.matches && e.pointerType==='mouse')sync(button,true)});
-    button.addEventListener('click',()=>sync(button,true));
   });
+
   function refresh() {
-    document.documentElement.classList.toggle('still',paused||reduced.matches);
-    control.hidden = reduced.matches;
+    if (frame!==null) cancelAnimationFrame(frame);
+    frame = null;
+    document.documentElement.classList.toggle('still',paused);
+    control.hidden = false;
     control.setAttribute('aria-label',paused?'Ativar animações':'Pausar animações');
     control.title = control.getAttribute('aria-label');
-    for (const button of players.keys()) {
-      button.disabled = reduced.matches || paused;
-      sync(button);
-    }
+    document.querySelectorAll('button[data-character]').forEach(button=>button.disabled=paused);
+    for (const player of players.values()) player.last = null;
+    recheck();
   }
-  control.addEventListener('click',()=>{
-    paused = !paused;
-    try { localStorage.setItem('pontoos-pausar',paused?'sim':'não'); } catch {}
-    refresh();
-  });
+  control.addEventListener('click',()=>{paused=!paused; refresh()});
+  const preference = ()=>{paused=reduced.matches; refresh()};
+  if (reduced.addEventListener) reduced.addEventListener('change',preference);
+  else reduced.addListener(preference);
+  addEventListener('scroll',recheck,{passive:true});
+  addEventListener('resize',recheck);
+  addEventListener('pageshow',refresh);
   document.addEventListener('visibilitychange',refresh);
-  reduced.addEventListener('change',refresh);
+  document.addEventListener('animationend',recheck);
   new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});
   refresh();
 })();
