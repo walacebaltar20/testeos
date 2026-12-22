@@ -347,6 +347,21 @@ body{background:#fff!important;color:#10264a!important;font-family:Inter,system-
 @media(max-width:850px){.p2-hero-grid{grid-template-columns:1fr;gap:28px}.p2-copy{max-width:700px}.p2-device-mock{max-width:650px;width:100%;margin:auto}.p2-feature-grid{grid-template-columns:repeat(2,1fr)}.p2-benefit-layout{gap:25px}.p2-header nav{gap:14px}}
 @media(max-width:620px){.p2-header{height:60px;width:calc(100% - 28px)}.p2-header nav{display:none}.p2-login{padding:9px 14px}.p2-wrap{width:calc(100% - 30px)}.p2-hero{padding:39px 0 34px}.p2-copy h1{font-size:39px;letter-spacing:-1.6px}.p2-copy>p{font-size:13px}.p2-proof{gap:9px 12px}.p2-device-mock{grid-template-columns:92px 1fr;min-height:260px;padding:6px;transform:none}.p2-device-sidebar{font-size:7px;padding:8px 5px;gap:5px}.p2-device-sidebar b{font-size:10px}.p2-device-sidebar span{padding:7px 4px}.p2-device-main{padding:10px 7px}.p2-device-kpis{gap:4px}.p2-device-kpis article{padding:8px 5px}.p2-device-kpis b{font-size:18px}.p2-device-kpis small{font-size:7px}.p2-device-row{font-size:8px;padding:9px 4px}.p2-device-row span{font-size:7px;padding:4px}.p2-strip .p2-wrap{justify-content:flex-start;line-height:1.8}.p2-strip .p2-wrap>div{width:100%;margin:5px 0 0;gap:11px;flex-wrap:wrap}.p2-section,.p2-pricing,.p2-flow{padding:43px 0}.p2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.p2-feature-grid article{padding:13px 11px;min-height:145px}.p2-feature-grid h3{font-size:11px}.p2-feature-grid p{font-size:9px}.p2-benefit-band{padding:27px 0 39px}.p2-benefit-layout{grid-template-columns:1fr;gap:24px}.p2-work-visual{min-height:220px;padding:14px}.p2-work-window{width:94%}.p2-benefit-copy h2{font-size:27px}.p2-flow-cards{grid-template-columns:1fr;gap:9px}.p2-flow-cards article{padding:15px}.p2-plans{grid-template-columns:1fr;max-width:420px}.p2-plans article{padding:18px}.p2-plans ul{min-height:0}.p2-final .p2-wrap{align-items:flex-start;flex-direction:column}.p2-final h2{font-size:21px}}
 </style>
+<style id="pontoos-scroll-storytelling">
+#p2-scroll-progress{position:fixed;z-index:10001;top:0;left:0;width:100%;height:3px;background:#e8eff9;pointer-events:none}
+#p2-scroll-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#0871ef,#57c9ef);box-shadow:0 0 10px #0871ef66;will-change:width}
+body.p2-scroll-enabled [data-p2-reveal]{opacity:0;transform:translate3d(0,34px,0);transition:opacity .75s cubic-bezier(.2,.7,.2,1),transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:var(--p2-delay,0ms);will-change:opacity,transform}
+body.p2-scroll-enabled [data-p2-reveal="left"]{transform:translate3d(-42px,12px,0)}
+body.p2-scroll-enabled [data-p2-reveal="right"]{transform:translate3d(42px,12px,0)}
+body.p2-scroll-enabled [data-p2-reveal].p2-visible{opacity:1;transform:translate3d(0,0,0)}
+.p2-feature-grid article{transition:box-shadow .28s,border-color .28s,transform .28s}
+.p2-feature-grid article.p2-visible:hover{transform:translateY(-5px);box-shadow:0 14px 32px #17385d16;border-color:#b8d2f5}
+.p2-device-mock,.p2-work-window,.p2-work-visual{transition:transform .7s cubic-bezier(.2,.7,.2,1),box-shadow .7s}
+.p2-final .p2-btn{transition:transform .2s,box-shadow .2s}
+.p2-final .p2-btn:hover{transform:translateY(-3px);box-shadow:0 9px 25px #061c3d35}
+.p2-header nav a{transition:color .2s,border-color .2s}.p2-header nav a.p2-nav-active{color:#176de0;border-bottom:2px solid #176de0}
+@media(prefers-reduced-motion:reduce){body.p2-scroll-enabled [data-p2-reveal]{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Funcionalidades</a><a href="#beneficios">Benefícios</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a></nav><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Testar grátis</a></header>
 <main class="p2">
@@ -371,4 +386,33 @@ document.addEventListener('click',function(event){
  if(layer)layer.classList.add('active');
  window.setTimeout(function(){window.location.href=link.href},650);
 },true);
-</script></body></html>
+</script><script id="pontoos-scroll-storytelling-js">
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const groups=['.p2-hero .p2-copy','.p2-hero .p2-device-mock','.p2-strip .p2-wrap','.p2-section .p2-heading','.p2-feature-grid article','.p2-benefit-layout > *','.p2-flow .p2-heading','.p2-flow-cards article','.p2-pricing .p2-heading','.p2-plans article','.p2-final .p2-wrap > *'];
+ const targets=[];
+ groups.forEach(selector=>document.querySelectorAll(selector).forEach((el,index)=>{
+  if(el.hasAttribute('data-p2-reveal'))return;
+  let direction='up';
+  if(selector.includes('p2-copy')||selector.includes('p2-work-visual'))direction='left';
+  if(selector.includes('device-mock')||selector.includes('benefit-copy'))direction='right';
+  el.setAttribute('data-p2-reveal',direction);
+  el.style.setProperty('--p2-delay',Math.min(index,5)*95+'ms');
+  targets.push(el);
+ }));
+ if(!targets.length)return;
+ const bar=document.createElement('div');bar.id='p2-scroll-progress';bar.setAttribute('aria-hidden','true');bar.innerHTML='<span></span>';document.body.appendChild(bar);
+ const fill=bar.firstElementChild;let ticking=false;
+ function progress(){const max=document.documentElement.scrollHeight-window.innerHeight;fill.style.width=(max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0)+'%';ticking=false;}
+ window.addEventListener('scroll',()=>{if(!ticking){window.requestAnimationFrame(progress);ticking=true;}},{passive:true});
+ window.addEventListener('resize',progress,{passive:true});progress();
+ if(reduce||!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('p2-visible'));return;}
+ document.body.classList.add('p2-scroll-enabled');
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('p2-visible');observer.unobserve(entry.target);}}),{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+ targets.forEach(el=>observer.observe(el));
+ const links=[...document.querySelectorAll('.p2-header nav a[href^="#"]')];
+ const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+ if(sections.length){const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)links.forEach(a=>a.classList.toggle('p2-nav-active',a.getAttribute('href')==='#'+entry.target.id));}),{rootMargin:'-22% 0px -65% 0px'});sections.forEach(section=>navObserver.observe(section));}
+})();
+</script>
+</body></html>
