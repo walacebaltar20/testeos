@@ -820,6 +820,28 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
  #fluxo .p2-wrap{width:calc(100% - 30px)!important}
  #fluxo .p2-heading,#fluxo .p2-heading>.p2-character-panel,#fluxo .p2-flow-cards{width:100%!important;max-width:100%!important}
 }
+</style><style id="pontoos-tuca-panel-and-header-pill">
+/* Painel da Tuca com a mesma medida exata do painel do Nico */
+#funcionalidades .p2-heading{width:min(100% - 30px,900px)!important;max-width:900px!important}
+#funcionalidades .p2-heading>.p2-character-panel{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#fluxo .p2-heading{width:min(100% - 30px,900px)!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important}
+#fluxo .p2-heading>.p2-character-panel{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+/* Login e Teste grátis agrupados no canto superior direito em uma cápsula */
+.p2-header{position:relative}
+.p2-header-actions{grid-column:3!important;grid-row:1!important;justify-self:end!important;display:flex!important;align-items:center!important;gap:5px!important;padding:5px!important;border:1px solid #29466b!important;border-radius:999px!important;background:#10294d!important;box-shadow:0 5px 18px #00112d35!important}
+.p2-header-actions .p2-header-login{border:0!important;border-radius:999px!important;padding:9px 15px!important;background:transparent!important;color:#dceaff!important}
+.p2-header-actions .p2-login{border-radius:999px!important;padding:9px 17px!important;box-shadow:none!important}
+.p2-header-actions .p2-header-login:hover{background:#ffffff12!important}
+@media(max-width:760px){
+ .p2-header-actions{grid-column:2!important;grid-row:1!important;justify-self:end!important;gap:3px!important;padding:4px!important}
+ .p2-header-actions .p2-header-login,.p2-header-actions .p2-login{padding:8px 11px!important;font-size:11px!important}
+}
+@media(max-width:390px){
+ .p2-header-actions .p2-header-login,.p2-header-actions .p2-login{padding:7px 9px!important;font-size:10px!important}
+}
+@media(max-width:520px){
+ #funcionalidades .p2-heading,#fluxo .p2-heading{width:calc(100% - 30px)!important;max-width:none!important}
+}
 </style></head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
