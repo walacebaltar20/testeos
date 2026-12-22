@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const header = document.querySelector('.p2-header');
   const control = document.querySelector('.motion-switch');
   // A pausa vale nesta visita. A preferência do sistema é o padrão ao abrir.
   let paused = reduced.matches;
@@ -115,12 +115,12 @@
     return ease(clamp(Math.min(t-start,start+duration-t)/fade));
   }
 
-  function createLoop(svg,name) {
+  function createGesture(svg,name) {
     const parts = {};
     svg.querySelectorAll('[data-joint]').forEach(el=>parts[el.dataset.joint]=el);
     const tracks = [];
     const end = {ponto:1710,nico:1480,tuca:1615,cifrao:1530,lumi:1830}[name];
-    const period = end + 740;
+    const total = end + 740;
     const move = (part,transform) => {
       const el = parts[part];
       if (el.getAttribute('transform')!==transform) el.setAttribute('transform',transform);
@@ -131,14 +131,13 @@
       return value>0;
     };
 
-    // O último trecho devolve a mão e a cabeça à posição inicial suavemente,
-    // sem congelar a pose ou interromper o gesto na virada do ciclo.
+    // O último trecho devolve a mão e a cabeça à posição de repouso.
     function swing(part,values,duration,delay=0) {
       const settle = values[values.length-1];
       tracks.push(t=>{
         const angle = t < delay+duration
           ? curve((t-delay)/duration,values)
-          : settle*ease(clamp((period-t)/(period-delay-duration)));
+          : settle*ease(clamp((total-t)/(total-delay-duration)));
         move(part,'rotate('+angle+')');
       });
     }
@@ -194,11 +193,10 @@
     }
     pop('spark',name==='cifrao'?330:710);
     pop('rays',505);
-    return {period,end,draw:t=>tracks.forEach(track=>track(t))};
+    return {total,draw:t=>tracks.forEach(track=>track(t))};
   }
 
-  // Um único relógio para todas as articulações. A rolagem apenas atualiza
-  // a lista de personagens na tela. Cada gesto continua sem novos eventos.
+  // Cada personagem faz o gesto uma vez por entrada, em qualquer direção.
   const players = new Map();
   let frame = null, measure = true;
   function schedule() {
@@ -215,28 +213,30 @@
     if (paused || document.hidden || document.body.classList.contains('p2-editing')) return;
     if (measure) {
       measure = false;
+      const top = header.getBoundingClientRect().bottom;
       for (const [button,player] of players) {
         const rect = button.getBoundingClientRect();
-        player.visible = rect.bottom>0 && rect.top<innerHeight;
-        if (!player.visible) {
+        const visible = Math.min(innerHeight,rect.bottom) - Math.max(top,rect.top);
+        // Começa com metade do personagem à vista. Só uma saída completa
+        // permite outra entrada, evitando repetições em pequenas rolagens.
+        if (visible<=0 && player.entered) {
+          if (player.time<player.total) player.draw(0);
+          player.entered = false;
           player.time = 0;
           player.last = null;
-          player.hurry = false;
+        } else if (visible>0 && visible>=Math.min(rect.height,innerHeight-top)/2) {
+          player.entered = true;
         }
       }
     }
     let active = false;
     for (const player of players.values()) {
-      if (!player.visible) continue;
-      active = true;
+      if (!player.entered || player.time>=player.total) continue;
       const delta = player.last===null ? 0 : Math.min(now-player.last,100);
       player.last = now;
-      player.time += delta*(player.hurry?4:1);
-      if (player.time>=player.period) {
-        player.time %= player.period;
-        player.hurry = false;
-      }
+      player.time = Math.min(player.total,player.time+delta);
       player.draw(player.time);
+      if (player.time<player.total) active = true;
     }
     if (active) schedule();
   }
@@ -247,14 +247,16 @@
       if (!img.naturalWidth || players.has(button)) return;
       const svg = assemble(button);
       if (!svg) return;
-      const player = {...createLoop(svg,button.dataset.character),time:0,last:null,hurry:false};
+      const player = {...createGesture(svg,button.dataset.character),time:0,last:null,entered:false};
       players.set(button,player);
-      function interact() {
-        if (player.time>=player.end) player.hurry = true;
+      // O botão continua permitindo repetir o gesto por toque, clique ou teclado.
+      button.addEventListener('click',()=>{
+        if (player.entered && player.time<player.total) return;
+        player.entered = true;
+        player.time = 0;
+        player.last = null;
         recheck();
-      }
-      button.addEventListener('pointerenter',e=>{if(fine.matches && e.pointerType==='mouse') interact()});
-      button.addEventListener('click',interact);
+      });
       recheck();
     }
     if (img.naturalWidth) ready();
