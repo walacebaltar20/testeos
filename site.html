@@ -1428,6 +1428,33 @@ body{background:var(--p2-deep)!important;color:var(--p2-text)!important}
  .p2 .p2-about-grid{grid-template-columns:1fr;gap:16px}
 }
 </style>
+
+<style id="pontoos-home-anchor-viewport-fix">
+/* Navegação: manter cabeçalho no topo e início ocupando a primeira tela */
+html{scroll-padding-top:82px}
+.p2-header{position:sticky!important;top:0!important;z-index:10000!important}
+#inicio{scroll-margin-top:0!important;min-height:calc(100svh - 76px);box-sizing:border-box;display:flex;align-items:center}
+#inicio>.p2-wrap{width:min(1160px,calc(100% - 48px));margin-top:auto;margin-bottom:auto}
+@media(max-width:900px){
+ #inicio{min-height:calc(100svh - 102px)}
+ #inicio>.p2-wrap{width:calc(100% - 36px)}
+}
+@media(max-width:600px){
+ #inicio{min-height:calc(100svh - 102px)}
+ #inicio>.p2-wrap{width:calc(100% - 28px)}
+}
+</style>
+<script id="pontoos-home-anchor-click-fix">
+(function(){
+ document.querySelectorAll('.p2-header a[href="#inicio"],.p2-header nav a[href="#inicio"]').forEach(function(link){
+  link.addEventListener('click',function(event){
+   event.preventDefault();
+   history.replaceState(null,'','#inicio');
+   window.scrollTo({top:0,behavior:'smooth'});
+  });
+ });
+})();
+</script>
 </head><body><div id="page-slide-transition" aria-hidden="true"></div>
 <header class="p2-header"><a class="p2-logo" href="#inicio">▥ Ponto<span>OS</span></a><nav><a href="#inicio">Início</a><a href="#funcionalidades">Ferramentas</a><a href="#fluxo">Como funciona</a><a href="#planos">Planos</a><a href="#quem-somos">Quem somos</a></nav><div class="p2-header-actions"><a class="p2-header-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Login</a><a class="p2-login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login">Teste grátis</a></div></header>
 <main class="p2">
