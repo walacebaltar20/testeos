@@ -913,7 +913,31 @@ document.addEventListener('click',function(event){
  function choose(el){if(selected)selected.classList.remove('p2-edit-selected');selected=el;if(el)el.classList.add('p2-edit-selected')}
  function start(){editing=true;document.body.classList.add('p2-editing');bar.style.display='flex';launch.style.display='none';blocks.forEach(el=>{const m=document.createElement('span');m.className='p2-edit-move';m.textContent='⠿';m.title='Mover';const r=document.createElement('span');r.className='p2-edit-resize';r.textContent='↘';r.title='Redimensionar';el.append(m,r)});texts.forEach(n=>n.contentEditable='true')}
  function clean(){blocks.forEach(el=>el.querySelectorAll('.p2-edit-move,.p2-edit-resize').forEach(n=>n.remove()));texts.forEach(n=>n.contentEditable='false')}
- function save(){const data={};blocks.forEach(el=>{const id=el.dataset.p2EditBlock;data[id]={html:el.innerHTML.replace(/<span class="p2-edit-(?:move|resize)"[^>]*>.*?<\/span>/g,'')};['transform','width','height'].forEach(k=>{if(el.style[k])data[id][k]=el.style[k]})});texts.forEach(n=>data[n.dataset.p2EditText]={html:n.innerHTML});localStorage.setItem(KEY,JSON.stringify(data));saved=data;bar.querySelector('strong').textContent='SALVO NESTE NAVEGADOR'}
+ async function save(){
+  const data={};
+  blocks.forEach(el=>{const id=el.dataset.p2EditBlock;const clone=el.cloneNode(true);clone.querySelectorAll('.p2-edit-move,.p2-edit-resize').forEach(n=>n.remove());data[id]={html:clone.innerHTML};['transform','width','height'].forEach(k=>{if(el.style[k])data[id][k]=el.style[k]})});
+  texts.forEach(n=>data[n.dataset.p2EditText]={html:n.innerHTML});
+  localStorage.setItem(KEY,JSON.stringify(data));
+  const session=(()=>{try{return JSON.parse(localStorage.getItem('pontoos_auth_session_v1')||'{}')}catch(e){return {}}})();
+  const token=session.access_token||session.accessToken;
+  if(!token){bar.querySelector('strong').textContent='ENTRE NA CONTA ADMIN NO PONTOOS';return}
+  bar.querySelector('strong').textContent='PUBLICANDO...';
+  try{
+   const response=await fetch('https://aupostgiomaomermcath.supabase.co/functions/v1/pontoos-save-site-layout',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t','Authorization':'Bearer '+token},body:JSON.stringify({layout:data})});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Falha ao publicar');
+   saved=data;bar.querySelector('strong').textContent='PUBLICADO PARA TODOS OS VISITANTES';
+  }catch(err){bar.querySelector('strong').textContent='ERRO AO PUBLICAR: '+err.message}
+ }
+ function applySharedLayout(data){
+  if(!data||typeof data!=='object')return;
+  blocks.forEach(el=>{const v=data[el.dataset.p2EditBlock];if(v){if(v.html!==undefined)el.innerHTML=v.html;if(v.transform)el.style.transform=v.transform;if(v.width)el.style.width=v.width;if(v.height)el.style.height=v.height;}});
+  texts.forEach(n=>{const v=data[n.dataset.p2EditText];if(v&&v.html!==undefined)n.innerHTML=v.html;});
+ }
+ const adminSession=(()=>{try{const v=JSON.parse(localStorage.getItem('pontoos_auth_session_v1')||'{}');return String(v.user?.email||v.email||'').toLowerCase()==='baltarimportsbr@gmail.com'}catch(e){return false}})();
+ if(!adminSession)launch.style.display='none';
+ fetch('https://aupostgiomaomermcath.supabase.co/rest/v1/pontoos_site_layout?id=eq.landing&select=layout',{headers:{'apikey':'sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t'}})
+  .then(r=>r.ok?r.json():[]).then(rows=>{if(rows&&rows[0]&&rows[0].layout)applySharedLayout(rows[0].layout)}).catch(()=>{});
  launch.addEventListener('click',start);
  bar.addEventListener('click',e=>{const a=e.target.dataset.action;if(a==='save')save();if(a==='exit'){save();clean();editing=false;document.body.classList.remove('p2-editing');bar.style.display='none';launch.style.display='block';choose(null)}if(a==='cancel')location.reload()});
  document.addEventListener('pointerdown',e=>{if(!editing)return;const h=e.target.closest('.p2-edit-move,.p2-edit-resize');if(!h)return;e.preventDefault();e.stopPropagation();const el=h.parentElement;choose(el);const r=el.getBoundingClientRect();const tr=el.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);drag={el,type:h.classList.contains('p2-edit-move')?'move':'resize',x:e.clientX,y:e.clientY,tx:tr?+tr[1]:0,ty:tr?+tr[2]:0,w:r.width,h:r.height};},true);
