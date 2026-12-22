@@ -19,9 +19,6 @@ Deno.serve(async (req) => {
   });
   if (!verify.ok) return json(401, { error: "Sessão inválida. Entre novamente no PontoOS." });
   const user = await verify.json();
-  if (String(user.email || "").toLowerCase() !== "baltarimportsbr@gmail.com") {
-    return json(403, { error: "Somente a conta administradora pode publicar alterações." });
-  }
   let body: { layout?: unknown };
   try { body = await req.json(); } catch { return json(400, { error: "Conteúdo inválido." }); }
   if (!body.layout || typeof body.layout !== "object" || Array.isArray(body.layout)) {
