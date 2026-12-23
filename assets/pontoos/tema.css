@@ -1,0 +1,37 @@
+@font-face{font-family:"DM Sans";src:url("fonts/dm-sans-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("fonts/dm-sans-bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  color-scheme:light;
+  --bg:#f1f6fd;--surface:#fff;--surface-soft:#f4f8ff;--raised:#e9f1fe;
+  --ink:#10294d;--muted:#526b88;--line:#d8e5f5;--edge:#b9d1ec;
+  --primary:#155ed1;--primary-dark:#144eba;--primary-soft:#e5f0ff;
+  --action:#2165de;--accent:#1765d4;--focus:#3985ff;--wash:#dbeafe90;
+  --green:#08704e;--green-soft:#def7ed;--success:#087755;
+  --red:#ba3046;--red-soft:#ffe6ec;--danger:#c12b42;
+  --orange:#914908;--orange-soft:#ffefd3;
+  --purple:#6533af;--purple-soft:#f0eaff;
+  --shadow:0 4px 16px #0e386207;--radius:14px;
+}
+body.dark-theme,#authGate{
+  color-scheme:dark;
+  --bg:#061329;--surface:#0a1d39;--surface-soft:#10294d;--raised:#14345d;
+  --ink:#f4f8ff;--muted:#b3c8e5;--line:#244469;--edge:#365e89;
+  --primary:#74c9ff;--primary-dark:#91ddff;--primary-soft:#123562;
+  --action:#2165de;--accent:#69d5ff;--focus:#69d5ff;--wash:#123e773d;
+  --green:#62e8b6;--green-soft:#103e42;--success:#087955;
+  --red:#ff97a7;--red-soft:#452339;--danger:#bd3048;
+  --orange:#ffc677;--orange-soft:#423326;
+  --purple:#c9b2ff;--purple-soft:#2d2954;
+  --shadow:0 6px 18px #010b1b21;
+}
+body,#authGate{--text:var(--ink);font:14px/1.45 "DM Sans",system-ui,sans-serif;color:var(--ink);background-color:var(--bg)}
+body{margin:0;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;accent-color:var(--action)}
+button:disabled{cursor:not-allowed;opacity:.6}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+::placeholder{color:var(--muted);opacity:.83}
+.app-logo{display:inline-flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.05em;font-size:24px;text-decoration:none;color:var(--ink);line-height:1}
+.app-logo b{color:var(--accent)}
+.app-logo img{display:block;flex:none}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

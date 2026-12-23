@@ -260,7 +260,7 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
   pointer-events: none;
 }
 [data-character="ponto"] > :is(img,.puppet) { height: 105% }
-[data-character="lumi"] > :is(img,.puppet) { height: 101.4% }
+[data-character="lumi"] > :is(img,.puppet) { height: 101.7% }
 .universe { display: grid; place-items: center; min-width: 0 }
 .orbit {
   width: 100%;

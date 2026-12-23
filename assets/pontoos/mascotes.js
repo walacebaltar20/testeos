@@ -1,6 +1,6 @@
 /*
  * Teatro de mascotes. Cada peça tem uma articulação própria, em coordenadas
- * da arte original. Um único PNG por personagem também cobre a versão sem JS.
+ * da arte original. Um único arquivo por personagem também cobre a versão sem JS.
  */
 (() => {
   'use strict';
@@ -79,16 +79,15 @@
         joint('shine',404,64,glow(404,64,26,'#fff')+glow(425,86,10,'#9cffff'),true);
     }
     if (name === 'lumi') {
-      const arm = 'M0 368L60 369C42 345 70 318 94 357L116 369Q144 372 182 408Q213 436 238 415Q231 442 212 464L206 505H0Z';
-      const hand = 'M0 368L60 369C42 345 70 318 94 357L116 369Q156 402 103 437L76 440L0 449Z';
-      const blink = `<ellipse cx="297" cy="249" rx="37" ry="46" transform="rotate(15 297 249)" fill="#fdfbfc"/>
-        <ellipse cx="410" cy="265" rx="31" ry="43" transform="rotate(12 410 265)" fill="#fcf9fc"/>
-        <path d="M269 257 Q296 228 320 253M390 273 Q415 244 430 273" fill="none" stroke="#00112f" stroke-width="11" stroke-linecap="round"/>`;
-      const heart = '<path d="M39 172C-35 124 20 84 39 119C65 84 107 125 39 172" fill="#ff6495" stroke="#ff9bac" stroke-width="3"/>';
-      drawing = '<path d="M36 322Q124 279 245 357L234 424Q120 466 54 377Z" fill="#08255c" stroke="#001535" stroke-width="6"/><path d="M227 407L244 393L267 447L219 462L214 454Z" fill="#d3daf4"/>' +
-        base(arm) + joint('arm',246,433,'<ellipse cx="111" cy="407" rx="39" ry="31" fill="#0656cc"/>' +
-          piece(arm+' '+hand) + joint('hand',110,410,piece(hand))) +
-        joint('blink',353,255,blink,true) + joint('heart',39,136,heart,true) + spark(560,245,21);
+      // A manga termina no punho. A mão gira à frente do cabelo, sem arrastar a cadeira.
+      const wave = 'M245 478L291 449L314 447L330 434Q353 416 377 445L389 472L395 493Q413 465 443 489L412 554L404 565Q387 586 349 579L273 563Z';
+      const keys = 'M657 767Q683 711 751 733Q800 751 769 788L743 786L702 798L660 791Z';
+      defs += '<linearGradient id="lumi-lid" x2=".8" y2="1"><stop stop-color="#f4ecfa"/><stop offset="1" stop-color="#f6eff7"/></linearGradient>';
+      const wink = '<path d="M470 324Q551 288 597 334L599 428Q563 470 494 438Z" fill="url(#lumi-lid)"/><path d="M503 397Q548 350 589 400M504 396l-14-5"  stroke="#03132b" fill="none" stroke-width="17" stroke-linecap="round"/>';
+      const heart = '<path d="M987 408C867 326 954 267 987 321C1035 262 1108 331 987 408" fill="#ff638a" stroke="#ffacb6" stroke-width="5"/>';
+      drawing = '<path fill="#101e46" d="M314 430L368 411L396 473L316 447Z"/><ellipse cx="380" cy="573" rx="26" ry="17" fill="#eee7ff"/><path fill="#101d42" d="M661 773Q685 725 743 731L773 773L724 795H668Z"/>' +
+        base(wave,keys) + joint('arm',379,569,piece(wave)) + joint('typing',765,751,piece(keys)) +
+        joint('blink',548,390,wink,true) + joint('heart',987,352,heart,true) + spark(956,557,43) + cheer(237,463,208,1.42);
     }
     if (!drawing) return;
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -182,13 +181,13 @@
       pop('shine',765);
     }
     if (name==='lumi') {
-      swing('arm',[0,-2,22,14,21,8,4],1830);
-      swing('hand',[0,18,-8,26,-5,23,0],1350,260);
+      swing('typing',[0,4,-2,4,0,3,0],710);
+      swing('arm',[0,-9,13,-16,15,-10,4,-1],1570,150);
       tracks.push(t=>{
-        show('blink',pulse(t,512,168,36));
-        if (!show('heart',pulse(t,390,1240,285))) return;
-        const x = (t-390)/1240;
-        move('heart','translate(0 '+curve(x,[128,53,6,-24])+') rotate('+curve(x,[0,-12,8,0])+') scale('+curve(x,[.2,1.1,.92,.75])+')');
+        show('blink',pulse(t,732,226,42));
+        if (!show('heart',pulse(t,645,1310,285))) return;
+        const x = (t-645)/1310;
+        move('heart','translate(0 '+curve(x,[144,50,0,-45])+') rotate('+curve(x,[0,-12,8,0])+') scale('+curve(x,[.2,1.1,.92,.75])+')');
       });
     }
     pop('spark',name==='cifrao'?330:710);
