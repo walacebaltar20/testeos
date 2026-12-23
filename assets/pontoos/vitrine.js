@@ -88,7 +88,7 @@
     root.append(page);
     if(key==='form'||key==='checklist'){
       const f=source.form.cloneNode(true);
-      if(key==='checklist'){const c=f.querySelector('#orderChecklist');c.open=true;const m=f.querySelector('.modal');if(m){m.replaceChildren(c);m.style.padding='24px';}}
+      if(key==='checklist'){const c=f.querySelector('#orderChecklist');c.open=true;c.querySelector('#onlineSessionStatus').textContent='Nuvem conectada • demonstração';c.querySelector('#checklistSummary').textContent='4 testes realizados de 6';c.querySelector('#hardwareChecklist').innerHTML='<div class="checklist-group"><div class="checklist-group-title">Testes manuais de hardware</div><div class="checklist-items">'+[['Tela','Danificada'],['Toque','Funcionando'],['Câmera frontal','Funcionando'],['Bateria','Funcionando'],['Microfone','Não testado'],['Alto-falante','Não testado']].map(([name,status])=>'<div class="check-item"><div class="check-item-copy"><strong class="check-item-name">'+name+'</strong></div><select class="check-select"><option>'+status+'</option></select></div>').join('')+'</div></div>';const m=f.querySelector('.modal');if(m){m.replaceChildren(c);m.style.padding='24px';}}
       root.append(f);
     }
     if(source.modals[key])root.append(source.modals[key].cloneNode(true));
@@ -203,9 +203,9 @@
     const next=choices[(i+(e.key==='ArrowLeft'?-1:1)+choices.length)%choices.length];
     next.click();next.focus();
   });
-  const hover=document.createElement('aside');
-  hover.className='feature-preview';hover.hidden=true;
-  hover.innerHTML='<strong></strong><div class="demo-frame"><iframe sandbox="allow-same-origin" inert tabindex="-1" title="Prévia do PontoOS"></iframe></div><p></p><small>Interface do PontoOS • dados fictícios</small>';
+  const hover=document.createElement('dialog');
+  hover.className='feature-preview';
+  hover.innerHTML='<button class="feature-close" type="button" aria-label="Fechar">×</button><strong></strong><div class="demo-frame"><iframe sandbox="allow-same-origin" inert tabindex="-1" title="Prévia do PontoOS"></iframe></div><p></p><small>Interface do PontoOS • dados fictícios</small>';
   document.body.append(hover);
   const hf=hover.querySelector('iframe');
   sizes.observe(hf.parentElement);
@@ -221,28 +221,21 @@
     ['cloud','Configurações da conta e recursos de dados e backup.']
   ];
   let current=null;
-  function hideFeature(){current=null;hover.hidden=true;}
+  function hideFeature(){current=null;hover.close();}
   async function showFeature(card,i){
     current=card;const [key,desc]=features[i];
     hover.querySelector('strong').textContent=card.querySelector('h3').textContent;
     hover.querySelector('p').textContent=desc;
-    hover.hidden=false;
-    const r=card.getBoundingClientRect(),w=hover.offsetWidth,h=hover.offsetHeight;
-    hover.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px';
-    hover.style.top=Math.max(8,(innerHeight-h)/2)+'px';
+    if(!hover.open)hover.showModal();
     if(await load()&&current===card)render(hf,key);
   }
   document.querySelectorAll('.p2-feature-grid article').forEach((card,i)=>{
     if(!features[i])return;
-    card.tabIndex=0;
-    card.addEventListener('mouseenter',()=>showFeature(card,i));
-    card.addEventListener('mouseleave',hideFeature);
-    card.addEventListener('focus',()=>showFeature(card,i));
-    card.addEventListener('blur',hideFeature);
-    card.addEventListener('click',()=>current===card?hideFeature():showFeature(card,i));
+    const button=document.createElement('button');button.type='button';button.className='feature-eye';button.title='Ver prévia';button.setAttribute('aria-label','Ver prévia de '+card.querySelector('h3').textContent);button.innerHTML=UI.icon('eye');card.append(button);button.addEventListener('click',()=>showFeature(card,i));
   });
-  addEventListener('scroll',hideFeature,{passive:true});addEventListener('resize',hideFeature);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideFeature()});
+  hover.querySelector('.feature-close').addEventListener('click',hideFeature);
+  hover.addEventListener('close',()=>{current=null;});
+  hover.addEventListener('click',e=>{if(e.target===hover)hideFeature();});
   if('IntersectionObserver' in window){
     const visible=new IntersectionObserver(entries=>{
       if(entries.some(item=>item.isIntersecting)){visible.disconnect();load();}
