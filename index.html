@@ -3144,7 +3144,7 @@ with check (
    const overlay=document.createElement('div');
    overlay.id='pontoosSubscriptionLock';overlay.setAttribute('role','alertdialog');overlay.setAttribute('aria-modal','true');
    overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit;color:var(--ink);text-align:center';
-   overlay.innerHTML='<div style="position:relative;width:min(100%,440px);background:var(--surface);border:1px solid var(--muted);border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><button type="button" id="pontoosUnlockClose" aria-label="Fechar aviso" title="Fechar e continuar olhando" style="position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button><div style="font-size:38px;margin-bottom:12px"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-lock"/></svg></div><h2 style="margin:0 0 10px;font-size:23px;color:var(--ink)">Seu teste grátis terminou!</h2><p style="margin:0 0 20px;color:var(--muted);line-height:1.6">Que tal continuar transformando sua oficina? Seus dados estão preservados. Escolha um plano e volte a desfrutar de todos os recursos do PontoOS.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:var(--action);color:white;font-weight:700;font-size:15px;cursor:pointer">Conhecer os planos</button><button type="button" id="pontoosUnlockCloseText" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--muted);border-radius:9px;background:transparent;color:var(--muted);font-weight:650;cursor:pointer">Agora não, quero olhar o sistema</button></div>';
+   overlay.innerHTML='<div style="position:relative;width:min(100%,440px);background:var(--surface);border:1px solid var(--muted);border-radius:18px;padding:30px 24px;box-shadow:0 20px 70px #0008"><button type="button" id="pontoosUnlockClose" aria-label="Fechar aviso" title="Fechar e continuar olhando" style="position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button><div style="font-size:38px;margin-bottom:12px"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-lock"/></svg></div><h2 style="margin:0 0 10px;font-size:23px;color:var(--ink)">Seu teste grátis terminou!</h2><p style="margin:0 0 20px;color:var(--muted);line-height:1.6">Você pode continuar explorando o PontoOS! Para salvar alterações e desfrutar de todos os recursos, escolha um plano. Seus dados estão preservados.</p><button type="button" id="pontoosUnlockSubscribe" style="width:100%;padding:13px 18px;border:0;border-radius:9px;background:var(--action);color:white;font-weight:700;font-size:15px;cursor:pointer">Conhecer os planos</button><button type="button" id="pontoosUnlockCloseText" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--muted);border-radius:9px;background:transparent;color:var(--muted);font-weight:650;cursor:pointer">Agora não, quero olhar o sistema</button></div>';
    document.body.appendChild(overlay);
    const close=()=>removeSubscriptionLock();
    $('pontoosUnlockClose')?.addEventListener('click',close);
@@ -3165,7 +3165,7 @@ with check (
        if(statusEl)statusEl.textContent='Assinatura cancelada. Seus dados continuam preservados.';
        details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
        if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Ver planos';}
-       showSubscriptionLock();
+       removeSubscriptionLock();
      }else if(data.status==='trialing'){
        removeSubscriptionLock();activePlanId=null;
        if(statusEl)statusEl.textContent='Teste grátis ativo: '+data.trial_days_remaining+' dia(s) restante(s). Aproveite todos os recursos do PontoOS.';
@@ -3185,7 +3185,7 @@ with check (
        if(statusEl)statusEl.textContent='Escolha um plano PontoOS. Cobrança imediata e renovação automática no cartão de crédito.';
        details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
        if(subscribe){subscribe.classList.remove('hidden');subscribe.textContent='Conhecer os planos';}
-       showSubscriptionLock();
+       removeSubscriptionLock();
      }
      renderPlanCards();
    }catch(err){if(statusEl)statusEl.textContent='Não foi possível atualizar o status agora. Tente novamente em instantes.';console.warn('PontoOS subscription status check:',err);}
@@ -3207,11 +3207,12 @@ with check (
      return null;
    }
  }
- const protectedButtons=new Set(['newOrderBtn','openSaleModal','sendChecklistQrBtn','openStockEditor','addManualCustomer','openExpenseModal','openTechnicianModal','chooseSavedCustomer','saveSaleQuickProduct']);
+ const protectedButtons=new Set(['sendChecklistQrBtn','saveSaleQuickProduct','executeClearWorkspace']);
+ const protectedMutationSelector='[data-order-delete],[data-stock-delete],[data-delete-customer],[data-delete-technician],[data-delete-expense],[data-delete-sale],[onclick*="confirmReadyPayment"],[onclick*="deleteOrder"]';
  const protectedForms=new Set(['orderForm','stockForm','manualCustomerForm','customerEditorForm','technicianForm','expenseForm','saleForm']);
  document.addEventListener('click',async e=>{
    const button=e.target.closest('button');
-   if(!button||!protectedButtons.has(button.id)||subscriptionActionReplay)return;
+   if(!button||(!protectedButtons.has(button.id)&&!button.matches(protectedMutationSelector))||subscriptionActionReplay)return;
    e.preventDefault();e.stopImmediatePropagation();
    if(subscriptionCheckInFlight)return;
    subscriptionCheckInFlight=true;button.disabled=true;
@@ -3219,6 +3220,7 @@ with check (
    subscriptionCheckInFlight=false;button.disabled=false;
    if(active===true){subscriptionActionReplay=true;button.click();subscriptionActionReplay=false;}
    else if(active===false)showSubscriptionLock();
+   else window.alert('Não foi possível verificar sua assinatura. Confira sua conexão e tente novamente.');
  },true);
  document.addEventListener('submit',async e=>{
    const form=e.target;
@@ -3228,8 +3230,9 @@ with check (
    subscriptionCheckInFlight=true;
    const active=await hasActiveSubscription();
    subscriptionCheckInFlight=false;
-   if(active===true){subscriptionActionReplay=true;form.requestSubmit();subscriptionActionReplay=false;}
+   if(active===true){subscriptionActionReplay=true;try{form.requestSubmit(e.submitter||undefined);}finally{subscriptionActionReplay=false;}}
    else if(active===false)showSubscriptionLock();
+   else window.alert('Não foi possível verificar sua assinatura. Confira sua conexão e tente novamente.');
  },true);
  function openCheckoutTab(){
    const tab=window.open('about:blank','_blank');
@@ -3274,7 +3277,7 @@ with check (
      $('pontoosPlanDetails')?.classList.add('hidden');$('pontoosOpenSubscription')?.classList.remove('hidden');
      if($('pontoosOpenSubscription'))$('pontoosOpenSubscription').textContent='Ver planos';
      if(note)note.textContent='Cancelamento confirmado pelo Mercado Pago.';
-     activePlanId=null;renderPlanCards();close();showSubscriptionLock();
+     activePlanId=null;renderPlanCards();close();removeSubscriptionLock();
    }catch(err){
      if(note)note.textContent=err.message||'Falha ao cancelar assinatura.';
    }finally{if(cancelBtn)cancelBtn.disabled=false;if(modalCancel)modalCancel.disabled=false;}
