@@ -3,7 +3,7 @@
   'use strict';
   const preview=document.getElementById('osPreview'),tour=document.getElementById('osTour');
   const UI=window.PontoUI;
-  const titles={dashboard:'Painel geral',form:'Nova OS',orders:'Ordens de serviço',stock:'Estoque',profile:'Configurações'};
+  const titles={dashboard:'Painel geral',form:'Nova OS',orders:'Ordens de serviço',stock:'Estoque',profile:'Configurações',customers:'Clientes',team:'Equipe técnica',finance:'Financeiro',checklist:'Checklist e QR Code',documents:'Documentos',cloud:'Dados na nuvem'};
   const panels=[...preview.querySelectorAll('[data-demo]')],choices=[...tour.querySelectorAll('[data-screen]')];
   const expanded=tour.querySelector('iframe'),error=preview.querySelector('.demo-error');
   const active=()=>panels.find(panel=>!panel.hidden);
@@ -32,7 +32,7 @@
     name,category,quantity,minimum,cost,price,servicePrice,code:'PC-10'+(i+10),id:String(i)
   }));
   const monthly=(values,k)=>values.map((n,i)=>({[k]:n,date:'2026-0'+(i+1)+'-12'}));
-  const data={now,displayName:'Oficina Horizonte',orders,inventory,customerCount:5,
+  const data={now,displayName:'Empresa Horizonte',orders,inventory,customerCount:5,
     sales:monthly([3220,5610,4480,7240,6040,7850],'total'),
     expenses:monthly([1730,1200,2100,1720,2530,1950],'amount')};
 
@@ -60,13 +60,20 @@
       accessories:'Capa',entryDate:'2026-06-18',total:'380.00'}))$(key).setAttribute('value',val);
     $('problem').textContent='Tela trincada após queda. O toque falha no canto superior.';
     $('technician').innerHTML='<option selected>Carla Dias</option>';
-    return {shell,form,links};
+    const modals={customers:$('manualCustomerModal'),team:$('technicianModal')};
+    for(const modal of Object.values(modals))modal.classList.remove('hidden');
+    modals.customers.querySelector('#manualCustomerName').setAttribute('value','Marina Lopes');
+    modals.customers.querySelector('#manualCustomerPhone').setAttribute('value','(11) 90000-0000');
+    modals.team.querySelector('#newTechnician').setAttribute('value','Carla Dias');
+    modals.team.querySelector('#newTechnicianSpecialty').setAttribute('value','Celulares');
+    $('financeIncome').textContent='R$ 380,00';$('financeExpenses').textContent='R$ 165,00';$('financeProfit').textContent='R$ 215,00';
+    return {shell,form,links,modals};
   }
   function render(frame,key){
     if(!source)return;
     const signature=key+':'+dark;
     if(frame.dataset.render===signature){fit(frame);return;}
-    const page=source.shell.cloneNode(true),section=key==='form'?'orders':key;
+    const page=source.shell.cloneNode(true),section=({form:'orders',checklist:'orders',documents:'orders',team:'profile',cloud:'profile'})[key]||key;
     page.querySelectorAll('main>section').forEach(el=>{
       if(el.id===section+'View')el.classList.remove('hidden');else el.remove();
     });
@@ -77,7 +84,12 @@
     page.querySelector('#themeMoonIcon').classList.toggle('active',dark);
     const root=document.createElement('div');
     root.append(page);
-    if(key==='form')root.append(source.form.cloneNode(true));
+    if(key==='form'||key==='checklist'){
+      const f=source.form.cloneNode(true);
+      if(key==='checklist'){const c=f.querySelector('#orderChecklist');c.open=true;const m=f.querySelector('.modal');if(m){m.replaceChildren(c);m.style.padding='24px';}}
+      root.append(f);
+    }
+    if(source.modals[key])root.append(source.modals[key].cloneNode(true));
     root.querySelectorAll('script,object,embed,iframe,video,audio').forEach(el=>el.remove());
     root.querySelectorAll('*').forEach(el=>{
       for(const attr of [...el.attributes])if(/^on/i.test(attr.name))el.removeAttribute(attr.name);
@@ -189,6 +201,46 @@
     const next=choices[(i+(e.key==='ArrowLeft'?-1:1)+choices.length)%choices.length];
     next.click();next.focus();
   });
+  const hover=document.createElement('aside');
+  hover.className='feature-preview';hover.hidden=true;
+  hover.innerHTML='<strong></strong><div class="demo-frame"><iframe sandbox="allow-same-origin" inert tabindex="-1" title="Prévia do PontoOS"></iframe></div><p></p><small>Interface do PontoOS • dados fictícios</small>';
+  document.body.append(hover);
+  const hf=hover.querySelector('iframe');
+  sizes.observe(hf.parentElement);
+  hf.addEventListener('load',()=>{if(hf.contentDocument?.querySelector('#appShell')){hf.classList.add('ready');fit(hf);}});
+  const features=[
+    ['form','Cadastro de uma ordem de serviço com cliente, aparelho e defeito.'],
+    ['customers','Cadastro de um cliente com nome e telefone.'],
+    ['team','Cadastro de um técnico e sua especialidade.'],
+    ['stock','Consulta de peças, quantidades e preços no estoque.'],
+    ['finance','Consulta dos totais de entradas, despesas e saldo do caixa.'],
+    ['checklist','Área de checklist da ordem de serviço e compartilhamento por QR Code.'],
+    ['documents','Lista de ordens de serviço que dá acesso aos documentos de cada atendimento.'],
+    ['cloud','Configurações da conta e recursos de dados e backup.']
+  ];
+  let current=null;
+  function hideFeature(){current=null;hover.hidden=true;}
+  async function showFeature(card,i){
+    current=card;const [key,desc]=features[i];
+    hover.querySelector('strong').textContent=card.querySelector('h3').textContent;
+    hover.querySelector('p').textContent=desc;
+    hover.hidden=false;
+    const r=card.getBoundingClientRect(),w=hover.offsetWidth,h=hover.offsetHeight;
+    hover.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px';
+    hover.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+8+h<=innerHeight?r.bottom+8:r.top-h-8))+'px';
+    if(await load()&&current===card)render(hf,key);
+  }
+  document.querySelectorAll('.p2-feature-grid article').forEach((card,i)=>{
+    if(!features[i])return;
+    card.tabIndex=0;
+    card.addEventListener('mouseenter',()=>showFeature(card,i));
+    card.addEventListener('mouseleave',hideFeature);
+    card.addEventListener('focus',()=>showFeature(card,i));
+    card.addEventListener('blur',hideFeature);
+    card.addEventListener('click',()=>current===card?hideFeature():showFeature(card,i));
+  });
+  addEventListener('scroll',hideFeature,{passive:true});addEventListener('resize',hideFeature);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideFeature()});
   if('IntersectionObserver' in window){
     const visible=new IntersectionObserver(entries=>{
       if(entries.some(item=>item.isIntersecting)){visible.disconnect();load();}
