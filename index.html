@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/pontoos/app.css?v=2">
   <link rel="stylesheet" href="assets/pontoos/compacto.css?v=2">
   <script src="assets/pontoos/interface.js?v=2"></script>
+  <script src="assets/pontoos/sessao-admin.js?v=2"></script>
 <style>
 .quick-profile-menu{min-width:245px}.quick-identity{padding:12px 10px;border-bottom:1px solid var(--line);display:grid;gap:4px;margin-bottom:5px;overflow-wrap:anywhere}.quick-identity small{color:var(--muted);font-size:12px}
 #orderChecklist .checklist-intro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}#orderChecklist .checklist-help{font-size:12px;flex:1;min-width:160px}#hardwareChecklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;align-items:start}#hardwareChecklist .checklist-group{margin:0;padding:8px;border:1px solid var(--line);border-radius:10px}#hardwareChecklist .checklist-items{display:grid;grid-template-columns:1fr;gap:4px}#hardwareChecklist .check-item{padding:5px;gap:6px;min-height:36px}#hardwareChecklist .check-item-hint{font-size:10px}#hardwareChecklist .check-select{min-height:30px;padding:4px;font-size:12px}#hardwareChecklist .checklist-group-title{margin:0 0 6px;font-size:12px}#orderChecklist textarea{min-height:58px}
@@ -2327,14 +2328,22 @@ module.exports = QRCode;
       $('cloudIndicator').textContent='Nuvem: reconectando…';
     }finally{polling=false;}
   }
-  async function enterWithSession(session){
+  async function enterWithSession(session,loginVersion=null){
     const r=await fetch(PONTOOS_SUPABASE_URL+'/auth/v1/user',{headers:authHeaders(session.access_token)});
     if(!r.ok)throw Error('A sessão expirou. Entre novamente.');
     session.user=await r.json();
     const state=await accountCall('status',session);
     if(state.state!=='active'){showFarewell(state,session);return;}
-    if(String(session.user.email||'').trim().toLowerCase()==='baltarimportsbr@gmail.com'){
-      localStorage.setItem(AUTH_KEY,JSON.stringify(session));location.replace(new URL('admin.html',location.href).href);return;
+    if(PontoAdminSession.isAdmin(session.user)){
+      PontoAdminSession.clearOld(session.access_token);
+      $('authPassword').value='';
+      if(loginVersion===null){
+        hideApp();setAuthMode('login');
+        authMessage('Para acessar a administração, entre com seu e-mail e senha.');
+        return;
+      }
+      PontoAdminSession.openPanel(session.access_token,loginVersion);
+      return;
     }
     invalidateWorkspace();authSession=session;
     const epoch=sessionEpoch;
@@ -2413,9 +2422,57 @@ module.exports = QRCode;
     $('accountOtpCode').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
     $('accountPasswordMessage').textContent='Senha atualizada com sucesso.';
   }
-  async function startAuth(){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey||c.publishableKey==='COLE_AQUI_SUA_CHAVE_SB_PUBLISHABLE'){setAuthMode('login');authMessage('O PontoOS ainda não foi configurado pelo administrador. Entre em contato com o suporte da ferramenta.');return;}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;try{if(authMode==='reset'){if(password.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Não foi possível alterar a senha.');localStorage.removeItem(AUTH_KEY);authSession=null;document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';history.replaceState(null,'',location.pathname+location.search);setAuthMode('login');document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';authMessage('Redefinição concluída. Digite manualmente seu e-mail e sua senha para entrar.');return;}else if(authMode==='signup'){const company=document.getElementById('authCompany').value.trim(),whatsapp=document.getElementById('authWhatsapp').value.trim(),docType=document.getElementById('authDocumentType').value,documentNumber=document.getElementById('authDocument').value.replace(/\D/g,''),partnerCode=document.getElementById('authPartnerCode').value.trim(),confirmPassword=document.getElementById('authConfirmPassword').value;if(!company||!whatsapp||!documentNumber)throw new Error('Preencha a Razão Social, o WhatsApp e o documento.');if(whatsapp.replace(/\D/g,'').length<10)throw new Error('Informe um número de WhatsApp válido.');if((docType==='CPF'&&documentNumber.length!==11)||(docType==='CNPJ'&&documentNumber.length!==14))throw new Error('Confira o número do '+docType+'.');if(password.length<8)throw new Error('A senha deve ter pelo menos 8 caracteres.');if(password!==confirmPassword)throw new Error('As senhas não conferem.');if(!document.getElementById('authTerms').checked)throw new Error('É necessário aceitar os termos e políticas de serviço.');const d=await authFetch('signup?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,password,data:{company_name:company,responsible_name:'',razao_social:company,whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20'}});if(d.access_token)await enterWithSession(d);else authMessage('Cadastro iniciado! Confira seu e-mail e confirme o endereço. Depois volte aqui e entre com sua senha.');}else if(authMode==='recover'){await authFetch('recover?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,gotrue_meta_security:{}});authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com as instruções de recuperação.');}else{const d=await authFetch('token?grant_type=password',{email,password});await enterWithSession(d);}}catch(e){authMessage(e.message);}}
+  async function startAuth(){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey||c.publishableKey==='COLE_AQUI_SUA_CHAVE_SB_PUBLISHABLE'){setAuthMode('login');authMessage('O PontoOS ainda não foi configurado pelo administrador. Entre em contato com o suporte da ferramenta.');return;}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;try{if(authMode==='reset'){if(password.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Não foi possível alterar a senha.');localStorage.removeItem(AUTH_KEY);authSession=null;document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';history.replaceState(null,'',location.pathname+location.search);setAuthMode('login');document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';authMessage('Redefinição concluída. Digite manualmente seu e-mail e sua senha para entrar.');return;}else if(authMode==='signup'){const company=document.getElementById('authCompany').value.trim(),whatsapp=document.getElementById('authWhatsapp').value.trim(),docType=document.getElementById('authDocumentType').value,documentNumber=document.getElementById('authDocument').value.replace(/\D/g,''),partnerCode=document.getElementById('authPartnerCode').value.trim(),confirmPassword=document.getElementById('authConfirmPassword').value;if(!company||!whatsapp||!documentNumber)throw new Error('Preencha a Razão Social, o WhatsApp e o documento.');if(whatsapp.replace(/\D/g,'').length<10)throw new Error('Informe um número de WhatsApp válido.');if((docType==='CPF'&&documentNumber.length!==11)||(docType==='CNPJ'&&documentNumber.length!==14))throw new Error('Confira o número do '+docType+'.');if(password.length<8)throw new Error('A senha deve ter pelo menos 8 caracteres.');if(password!==confirmPassword)throw new Error('As senhas não conferem.');if(!document.getElementById('authTerms').checked)throw new Error('É necessário aceitar os termos e políticas de serviço.');const d=await authFetch('signup?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,password,data:{company_name:company,responsible_name:'',razao_social:company,whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20'}});if(d.access_token)await enterWithSession(d);else authMessage('Cadastro iniciado! Confira seu e-mail e confirme o endereço. Depois volte aqui e entre com sua senha.');}else if(authMode==='recover'){await authFetch('recover?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,gotrue_meta_security:{}});authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com as instruções de recuperação.');}else{
+      const version=PontoAdminSession.exitVersion();
+      const d=await authFetch('token?grant_type=password',{email,password});
+      await enterWithSession(d,version);
+    }}catch(e){authMessage(e.message);}}
   async function logout(){if(cloudTimer&&cloudReady&&!blocked){try{await syncCloudNow();}catch{}}await syncQueue;invalidateWorkspace();clearFiscal();$('authPassword').value='';$('authConfirmPassword').value='';try{if(authSession?.access_token)await authFetch('logout',{},authSession.access_token);}catch{}authSession=null;cloudReady=false;lastCloudUpdated='';orders=[];technicians=[];inventory=[];sales=[];savedCustomers=[];expenses=[];deletedCustomerKeys=[];localStorage.removeItem(AUTH_KEY);localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');hideApp();setAuthMode('login');authMessage('Você saiu da sua conta.');}
-  async function restoreAuth(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.get('type')==='recovery'&&hash.get('access_token')){try{const token=hash.get('access_token');const rr=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:{apikey:authConfig().publishableKey,Authorization:'Bearer '+token}});const u=await rr.json();if(rr.ok){authSession={access_token:token,refresh_token:hash.get('refresh_token')||'',user:u};hideApp();setAuthMode('reset');authMessage('Link validado. Defina sua nova senha.');return;}}catch(e){console.warn('Falha ao validar link de recuperação:',e);}}try{const saved=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(saved?.access_token){let session=saved;let response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:authHeaders(saved.access_token)});if(response.status===401||response.status===403){if(!saved.refresh_token)throw new Error('Sessão expirada');session=await authFetch('token?grant_type=refresh_token',{refresh_token:saved.refresh_token});localStorage.setItem(AUTH_KEY,JSON.stringify(session));response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:authHeaders(session.access_token)});}if(!response.ok)throw new Error('Não foi possível validar a sessão');session.user=await response.json();await enterWithSession(session);return;}}catch(e){console.warn('Restauração de sessão:',e);authMessage('Não foi possível restaurar a sessão. Entre novamente.');}authSession=null;cloudReady=false;hideApp();setAuthMode('login');}
+  async function restoreAuth(){
+    const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+    PontoAdminSession.forgetTransfer();
+    const oldAdmin=PontoAdminSession.clearOld();
+    if(location.hash==='#admin-saiu'){
+      history.replaceState(null,'',location.pathname+location.search);
+      hideApp();setAuthMode('login');
+      authMessage('Você saiu da conta de administrador.');
+      return;
+    }
+    if(hash.get('type')==='recovery'&&hash.get('access_token')){try{const token=hash.get('access_token');const rr=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:{apikey:authConfig().publishableKey,Authorization:'Bearer '+token}});const u=await rr.json();if(rr.ok){authSession={access_token:token,refresh_token:hash.get('refresh_token')||'',user:u};hideApp();setAuthMode('reset');authMessage('Link validado. Defina sua nova senha.');return;}}catch(e){console.warn('Falha ao validar link de recuperação:',e);}}
+    if(oldAdmin){
+      hideApp();setAuthMode('login');
+      authMessage('Para acessar a administração, entre com seu e-mail e senha.');
+      return;
+    }
+    try{
+      const raw=localStorage.getItem(AUTH_KEY);
+      const saved=JSON.parse(raw||'null');
+      if(saved?.access_token){
+        let session=saved;
+        const response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:authHeaders(saved.access_token)});
+        if(response.status===401||response.status===403){
+          if(!saved.refresh_token)throw Error('Sessão expirada');
+          session=await authFetch('token?grant_type=refresh_token',{refresh_token:saved.refresh_token});
+        }else if(!response.ok)throw Error('Não foi possível validar a sessão');
+        else session.user=await response.json();
+        if(localStorage.getItem(AUTH_KEY)!==raw)return;
+        if(PontoAdminSession.isAdmin(session.user)){
+          PontoAdminSession.clearOld(saved.access_token);
+          hideApp();setAuthMode('login');
+          authMessage('Para acessar a administração, entre com seu e-mail e senha.');
+          return;
+        }
+        if(session!==saved)localStorage.setItem(AUTH_KEY,JSON.stringify(session));
+        await enterWithSession(session);
+        return;
+      }
+    }catch{
+      hideApp();setAuthMode('login');
+      authMessage('Não foi possível restaurar a sessão. Entre novamente.');
+      return;
+    }
+    authSession=null;cloudReady=false;hideApp();setAuthMode('login');
+  }
   let onlineConfig = loadOnlineConfig();
   let onlinePollTimer = null;
   let onlineSessionId = null;

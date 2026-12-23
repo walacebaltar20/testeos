@@ -51,6 +51,7 @@ main{padding:18px 16px}
 <div class="stats"><div class="card stat"><label>Usuários cadastrados</label><strong id="totalUsers">—</strong><small>Contas PontoOS</small></div><div class="card stat"><label>Assinaturas ativas</label><strong id="activeSubs">—</strong><small>Autorizadas no Mercado Pago</small></div><div class="card stat"><label>Trials ativos</label><strong id="activeTrials">—</strong><small>Teste grátis de 7 dias</small></div><div class="card stat"><label>Trials iniciados</label><strong id="trialsStarted">—</strong><small>Usuários que testaram</small></div><div class="card stat"><label>Trials convertidos</label><strong id="trialsConverted">—</strong><small>Trial seguido de assinatura ativa</small></div><div class="card stat"><label>Faturamento recebido</label><strong id="revenue">—</strong><small id="paymentCount">Cobranças aprovadas</small></div><div class="card stat"><label>Valor dos planos ativos</label><strong id="contracted">—</strong><small>Valor contratado por ciclo</small></div></div>
 <section class="card section"><div class="section-head"><h2>Usuários e planos</h2><input id="filter" class="search" placeholder="Buscar e-mail ou oficina"></div><div class="table-wrap"><table><thead><tr><th>Usuário / oficina</th><th>Cadastro</th><th>Status</th><th>Plano</th><th>Trial</th><th>Próxima cobrança</th></tr></thead><tbody id="usersRows"></tbody></table></div><div class="note">O período de teste começa no primeiro acesso autenticado. Conversão conta somente quando a assinatura fica autorizada.</div></section>
 <section class="card section"><div class="section-head"><h2>Últimas cobranças aprovadas</h2></div><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Data</th><th>Usuário</th><th>Valor</th><th>Status</th><th>ID da cobrança</th></tr></thead><tbody id="paymentsRows"></tbody></table></div><div class="note">Faturamento recebido soma cobranças aprovadas registradas pelo webhook após instalar esta atualização; não inclui receita futura prevista.</div></section></section></main>
+<script src="assets/pontoos/sessao-admin.js?v=2"></script>
 <script>
 const adminTheme=document.getElementById('adminTheme');
 function setAdminTheme(dark){
@@ -68,9 +69,111 @@ const labels={registered:'Sem trial',trialing:'Trial ativo',authorized:'Assinatu
 function paint(data){const s=data.stats||{};for(const [id,val] of Object.entries({totalUsers:s.total_users??0,activeSubs:s.active_subscriptions??0,activeTrials:s.active_trials??0,trialsStarted:s.trials_started??0,trialsConverted:s.trials_converted??0,revenue:money(s.total_revenue),contracted:money(s.contracted_value),paymentCount:(s.approved_payments??0)+' cobranças aprovadas'}))$(id).textContent=val;users=data.users||[];payments=data.payments||[];$('updated').textContent='Atualizado em '+new Date(data.generated_at||Date.now()).toLocaleString('pt-BR');drawUsers();drawPayments()}
 function drawUsers(){const q=$('filter').value.toLowerCase().trim(),list=users.filter(u=>(u.email+' '+u.company).toLowerCase().includes(q));$('usersRows').innerHTML=list.length?list.map(u=>{const st=u.status||'registered',cls=st==='authorized'?'active':st==='trialing'?'trial':st==='pending'?'pending':['expired','cancelled','rejected'].includes(st)?'bad':'';return '<tr><td><b>'+esc(u.company||u.email||'Usuário')+'</b><small>'+esc(u.email)+'</small></td><td>'+date(u.created_at)+'</td><td><span class="pill '+cls+'">'+esc(labels[st]||st)+'</span></td><td>'+(u.plan_amount?money(u.plan_amount):'—')+'</td><td>'+(u.trial_start?(u.trial_converted?'Convertido':date(u.trial_start)+' – '+date(u.trial_end)):'Não iniciado')+'</td><td>'+date(u.next_payment_date)+'</td></tr>'}).join(''):'<tr><td colspan="6">Nenhum usuário encontrado.</td></tr>'}
 function drawPayments(){const byId=new Map(users.map(u=>[u.id,u]));$('paymentsRows').innerHTML=payments.length?payments.map(p=>'<tr><td>'+date(p.paid_at)+'</td><td>'+esc(byId.get(p.user_id)?.email||'Usuário')+'</td><td><b>'+money(p.amount)+'</b></td><td><span class="pill active">Aprovada</span></td><td>'+esc(p.provider_payment_id)+'</td></tr>').join(''):'<tr><td colspan="5">Nenhuma cobrança aprovada registrada.</td></tr>'}
-async function getData(){const r=await fetch(URL+'/functions/v1/pontoos-admin-dashboard',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'}),d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Falha ao carregar painel');return d}
-async function restoreAdminSession(){try{const saved=JSON.parse(localStorage.getItem('pontoos_auth_session_v1')||'null');if(!saved?.access_token||String(saved.user?.email||'').trim().toLowerCase()!=='baltarimportsbr@gmail.com')return;token=saved.access_token;$('loginError').textContent='Validando sessão...';const data=await getData();$('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('loginError').textContent='';paint(data)}catch(e){token='';$('loginError').textContent='Não foi possível validar a sessão. Entre novamente.'}}restoreAdminSession();
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='Validando acesso...';try{const r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})}),d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)throw new Error(d.msg||d.message||'E-mail ou senha inválidos');token=d.access_token;const data=await getData();$('loginView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');paint(data)}catch(err){token='';$('loginError').textContent=err.message||'Falha no login'}finally{$('loginBtn').disabled=false}});
-$('refresh').addEventListener('click',async()=>{const b=$('refresh');b.disabled=true;b.textContent='Atualizando...';try{paint(await getData())}catch(e){alert(e.message)}finally{b.disabled=false;b.textContent='Atualizar dados'}});
-$('filter').addEventListener('input',drawUsers);$('logout').addEventListener('click',()=>{token='';users=[];payments=[];$('dashboard').classList.add('hidden');$('loginView').classList.remove('hidden');$('logout').classList.add('hidden');$('password').value=''});
+const adminSession=PontoAdminSession;
+let generation=0, leaving=false;
+adminSession.clearOld();
+
+async function revoke(access){
+  if(!access)return true;
+  try{
+    const response=await fetch(URL+'/auth/v1/logout?scope=local',{
+      method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access},
+      keepalive:true,cache:'no-store',signal:AbortSignal.timeout(5000)
+    });
+    return response.ok || response.status===401 || response.status===403;
+  }catch{return false;}
+}
+function clearPanel(){
+  generation++;
+  const previous=token;
+  token='';users=[];payments=[];
+  $('dashboard').classList.add('hidden');
+  $('logout').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  $('loginBtn').disabled=false;
+  $('email').value=$('password').value=$('filter').value='';
+  $('loginError').textContent='';
+  for(const id of ['usersRows','paymentsRows','updated','paymentCount','totalUsers','activeSubs','activeTrials','trialsStarted','trialsConverted','revenue','contracted'])$(id).textContent='';
+  adminSession.forgetTransfer();
+  return previous;
+}
+async function signOut(notify){
+  if(leaving)return;
+  leaving=true;
+  const old=clearPanel();
+  if(notify)adminSession.broadcastExit();
+  $('loginBtn').disabled=true;
+  $('loginError').textContent='Saindo…';
+  const ok=await revoke(old);
+  if(ok){
+    location.replace('index.html?auth=login&v=sessao2#admin-saiu');
+  }else{
+    leaving=false;
+    $('loginBtn').disabled=false;
+    $('loginError').textContent='Você saiu neste navegador. Não foi possível confirmar a saída no servidor.';
+  }
+}
+async function getData(access){
+  const r=await fetch(URL+'/functions/v1/pontoos-admin-dashboard',{
+    method:'POST',cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:'{}'
+  });
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok||!data.ok)throw Object.assign(Error(data.error||'Falha ao carregar painel.'),{status:r.status});
+  return data;
+}
+async function login(transfer){
+  if(leaving||$('loginBtn').disabled)return;
+  const attempt=++generation;
+  $('loginBtn').disabled=true;
+  $('loginError').textContent='Validando acesso…';
+  try{
+    if(!transfer){
+      const response=await fetch(URL+'/auth/v1/token?grant_type=password',{
+        method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})
+      });
+      const auth=await response.json().catch(()=>({}));
+      if(!response.ok||!auth.access_token)throw Error('Confira o e-mail e a senha.');
+      if(attempt!==generation){void revoke(auth.access_token);return;}
+      transfer=auth.access_token;
+    }
+    token=transfer;
+    $('password').value='';
+    const data=await getData(transfer);
+    if(attempt!==generation)return;
+    paint(data);
+    $('loginView').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('logout').classList.remove('hidden');
+    $('loginError').textContent='';
+  }catch(err){
+    if(attempt!==generation)return;
+    void revoke(clearPanel());
+    $('loginError').textContent=err.message||'Entre novamente.';
+  }finally{if(attempt===generation)$('loginBtn').disabled=false;}
+}
+$('loginForm').addEventListener('submit',event=>{event.preventDefault();return login('');});
+$('refresh').addEventListener('click',async()=>{
+  if(!token)return;
+  const attempt=generation,button=$('refresh');
+  button.disabled=true;
+  try{
+    const data=await getData(token);
+    if(attempt===generation)paint(data);
+  }catch(e){
+    if(attempt!==generation)return;
+    if(e.status===401||e.status===403){void revoke(clearPanel());$('loginError').textContent='Sessão encerrada. Entre novamente.';}
+    else alert(e.message);
+  }finally{button.disabled=false;}
+});
+$('filter').addEventListener('input',drawUsers);
+$('logout').addEventListener('click',()=>signOut(true));
+window.addEventListener('storage',event=>{
+  if((event.key===adminSession.exitKey||event.key===null)&&(token||$('loginBtn').disabled))void signOut(false);
+});
+window.addEventListener('pagehide',()=>{void revoke(clearPanel());});
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){leaving=false;clearPanel();$('refresh').disabled=false;}
+});
+{const transfer=adminSession.takeTransfer();if(transfer)void login(transfer);}
 </script></body></html>
