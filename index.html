@@ -12,71 +12,6 @@
   <link rel="stylesheet" href="assets/pontoos/app.css?v=2">
   <link rel="stylesheet" href="assets/pontoos/compacto.css?v=2">
   <script src="assets/pontoos/interface.js?v=2"></script>
-  <script>
-// Formato da oficina e validação de importação. Não lê sessão, cobrança ou credenciais.
-(function(root){
-  const keys=['orders','technicians','inventory','expenses','sales','savedCustomers','deletedCustomerKeys'];
-  const empty=()=>Object.fromEntries(keys.map(k=>[k,[]]));
-  function unpack(record){
-    const data=empty();
-    if(!record)return data;
-    for(const k of keys){
-      const field=(['orders','technicians'].includes(k)?record:record.workshop)?.[k];
-      if(field===undefined&&record.workshop&&Object.keys(record.workshop).length===0&&!['orders','technicians'].includes(k))continue;
-      if(!Array.isArray(field))throw Error('Formato inesperado na nuvem. Dados não alterados.');
-      data[k]=field;
-    }
-    return data;
-  }
-  function parseBackup(raw,current){
-    let data;
-    try{data=JSON.parse(raw,(key,value)=>{
-      if(['__proto__','prototype','constructor'].includes(key))throw Error();
-      return value;
-    });}catch{throw Error('Arquivo JSON inválido.');}
-    if(Array.isArray(data))data={orders:data};
-    else if(data?.app!=='PontoOS'||(data.version!=null&&![1,2,3,4].includes(data.version)))throw Error('Versão de backup incompatível.');
-    if(!Array.isArray(data.orders))throw Error('O arquivo não contém uma lista de ordens.');
-    const next=empty();
-    for(const key of keys){
-      if(!Object.hasOwn(data,key)){
-        if(data.version===4)throw Error('Arquivo incompleto. Falta '+key+'.');
-        next[key]=current[key];
-        continue;
-      }
-      const rows=data[key],ids=new Set();
-      if(!Array.isArray(rows))throw Error('Lista inválida em '+key+'.');
-      next[key]=rows.map((v,i)=>{
-        const bad=()=>{throw Error('Registro inválido ou duplicado em '+key+' (linha '+(i+1)+').');};
-        if(key==='deletedCustomerKeys'){if(typeof v!=='string')bad();return v;}
-        if(key==='technicians'&&typeof v==='string')v={name:v,phone:'',specialty:''};
-        if(!v||typeof v!=='object'||Array.isArray(v))bad();
-        if(['orders','sales','expenses','inventory'].includes(key)){
-          if(typeof v.id!=='string'||!/^[a-zA-Z0-9_.:-]{1,128}$/.test(v.id)||ids.has(v.id))bad();
-          ids.add(v.id);
-        }
-        for(const k of ['customer','phone','name','document','customerDocument','brandModel','device','status','number','entryDate','photo']){
-          if(v[k]!=null&&typeof v[k]!=='string')bad();
-        }
-        if(key==='orders'&&(!v.number||!v.customer||!v.status||!/^\d{4}-\d\d-\d\d$/.test(v.entryDate||'')))bad();
-        if(['inventory','technicians','savedCustomers'].includes(key)&&!v.name?.trim()&&!v.phone?.trim())bad();
-        if(v.photo&&!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v.photo))bad();
-        for(const k of ['total','paid','quantity','price','amount','cost','minimum','servicePrice','unitPrice'])
-          if(v[k]!=null&&(!['string','number'].includes(typeof v[k])||!Number.isFinite(Number(v[k]))))bad();
-        return v;
-      });
-    }
-    return next;
-  }
-  async function commit(write,apply,data){
-    const rev=await write(data);
-    if(typeof rev!=='string'||!Number.isFinite(Date.parse(rev)))throw Error('A nuvem não confirmou a gravação. Atualize antes de repetir.');
-    apply(data,rev);
-  }
-  root.PontoOficina={keys,empty,unpack,parseBackup,commit};
-})(globalThis);
-
-  </script>
 <style>
 .quick-profile-menu{min-width:245px}.quick-identity{padding:12px 10px;border-bottom:1px solid var(--line);display:grid;gap:4px;margin-bottom:5px;overflow-wrap:anywhere}.quick-identity small{color:var(--muted);font-size:12px}
 #orderChecklist .checklist-intro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}#orderChecklist .checklist-help{font-size:12px;flex:1;min-width:160px}#hardwareChecklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;align-items:start}#hardwareChecklist .checklist-group{margin:0;padding:8px;border:1px solid var(--line);border-radius:10px}#hardwareChecklist .checklist-items{display:grid;grid-template-columns:1fr;gap:4px}#hardwareChecklist .check-item{padding:5px;gap:6px;min-height:36px}#hardwareChecklist .check-item-hint{font-size:10px}#hardwareChecklist .check-select{min-height:30px;padding:4px;font-size:12px}#hardwareChecklist .checklist-group-title{margin:0 0 6px;font-size:12px}#orderChecklist textarea{min-height:58px}
@@ -105,6 +40,18 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
 #manualCustomerForm,#customerEditorForm .form-grid{gap:16px}
 #manualCustomerForm input,#customerEditorForm input:not([type=hidden]){min-height:44px;border-radius:10px}
 @media(max-width:600px){.customer-overview{gap:6px;padding:0 12px 12px}.customer-overview>div{padding:9px}.customer-overview strong{font-size:20px}#customersView .panel-head{padding:14px}#customersView .os-search{min-width:100%}}
+.account-stack{display:grid;gap:15px;line-height:1.5}
+.account-stack p{margin:0}
+.account-buttons,.customer-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.account-buttons{justify-content:flex-end}
+#closeError,#recoveryError{color:var(--red,#b42743)}
+#farewell{min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#123965,#061329 70%);padding:36px 16px;display:grid;place-items:center}
+#farewell>.account-stack{background:#fff;color:#122443;text-align:center;padding:28px;max-width:465px;border-radius:22px;box-shadow:0 15px 70px #030c2244}
+#farewell img{width:125px;margin:auto}
+#farewell h1{font-size:26px;letter-spacing:-.7px;margin:0}
+#farewell .field{text-align:left;color:#172744}
+#farewell .btn:not(.btn-primary){color:#16428b;background:#edf5ff}
+#farewell [role=status]:empty,#closeError:empty{display:none}
 .customer-controls{padding:0 20px 14px}
 .customer-controls button{border-radius:18px;padding:7px 13px}
 .customer-controls button[aria-pressed=true]{background:var(--primary,#2563eb);color:white}
@@ -127,7 +74,7 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
  #customersView .panel-head{grid-template-columns:minmax(0,1fr) auto}
  #customersView .panel-subtitle{overflow-wrap:anywhere}
 }
-</style></head>
+</style><script src="assets/pontoos/oficina.js?v=20261223"></script></head>
 <body>
 <div id="authGate"><div class="auth-layout">
   <div class="auth-card" data-auth-mode="login">
@@ -322,6 +269,7 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
           <section id="pane-access" data-pane="access" hidden>
             <h2>Sessão e dados</h2>
             <button class="setting-row" id="downloadManualBackup" type="button"><span>↓</span><span><b>Baixar backup manual</b><small>Salvar os registros da oficina em um arquivo JSON</small></span><span>›</span></button><button class="setting-row" id="restoreManualBackup" type="button"><span>↑</span><span><b>Restaurar backup</b><small>Importar arquivo e sincronizar com a nuvem</small></span><span>›</span></button><p id="manualBackupStatus" role="status" style="font-size:12px;color:var(--muted);overflow-wrap:anywhere"></p>
+            <button class="setting-row destructive" id="openCloseAccount" type="button"><span>×</span><span><b>Excluir minha conta</b><small>Suspender o acesso e permitir reativação por 30 dias</small></span><span>›</span></button>
             <button class="setting-row destructive" id="openClearWorkspace" type="button"><span><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-trash"/></svg></span><span><b>Apagar todos os dados</b><small>Excluir os registros da oficina de forma permanente</small></span><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-right"/></svg></button>
           </section>
         </div>
@@ -410,6 +358,36 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="closeAccountModal" role="dialog" aria-modal="true" aria-labelledby="closeAccountTitle">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head"><div><h2 id="closeAccountTitle">Excluir minha conta</h2><p>Esta ação também interrompe as renovações.</p></div>
+      <button class="icon-btn" type="button" data-close="closeAccountModal" aria-label="Fechar">×</button></div>
+    <form id="closeAccountForm" class="form-body account-stack">
+      <p>Você perderá o acesso à oficina agora. Para recuperar seus dados, entre novamente e reative a conta antes do fim dos 30 dias. Depois desse prazo, a recuperação fica indisponível e a exclusão definitiva fica pendente de revisão.</p>
+      <p>O backup inclui os registros da oficina. Guarde seus documentos fiscais separadamente. A reativação não reinicia a cobrança nem o período de teste.</p>
+      <button class="btn" type="button" id="beforeCloseBackup">Baixar backup da oficina</button>
+      <label class="field">Senha atual<input id="closePassword" type="password" required autocomplete="current-password"></label>
+      <label><input id="closeConsent" type="checkbox" required> Confirmo a suspensão da conta e o cancelamento da renovação, se houver.</label>
+      <div role="status" id="closeError"></div>
+      <div class="account-buttons"><button class="btn" type="button" data-close="closeAccountModal">Voltar</button>
+      <button class="btn" style="background:#ba263c;color:white" type="submit">Solicitar exclusão</button></div>
+    </form>
+  </div>
+</div>
+<section id="farewell" hidden aria-labelledby="byeTitle">
+  <div class="account-stack">
+    <img src="assets/pontoos/nico-despedida.png" alt="Nico acenando em despedida">
+    <h1 id="byeTitle" tabindex="-1">Sentiremos sua falta!</h1>
+    <p id="byeMessage"></p>
+    <form class="account-stack" id="recoverAccountForm" hidden>
+      <label class="field">Senha atual<input id="recoverPassword" type="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary" type="submit">Reativar minha conta</button>
+      <small>A reativação mantém seus registros e não retoma cobranças.</small>
+    </form>
+    <div role="status" id="recoveryError"></div>
+    <button class="btn" type="button" id="byeLogin">Voltar para a entrada</button>
+  </div>
+</section>
 <div class="modal-backdrop hidden" id="customerHistoryModal" role="dialog" aria-modal="true" aria-labelledby="customerHistoryTitle">
   <div class="modal" style="max-width:620px">
     <div class="modal-head"><span class="modal-icon"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-people"/></svg></span><div><h2 id="customerHistoryTitle">Histórico de ordens</h2><p id="customerHistoryName"></p></div><button class="icon-btn" type="button" data-close="customerHistoryModal" aria-label="Fechar"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button></div>
@@ -1865,6 +1843,7 @@ module.exports = QRCode;
   }
   function openModal(id) { $(id).classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
   function closeModal(id) {
+    if(id==='closeAccountModal')$('closeAccountForm').reset();
     $(id).classList.add('hidden');
     if(!document.querySelector('.modal-backdrop:not(.hidden)'))document.body.style.overflow='';
     if (id === 'qrScanModal') stopQrCamera();
@@ -1927,7 +1906,7 @@ module.exports = QRCode;
     const index=savedCustomers.findIndex(c=>(digits&&String(c.phone||'').replace(/\D/g,'')===digits)||(!digits&&docDigits&&String(c.document||'').replace(/\D/g,'')===docDigits));
     const item={...(index>=0?savedCustomers[index]:{}),key:digits||docDigits||name.toLocaleLowerCase('pt-BR'),name,phone,document};deletedCustomerKeys=deletedCustomerKeys.filter(k=>k!==item.key);
     if(index>=0)savedCustomers[index]=item;else savedCustomers.push(item);
-    saveExtraData().catch(e=>showToast('Não foi possível sincronizar o cadastro do cliente: '+e.message));
+    // O cadastro e a OS são gravados na mesma revisão.
   }
   let customerFilter='all';
   $('customerFilters').addEventListener('click',e=>{
@@ -2036,10 +2015,11 @@ module.exports = QRCode;
   const PONTOOS_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t';
   const AUTH_KEY='pontoos_auth_session_v1';
   const CLOUD_TABLE='pontoos_cloud_state';
-  let authSession=null, cloudReady=false, cloudTimer=null, cloudBusy=false, lastCloudUpdated='';
+  let authSession=null, cloudReady=false, cloudTimer=null, lastCloudUpdated='';
   let authMode='login';
   const authConfig=()=>normalizedOnlineConfig(loadOnlineConfig());
   // Ponte restrita para o módulo de assinatura, isolado em outro escopo.
+  window.pontoosWorkspaceReady=()=>cloudReady&&!blocked&&!exclusive;
   window.pontoosGetBillingContext=()=>({accessToken:authSession?.access_token||'',config:authConfig()});
   const authHeaders=(token)=>({'apikey':authConfig().publishableKey,'Authorization':'Bearer '+token,'Content-Type':'application/json'});
   function authMessage(msg){const el=document.getElementById('authMessage');if(el)el.textContent=msg;}
@@ -2074,15 +2054,62 @@ module.exports = QRCode;
     authMessage('');
   }
   async function authFetch(path,body,token){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey)throw new Error('Configure a URL e a chave pública do Supabase primeiro.');const r=await fetch(c.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{apikey:c.publishableKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Falha na autenticação ('+r.status+').');return data;}
-  async function cloudRequest(method,body){const c=authConfig();const r=await fetch(c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?on_conflict=user_id',{method,headers:{...authHeaders(authSession.access_token),Prefer:'resolution=merge-duplicates,return=representation'},body:body?JSON.stringify(body):undefined});const t=await r.text();if(!r.ok){let detail=t;try{const parsed=JSON.parse(t);detail=[parsed.message,parsed.details,parsed.hint,parsed.code].filter(Boolean).join(' — ')||t;}catch{}throw new Error('Supabase HTTP '+r.status+': '+(detail||'Falha ao sincronizar dados.'));}return t?JSON.parse(t):[];}
-  async function saveExtraData(){
-    if(!authSession?.access_token)return;
-    const c=authConfig(), metadata={...(authSession.user.user_metadata||{}),pontoos_inventory:inventory,pontoos_expenses:expenses,pontoos_sales:sales,pontoos_customers:savedCustomers,pontoos_deleted_customers:deletedCustomerKeys};
-    const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:{...authHeaders(authSession.access_token),'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.msg||d.message||'Não foi possível salvar os dados.');
-    authSession.user=d;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
+  let recoverSession=null;
+  async function accountCall(action,session,password){
+    const r=await fetch(PONTOOS_SUPABASE_URL+'/functions/v1/pontoos-conta',{
+      method:'POST',headers:authHeaders(session.access_token),cache:'no-store',
+      signal:AbortSignal.timeout(40000),body:JSON.stringify({action,password,confirm:action!=='status'})});
+    const body=await r.json().catch(()=>null);
+    if(!r.ok||!['active','pending','closed'].includes(body?.state))
+      throw Object.assign(Error(body?.error||'Não foi possível confirmar a situação da conta.'),{status:r.status});
+    return body;
   }
+  function showFarewell(info,session=null){
+    invalidateWorkspace();clearFiscal();
+    document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(el=>closeModal(el.id));
+    localStorage.removeItem(AUTH_KEY);authSession=null;
+    useWorkspace(PontoOficina.empty(),'');
+    $('authPassword').value='';$('closeAccountForm').reset();$('recoverAccountForm').reset();
+    $('authGate').style.display='none';$('appShell').style.display='none';
+    recoverSession=info.state==='pending'?session:null;
+    $('byeMessage').textContent=info.state==='pending'?
+      'Sua oficina está suspensa. '+(session?'Reative a conta':'Entre novamente e reative a conta')+' antes de '+
+      new Date(info.until).toLocaleString('pt-BR',{dateStyle:'long',timeStyle:'medium'})+' (horário local).':
+      'O prazo de recuperação terminou. O acesso foi encerrado e a exclusão definitiva aguarda revisão.';
+    $('recoverAccountForm').hidden=!recoverSession;
+    $('farewell').hidden=false;$('byeTitle').focus();
+  }
+  $('openCloseAccount').addEventListener('click',()=>{
+    $('closeAccountForm').reset();$('closeError').textContent='';openModal('closeAccountModal');
+  });
+  $('beforeCloseBackup').addEventListener('click',exportBackup);
+  $('byeLogin').addEventListener('click',()=>location.reload());
+  $('closeAccountForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,btn=form.querySelector('[type=submit]');
+    if(btn.disabled)return;
+    if(pendingWrites||cloudTimer||exclusive||blocked){$('closeError').textContent='Confira a sincronização e o backup antes de continuar.';return;}
+    btn.disabled=true;$('closeError').textContent='Conferindo conta e assinatura…';
+    try{
+      const state=await accountCall('request',authSession,$('closePassword').value);
+      if(state.state==='active')throw Error('Solicitação não confirmada.');
+      showFarewell(state);
+    }catch(e){$('closeError').textContent=e.message;}
+    finally{btn.disabled=false;$('closePassword').value='';}
+  });
+  $('recoverAccountForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const btn=event.currentTarget.querySelector('[type=submit]');
+    if(!recoverSession||btn.disabled)return;
+    btn.disabled=true;
+    try{
+      const result=await accountCall('recover',recoverSession,$('recoverPassword').value);
+      if(result.state!=='active')throw Error('Reativação não confirmada.');
+      localStorage.setItem(AUTH_KEY,JSON.stringify(recoverSession));location.reload();
+    }catch(e){$('recoveryError').textContent=e.message;}
+    finally{btn.disabled=false;$('recoverPassword').value='';}
+  });
+
   let financeReportRows=[];
   let fiscal=null, openingFiscal=false, fiscalGeneration=0;
   function clearFiscal(){
@@ -2100,7 +2127,7 @@ module.exports = QRCode;
     const generation=fiscalGeneration;
     openingFiscal=true;
     try {
-      const {mount}=await import('./assets/pontoos/fiscal.js?v=2');
+      const {mount}=await import('./assets/pontoos/fiscal.js?v=20261223');
       if(generation!==fiscalGeneration||user!==authSession?.user?.id) return;
       fiscal=mount(panel,{
         sources:()=>({orders,sales,customers:customerRecords(),account:authSession?.user?.user_metadata||{}}),
@@ -2199,11 +2226,134 @@ module.exports = QRCode;
   function showApp(){document.getElementById('authGate').style.display='none';document.getElementById('appShell').style.display='';}
   function hideApp(){document.getElementById('authGate').style.display='flex';document.getElementById('appShell').style.display='none';}
   function currentTechnicians(){return technicians.map(t=>typeof t==='string'?{name:t,phone:'',specialty:''}:t);}
-  function queueCloudSave(){if(!authSession||!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudTimer=null;if(cloudBusy){queueCloudSave();return;}syncCloudNow();},900);}
-  async function syncCloudNow(){if(!authSession||!cloudReady||cloudBusy)return;cloudBusy=true;try{const saved=await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders,technicians:currentTechnicians(),updated_at:new Date().toISOString()});lastCloudUpdated=saved?.[0]?.updated_at||new Date().toISOString();document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';if($('outputAutosaveState')&&!cloudTimer)$('outputAutosaveState').textContent='Salvo na nuvem';}catch(e){if($('outputAutosaveState'))$('outputAutosaveState').textContent='Gravação não confirmada';document.getElementById('cloudIndicator').textContent='Nuvem: erro ao sincronizar';console.error(e);}finally{cloudBusy=false;}}
-  async function loadCloudState(){const c=authConfig();const url=c.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?select=orders,technicians,updated_at&user_id=eq.'+encodeURIComponent(authSession.user.id)+'&limit=1';const r=await fetch(url,{headers:authHeaders(authSession.access_token)});const t=await r.text();if(!r.ok)throw new Error(t||'Não foi possível carregar os dados da nuvem.');return t?JSON.parse(t)[0]||null:null;}
-  async function pollCloudChanges(){if(!authSession||!cloudReady||cloudBusy||cloudTimer)return;try{const previous=lastCloudUpdated;const session=authSession;const remote=await loadCloudState();if(session!==authSession||cloudBusy||cloudTimer)return;if(remote?.updated_at&&(!previous||remote.updated_at>previous)&&lastCloudUpdated===previous){lastCloudUpdated=remote.updated_at;orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];renderAll();if(activeView==='profile')renderTechnicians();document.getElementById('cloudIndicator').textContent='Nuvem: atualizado';}}catch(e){document.getElementById('cloudIndicator').textContent='Nuvem: reconectando…';}}
-  async function enterWithSession(session){let verifiedEmail=String(session?.user?.email||'').trim().toLowerCase();if(session?.access_token){try{const verifiedResponse=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:{apikey:authConfig().publishableKey,Authorization:'Bearer '+session.access_token}});if(verifiedResponse.ok){const verifiedUser=await verifiedResponse.json();session.user=verifiedUser;verifiedEmail=String(verifiedUser?.email||'').trim().toLowerCase();}}catch(e){console.warn('Não foi possível confirmar o e-mail da sessão:',e);}}if(verifiedEmail==='baltarimportsbr@gmail.com'){localStorage.setItem('pontoos_auth_session_v1',JSON.stringify(session));window.location.replace(new URL('admin.html',location.href).href);return;}authSession=session;localStorage.setItem(AUTH_KEY,JSON.stringify(session));localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');for(const key of Object.keys(localStorage)){if(key.startsWith('pontoos_precloud_backup_')||key.startsWith('pontoos_cloud_migrated_'))localStorage.removeItem(key);}orders=[];technicians=[];inventory=Array.isArray(session.user.user_metadata?.pontoos_inventory)?session.user.user_metadata.pontoos_inventory:[];expenses=Array.isArray(session.user.user_metadata?.pontoos_expenses)?session.user.user_metadata.pontoos_expenses:[];sales=Array.isArray(session.user.user_metadata?.pontoos_sales)?session.user.user_metadata.pontoos_sales:[];savedCustomers=Array.isArray(session.user.user_metadata?.pontoos_customers)?session.user.user_metadata.pontoos_customers:[];deletedCustomerKeys=Array.isArray(session.user.user_metadata?.pontoos_deleted_customers)?session.user.user_metadata.pontoos_deleted_customers:[];cloudReady=false;showApp();document.getElementById('cloudIndicator').textContent='Nuvem: carregando…';try{const remote=await loadCloudState();if(remote){lastCloudUpdated=remote.updated_at||'';orders=Array.isArray(remote.orders)?remote.orders:[];technicians=Array.isArray(remote.technicians)?remote.technicians:[];}else{orders=[];technicians=[];const created=await cloudRequest('POST',{user_id:session.user.id,company_name:session.user.user_metadata?.company_name||'',responsible_name:session.user.user_metadata?.responsible_name||'',orders,technicians,updated_at:new Date().toISOString()});lastCloudUpdated=created?.[0]?.updated_at||'';}cloudReady=true;if(!savedCustomers.length&&orders.length){savedCustomers=customerRecords().map(c=>({key:c.key,name:c.name,phone:c.phone,document:c.document}));saveExtraData().catch(e=>console.warn('Falha ao migrar clientes:',e));}renderAll();renderTechnicians();if(!window.pontoosCloudPoll){window.pontoosCloudPoll=setInterval(pollCloudChanges,15000);}document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';}catch(e){cloudReady=false;const indicator=document.getElementById('cloudIndicator');const detail=String(e?.message||e||'Erro desconhecido');indicator.textContent='Nuvem: erro de conexão';indicator.title=detail;showToast('Falha ao carregar a nuvem: '+detail);console.error('PontoOS cloud connection:',e);}await window.pontoosRefreshSubscriptionGate?.();}
+  function currentWorkspace(){
+    return {orders,technicians:currentTechnicians(),inventory,expenses,sales,savedCustomers,deletedCustomerKeys};
+  }
+  function useWorkspace(data,revision){
+    ({orders,technicians,inventory,expenses,sales,savedCustomers,deletedCustomerKeys}=data);
+    lastCloudUpdated=revision||'';
+    renderAll();renderTechnicians();renderCustomers();renderStock();renderFinance();
+  }
+  let syncQueue=Promise.resolve(),pendingWrites=0,sessionEpoch=0,exclusive=false,polling=false,blocked=false;
+  function invalidateWorkspace(){
+    sessionEpoch++;clearTimeout(cloudTimer);cloudTimer=null;lastCloudUpdated='';cloudReady=false;
+    clearInterval(window.pontoosCloudPoll);window.pontoosCloudPoll=null;
+    clearInterval(onlinePollTimer);onlinePollTimer=null;
+    blocked=false;
+  }
+  async function saveRevision(payload,epoch){
+    if(epoch!==sessionEpoch||!cloudReady||!authSession?.access_token||blocked)throw Error('Reabra a conta antes de salvar.');
+    const r=await fetch(PONTOOS_SUPABASE_URL+'/rest/v1/rpc/pontoos_save_workspace',{
+      method:'POST',headers:authHeaders(authSession.access_token),signal:AbortSignal.timeout(25000),
+      body:JSON.stringify({payload,expected:lastCloudUpdated||null})});
+    const result=await r.json().catch(()=>null);
+    if(epoch!==sessionEpoch)throw Error('Sessão alterada.');
+    if(!r.ok){
+      if(result?.code==='40001')throw Error('Outra janela alterou a oficina. Baixe uma cópia local e recarregue antes de tentar de novo.');
+      if(r.status===403){if(!exclusive)await window.pontoosCheckWrite?.();throw Error('Sem acesso para salvar. Verifique o plano e a sessão.');}
+      throw Error('Falha ao gravar. Confira a conexão e atualize antes de repetir.');
+    }
+    return result;
+  }
+  function syncCloudNow(){
+    clearTimeout(cloudTimer);cloudTimer=null;
+    if(!cloudReady||exclusive||blocked)return Promise.reject(Error('Aguarde a sincronização ou reabra a conta.'));
+    const epoch=sessionEpoch,snapshot=structuredClone(currentWorkspace());
+    pendingWrites++;$('cloudIndicator').textContent='Nuvem: salvando…';
+    const task=syncQueue.then(async()=>{
+      await PontoOficina.commit(x=>saveRevision(x,epoch),(_,rev)=>{
+        lastCloudUpdated=rev;
+        $('cloudIndicator').textContent='Nuvem: sincronizado';
+        const badge=$('outputAutosaveState');if(badge)badge.textContent='Salvo na nuvem';
+      },snapshot);
+    }).catch(e=>{
+      if(epoch===sessionEpoch){
+        blocked=true;$('cloudIndicator').textContent='Nuvem: alteração não confirmada';
+        const badge=$('outputAutosaveState');if(badge)badge.textContent='Gravação não confirmada';
+        showToast(e.message);
+      }
+      throw e;
+    }).finally(()=>{pendingWrites--;});
+    syncQueue=task.catch(()=>{});
+    return task;
+  }
+  function saveExtraData(){return syncCloudNow();}
+  function queueCloudSave(){
+    clearTimeout(cloudTimer);
+    cloudTimer=setTimeout(()=>syncCloudNow().catch(e=>showToast(e.message)),500);
+  }
+  async function replaceWorkspace(next){
+    if(!cloudReady||exclusive||blocked||pendingWrites||cloudTimer||polling)throw Error('Aguarde a sincronização. Se houver erro, recarregue a oficina.');
+    const epoch=sessionEpoch;
+    exclusive=true;$('appShell').inert=true;
+    try{
+      await PontoOficina.commit(x=>saveRevision(x,epoch),useWorkspace,next);
+      $('cloudIndicator').textContent='Nuvem: sincronizado';
+    }finally{exclusive=false;$('appShell').inert=false;}
+  }
+  async function loadCloudState(){
+    const url=PONTOOS_SUPABASE_URL+'/rest/v1/'+CLOUD_TABLE+'?select=orders,technicians,workshop,updated_at&user_id=eq.'+encodeURIComponent(authSession.user.id)+'&limit=1';
+    const r=await fetch(url,{headers:authHeaders(authSession.access_token),cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error('Não foi possível ler a oficina na nuvem.');
+    return (await r.json())[0]||null;
+  }
+  async function pollCloudChanges(){
+    if(!authSession||!cloudReady||exclusive||polling||pendingWrites||cloudTimer)return;
+    const epoch=sessionEpoch,previous=lastCloudUpdated;
+    polling=true;
+    try{
+      const state=await accountCall('status',authSession);
+      if(epoch!==sessionEpoch)return;
+      if(state.state!=='active'){showFarewell(state);return;}
+      if(blocked)return;
+      const remote=await loadCloudState();
+      if(epoch!==sessionEpoch||previous!==lastCloudUpdated||exclusive||cloudTimer||pendingWrites||blocked)return;
+      if(remote&&remote.updated_at!==previous){
+        useWorkspace(PontoOficina.unpack(remote,authSession.user.user_metadata),remote.updated_at);
+        $('cloudIndicator').textContent='Nuvem: atualizado';
+      }
+    }catch(e){
+      if(epoch!==sessionEpoch)return;
+      if(e.status===401){
+        if(authSession?.refresh_token){
+          try{
+            const fresh=await authFetch('token?grant_type=refresh_token',{refresh_token:authSession.refresh_token});
+            if(epoch!==sessionEpoch||fresh.user?.id!==authSession?.user?.id)return;
+            authSession=fresh;localStorage.setItem(AUTH_KEY,JSON.stringify(fresh));return;
+          }catch{}
+        }
+        if(epoch===sessionEpoch&&!blocked&&!pendingWrites&&!cloudTimer){await logout();return;}
+      }
+      $('cloudIndicator').textContent='Nuvem: reconectando…';
+    }finally{polling=false;}
+  }
+  async function enterWithSession(session){
+    const r=await fetch(PONTOOS_SUPABASE_URL+'/auth/v1/user',{headers:authHeaders(session.access_token)});
+    if(!r.ok)throw Error('A sessão expirou. Entre novamente.');
+    session.user=await r.json();
+    const state=await accountCall('status',session);
+    if(state.state!=='active'){showFarewell(state,session);return;}
+    if(String(session.user.email||'').trim().toLowerCase()==='baltarimportsbr@gmail.com'){
+      localStorage.setItem(AUTH_KEY,JSON.stringify(session));location.replace(new URL('admin.html',location.href).href);return;
+    }
+    invalidateWorkspace();authSession=session;
+    const epoch=sessionEpoch;
+    try{
+      const remote=await loadCloudState();
+      if(epoch!==sessionEpoch)return;
+      useWorkspace(PontoOficina.unpack(remote,authSession.user.user_metadata),remote?.updated_at);
+      localStorage.setItem(AUTH_KEY,JSON.stringify(session));
+      localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');
+      cloudReady=true;
+      $('authPassword').value='';$('authConfirmPassword').value='';
+      showApp();setView('dashboard');
+      $('cloudIndicator').textContent='Nuvem: sincronizado';
+      window.pontoosCloudPoll=setInterval(pollCloudChanges,30000);
+      await window.pontoosRefreshSubscriptionGate?.();
+    }catch(e){if(epoch===sessionEpoch){cloudReady=false;authSession=null;hideApp();}throw e;}
+  }
+
+
   function renderAccountManager(){
     if(!authSession?.user)return;
     const m=authSession.user.user_metadata||{};
@@ -2264,7 +2414,7 @@ module.exports = QRCode;
     $('accountPasswordMessage').textContent='Senha atualizada com sucesso.';
   }
   async function startAuth(){const c=authConfig();if(!c.supabaseUrl||!c.publishableKey||c.publishableKey==='COLE_AQUI_SUA_CHAVE_SB_PUBLISHABLE'){setAuthMode('login');authMessage('O PontoOS ainda não foi configurado pelo administrador. Entre em contato com o suporte da ferramenta.');return;}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;try{if(authMode==='reset'){if(password.length<8)throw new Error('A nova senha deve ter pelo menos 8 caracteres.');const r=await fetch(c.supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({password})});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.message||'Não foi possível alterar a senha.');localStorage.removeItem(AUTH_KEY);authSession=null;document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';history.replaceState(null,'',location.pathname+location.search);setAuthMode('login');document.getElementById('authEmail').value='';document.getElementById('authPassword').value='';authMessage('Redefinição concluída. Digite manualmente seu e-mail e sua senha para entrar.');return;}else if(authMode==='signup'){const company=document.getElementById('authCompany').value.trim(),whatsapp=document.getElementById('authWhatsapp').value.trim(),docType=document.getElementById('authDocumentType').value,documentNumber=document.getElementById('authDocument').value.replace(/\D/g,''),partnerCode=document.getElementById('authPartnerCode').value.trim(),confirmPassword=document.getElementById('authConfirmPassword').value;if(!company||!whatsapp||!documentNumber)throw new Error('Preencha a Razão Social, o WhatsApp e o documento.');if(whatsapp.replace(/\D/g,'').length<10)throw new Error('Informe um número de WhatsApp válido.');if((docType==='CPF'&&documentNumber.length!==11)||(docType==='CNPJ'&&documentNumber.length!==14))throw new Error('Confira o número do '+docType+'.');if(password.length<8)throw new Error('A senha deve ter pelo menos 8 caracteres.');if(password!==confirmPassword)throw new Error('As senhas não conferem.');if(!document.getElementById('authTerms').checked)throw new Error('É necessário aceitar os termos e políticas de serviço.');const d=await authFetch('signup?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,password,data:{company_name:company,responsible_name:'',razao_social:company,whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20'}});if(d.access_token)await enterWithSession(d);else authMessage('Cadastro iniciado! Confira seu e-mail e confirme o endereço. Depois volte aqui e entre com sua senha.');}else if(authMode==='recover'){await authFetch('recover?redirect_to='+encodeURIComponent('https://walacebaltar20.github.io/testeos/'),{email,gotrue_meta_security:{}});authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com as instruções de recuperação.');}else{const d=await authFetch('token?grant_type=password',{email,password});await enterWithSession(d);}}catch(e){authMessage(e.message);}}
-  async function logout(){clearTimeout(cloudTimer);cloudTimer=null;clearFiscal();$('authPassword').value='';$('authConfirmPassword').value='';try{if(authSession?.access_token)await authFetch('logout',{},authSession.access_token);}catch{}authSession=null;cloudReady=false;lastCloudUpdated='';orders=[];technicians=[];inventory=[];sales=[];savedCustomers=[];expenses=[];deletedCustomerKeys=[];localStorage.removeItem(AUTH_KEY);localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');hideApp();setAuthMode('login');authMessage('Você saiu da sua conta.');}
+  async function logout(){if(cloudTimer&&cloudReady&&!blocked){try{await syncCloudNow();}catch{}}await syncQueue;invalidateWorkspace();clearFiscal();$('authPassword').value='';$('authConfirmPassword').value='';try{if(authSession?.access_token)await authFetch('logout',{},authSession.access_token);}catch{}authSession=null;cloudReady=false;lastCloudUpdated='';orders=[];technicians=[];inventory=[];sales=[];savedCustomers=[];expenses=[];deletedCustomerKeys=[];localStorage.removeItem(AUTH_KEY);localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');hideApp();setAuthMode('login');authMessage('Você saiu da sua conta.');}
   async function restoreAuth(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.get('type')==='recovery'&&hash.get('access_token')){try{const token=hash.get('access_token');const rr=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:{apikey:authConfig().publishableKey,Authorization:'Bearer '+token}});const u=await rr.json();if(rr.ok){authSession={access_token:token,refresh_token:hash.get('refresh_token')||'',user:u};hideApp();setAuthMode('reset');authMessage('Link validado. Defina sua nova senha.');return;}}catch(e){console.warn('Falha ao validar link de recuperação:',e);}}try{const saved=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(saved?.access_token){let session=saved;let response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:authHeaders(saved.access_token)});if(response.status===401||response.status===403){if(!saved.refresh_token)throw new Error('Sessão expirada');session=await authFetch('token?grant_type=refresh_token',{refresh_token:saved.refresh_token});localStorage.setItem(AUTH_KEY,JSON.stringify(session));response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{headers:authHeaders(session.access_token)});}if(!response.ok)throw new Error('Não foi possível validar a sessão');session.user=await response.json();await enterWithSession(session);return;}}catch(e){console.warn('Restauração de sessão:',e);authMessage('Não foi possível restaurar a sessão. Entre novamente.');}authSession=null;cloudReady=false;hideApp();setAuthMode('login');}
   let onlineConfig = loadOnlineConfig();
   let onlinePollTimer = null;
@@ -2282,7 +2432,9 @@ module.exports = QRCode;
 );
 
 alter table public.pontoos_checklists enable row level security;
-grant select, insert, update, delete on public.pontoos_checklists to anon;
+-- A criação de sessões exige o plano ativo e a migração da oficina.
+revoke insert on public.pontoos_checklists from public,anon;
+grant select, update, delete on public.pontoos_checklists to anon;
 
 drop policy if exists "PontoOS session token access" on public.pontoos_checklists;
 create policy "PontoOS session token access"
@@ -2329,6 +2481,11 @@ with check (
     // send them only via apikey. Legacy anon keys are JWTs and may also be sent as Bearer.
     const headers = {apikey:cfg.publishableKey, 'Content-Type':'application/json', 'x-pontoos-session':sessionId, ...(options.headers||{})};
     if (!cfg.publishableKey.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${cfg.publishableKey}`;
+    if(options.method==='POST'&&path==='pontoos_checklists'){
+      if(cfg.supabaseUrl!==PONTOOS_SUPABASE_URL||!authSession?.access_token)
+        throw Error('Use a conta da oficina para iniciar o checklist.');
+      headers.Authorization='Bearer '+authSession.access_token;
+    }
     const response = await fetch(`${cfg.supabaseUrl}/rest/v1/${path}`, {method:options.method||'GET', headers, body:options.body ? JSON.stringify(options.body) : undefined, cache:'no-store'});
     const text = await response.text();
     let data=null; try { data=text ? JSON.parse(text) : null; } catch { data=text; }
@@ -2415,7 +2572,7 @@ with check (
       if (row.status==='completed' && row.result) {
         if(row.payload?.mode==='output'){
           const order=orders.find(x=>x.id===row.payload.orderId);
-          if(order){if(!await window.pontoosCheckWrite()){clearInterval(onlinePollTimer);return;}order.outputChecklist={...(row.result.r||{}),_defects:row.result.e||{}};order.outputChecklistNotes=row.result.notes||'';order.updatedAt=new Date().toISOString();saveOrders();openOrderDetail(order.id);showToast('Checklist de saída recebido e salvo na nuvem!');}
+          if(order){if(!await window.pontoosCheckWrite()||!orders.includes(order)){clearInterval(onlinePollTimer);return;}order.outputChecklist={...(row.result.r||{}),_defects:row.result.e||{}};order.outputChecklistNotes=row.result.notes||'';order.updatedAt=new Date().toISOString();await syncCloudNow();openOrderDetail(order.id);showToast('Checklist de saída recebido e salvo na nuvem!');}
         }else{
           applyOnlineResults(row.result);
           updateOnlineStatus('Checklist recebido do celular e preenchido nesta OS. Salve a ordem para registrar os resultados.',true);
@@ -2833,7 +2990,8 @@ with check (
     return `<div class="detail-block full"><div class="detail-label">CHECKLIST DE SAÍDA · ${displayOrderNumber(order.number)} · ${dateBR(order.outputDate)}</div><p class="cell-sub">Checklist de conferência na devolução do equipamento.</p><div class="checklist-summary"><span class="check-count">Checklist completo da saída</span></div>${groups}<div class="field output-notes"><label for="outputRepairNotes">Reparo realizado pelo técnico</label><textarea id="outputRepairNotes" data-output-order-id="${order.id}" rows="3" placeholder="Descreva o serviço e o reparo realizado pelo técnico...">${escapeHTML(order.outputRepairNotes||'')}</textarea></div><div class="field output-notes"><label for="outputChecklistNotes">Observações da saída</label><small id="outputAutosaveState" class="cell-sub">Salvamento automático ativado</small><textarea id="outputChecklistNotes" data-output-order-id="${order.id}" rows="4" placeholder="Descreva as condições do equipamento na saída, orientações e observações para o cliente...">${escapeHTML(order.outputChecklistNotes||'')}</textarea></div><div class="detail-actions" style="padding:12px 0 0"><button class="btn btn-small" type="button" onclick="window.createOutputOnlineChecklist('${order.id}')">Gerar QR Code do checklist de saída</button></div></div>`;
   }
   async function autosaveOutputChecklistField(target){
-    if(!await window.pontoosCheckWrite()||!target.isConnected){
+    const epoch=sessionEpoch;
+    if(!await window.pontoosCheckWrite()||epoch!==sessionEpoch||!target.isConnected){
       if($('outputAutosaveState'))$('outputAutosaveState').textContent='Alteração não salva';
       return;
     }
@@ -2889,7 +3047,7 @@ with check (
       p.innerHTML=(already?'<p style="font-weight:700;color:var(--green)">Esta OS já consta como paga ('+money(o.paid||o.total)+') e esse valor já foi incluído no Caixa. Deseja manter ou editar?</p><div class="field"><label><input type="radio" name="paidDecision" value="keep" checked> Manter como está (não altera o Caixa)</label><label><input type="radio" name="paidDecision" value="edit"> Editar valor e forma de pagamento</label></div>':'<p style="font-weight:700">Informe o valor recebido para lançar no Caixa.</p>')+
       '<div id="statusPaymentFields" class="'+(already?'hidden':'')+'"><div class="field"><label for="statusPaidAmount">Valor recebido (R$)</label><input id="statusPaidAmount" type="number" min="0.01" step="0.01" value="'+Number(o.total||0)+'"></div><div class="field" style="margin-top:10px"><label for="statusPaidMethod">Forma de pagamento</label><select id="statusPaidMethod"><option value="pix">Pix</option><option value="card">Cartão</option><option value="cash">Dinheiro</option></select></div></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" type="button" onclick="window.cancelStatusPayment()">Voltar</button><button class="btn btn-primary" type="button" onclick="window.confirmReadyPayment()">Confirmar</button></div>';return;
     }
-    window.pontoosCheckWrite().then(ok=>{if(ok&&statusOrderId===o.id&&orders.includes(o))finishOrderStatus(o,v);});
+    finishOrderStatus(o,v);
   };
   document.addEventListener('change',e=>{if(e.target.name==='paidDecision')$('statusPaymentFields').classList.toggle('hidden',e.target.value==='keep');});
   window.cancelStatusPayment=()=>{$('statusPaymentPanel').classList.add('hidden');$('statusPaymentPanel').innerHTML='';$('statusOptions').classList.remove('hidden');};
@@ -2948,11 +3106,8 @@ with check (
     catch(error) { console.error('Falha ao imprimir OS:',error); showToast('Não foi possível abrir a impressão. Verifique as permissões do navegador.'); }
   };
 
-  function currentWorkspace(){
-    return {orders,technicians:currentTechnicians(),inventory,expenses,sales,savedCustomers,deletedCustomerKeys};
-  }
   function exportBackup(){
-    if(!authSession?.user||!cloudReady)return showToast('Aguarde o carregamento da oficina antes de exportar.');
+    if(!authSession?.user||!cloudReady)return showToast('Aguarde o carregamento da oficina.');
     const payload={app:'PontoOS',version:4,exportedAt:new Date().toISOString(),...currentWorkspace()};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
     const link=document.createElement('a');link.href=url;link.download='backup-pontoos-'+todayISO()+'.json';
@@ -2960,60 +3115,20 @@ with check (
     showToast('Download solicitado. Confira o arquivo antes de continuar.');
   }
   async function importBackup(file){
-    const status=$('manualBackupStatus'),session=authSession;
+    const status=$('manualBackupStatus'),epoch=sessionEpoch,rev=lastCloudUpdated;
     $('restoreManualBackup').disabled=true;
     try{
-      if(!session?.user||!cloudReady)throw Error('Aguarde a leitura da oficina.');
-      const revision=lastCloudUpdated;
+      if(!authSession?.user||!cloudReady)throw Error('Aguarde a leitura da oficina.');
+      if(!await window.pontoosCheckWrite())return;
       const raw=await file.text();
       const next=PontoOficina.parseBackup(raw,currentWorkspace());
       const summary=next.orders.length+' OS, '+next.savedCustomers.length+' clientes salvos, '+next.inventory.length+
         ' produtos, '+next.technicians.length+' técnicos, '+next.sales.length+' vendas e '+next.expenses.length+' despesas.';
-      if(!await window.pontoosCheckWrite())return;
       if(!await window.pontoAsk('Após restaurar, a oficina terá '+summary+' Os registros presentes no arquivo substituirão os atuais. Confira seu backup antes de continuar.','Restaurar backup'))return;
-      if(session!==authSession||!cloudReady||cloudBusy||cloudTimer||revision!==lastCloudUpdated)
-        throw Error('A oficina mudou ou ainda está sincronizando. Confira os dados e tente novamente.');
-      cloudBusy=true;
-      let attempted=false;
-      try{
-        status.textContent='Conferindo a versão da oficina…';
-        const config=authConfig(),headers=authHeaders(session.access_token);
-        const read=await fetch(config.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?select=updated_at&user_id=eq.'+encodeURIComponent(session.user.id)+'&limit=1',{headers,cache:'no-store'});
-        if(!read.ok)throw Error('Não foi possível conferir a versão da oficina.');
-        const current=(await read.json())[0];
-        if(!current?.updated_at||!revision||current.updated_at!==revision||session!==authSession||cloudTimer)
-          throw Error('A oficina mudou. Atualize a página e confira os dados antes de restaurar.');
-        $('appShell').inert=true;
-        status.textContent='Restaurando e sincronizando…';
-        const updated_at=new Date().toISOString();
-        const save=await fetch(config.supabaseUrl+'/rest/v1/'+CLOUD_TABLE+'?user_id=eq.'+encodeURIComponent(session.user.id)+'&updated_at=eq.'+encodeURIComponent(revision),{
-          method:'PATCH',headers:{...headers,Prefer:'return=representation'},
-          body:JSON.stringify({orders:next.orders,technicians:next.technicians,updated_at})});
-        if(!save.ok)throw Error('Gravação não confirmada. Atualize e verifique os registros.');
-        const saved=await save.json();
-        if(saved?.length!==1||!saved[0]?.updated_at)throw Error('Outra janela alterou a oficina. Atualize a página.');
-        attempted=true;
-        if(session!==authSession)throw Error('Sessão alterada.');
-        const meta={pontoos_inventory:next.inventory,pontoos_expenses:next.expenses,pontoos_sales:next.sales,
-          pontoos_customers:next.savedCustomers,pontoos_deleted_customers:next.deletedCustomerKeys};
-        const update=await fetch(config.supabaseUrl+'/auth/v1/user',{method:'PUT',headers,body:JSON.stringify({data:meta})});
-        if(!update.ok)throw Error('Os cadastros não foram confirmados.');
-        const user=await update.json();
-        if(session!==authSession||user.id!==session.user.id)throw Error('Sessão alterada.');
-        session.user=user;
-        try{localStorage.setItem(AUTH_KEY,JSON.stringify(session));}catch{}
-        ({orders,technicians,inventory,expenses,sales,savedCustomers,deletedCustomerKeys}=next);
-        lastCloudUpdated=saved[0].updated_at;
-        renderAll();renderTechnicians();renderCustomers();renderStock();renderFinance();
-        $('cloudIndicator').textContent='Nuvem: sincronizado';
-        status.textContent='Backup restaurado e sincronizado com a nuvem.';showToast(status.textContent);
-      }catch(e){
-        if(attempted&&session===authSession){
-          $('cloudIndicator').textContent='Nuvem: confira a restauração';
-          throw Error('As ordens foram gravadas, mas a restauração completa não foi confirmada. Guarde o arquivo e recarregue a página antes de continuar.');
-        }
-        throw e;
-      }finally{cloudBusy=false;$('appShell').inert=false;}
+      if(epoch!==sessionEpoch||rev!==lastCloudUpdated)throw Error('A oficina mudou. Confira os dados e selecione o arquivo de novo.');
+      status.textContent='Restaurando…';
+      await replaceWorkspace(next);
+      status.textContent='Backup restaurado e sincronizado com a nuvem.';showToast(status.textContent);
     }catch(e){status.textContent=e.message;showToast(e.message);}
     finally{$('restoreManualBackup').disabled=false;$('importFile').value='';}
   }
@@ -3047,7 +3162,7 @@ with check (
   $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('stockEditId').value,old=id?inventory.find(x=>x.id===id):null,item={...(old||{}),id:id||crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),category:$('stockCategory').value.trim(),quantity:Number($('stockQuantity').value),minimum:Number($('stockMinimum').value||0),cost:parseStockMoney($('stockCost').value),price:parseStockMoney($('stockPrice').value),servicePrice:parseStockMoney($('stockServicePrice').value),photo:stockPhotoData||old?.photo||''};if(id){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=item;}else inventory.push(item);try{await saveExtraData();closeModal('stockEditorModal');renderStock();renderFinance();renderDashboardShortcuts();showToast(id?'Peça atualizada.':'Peça cadastrada no estoque.');}catch(err){if(id&&old){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=old;}else inventory=inventory.filter(x=>x.id!==item.id);showToast(err.message);}});
   $('stockList').addEventListener('click',async e=>{const edit=e.target.closest('[data-stock-edit]');if(edit){const p=inventory.find(x=>x.id===edit.dataset.stockEdit);if(!p)return;resetStockEditor();$('stockEditId').value=p.id;$('stockName').value=p.name||'';$('stockCode').value=p.code||'';$('stockCategory').value=p.category||'';$('stockQuantity').value=p.quantity??0;$('stockMinimum').value=p.minimum??0;$('stockCost').value=formatStockMoney(p.cost);$('stockPrice').value=formatStockMoney(p.price);$('stockServicePrice').value=formatStockMoney(p.servicePrice);stockPhotoData=p.photo||'';if(stockPhotoData)$('stockPhotoPreview').innerHTML='<img alt="Prévia da peça" src="'+stockPhotoData+'" style="max-width:140px;max-height:110px;object-fit:contain;border-radius:8px">';$('stockEditorTitle').textContent='Editar peça';openModal('stockEditorModal');return;}const b=e.target.closest('[data-stock-delete]');if(!b)return;const removed=inventory.find(x=>x.id===b.dataset.stockDelete);if(!removed||!await window.pontoAsk(`Excluir ${removed.name} do estoque?`,"Excluir"))return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();renderFinance();renderDashboardShortcuts();}catch(err){if(removed)inventory.push(removed);showToast(err.message);}});
   $('customersList').addEventListener('click',async e=>{const del=e.target.closest('[data-delete-customer]');if(del){const c=customerRecords()[Number(del.dataset.deleteCustomer)];if(!c)return;if(!await window.pontoAsk('Excluir este cliente da aba Clientes? As ordens de serviço vinculadas serão mantidas.',"Excluir"))return;const key=c.key;savedCustomers=savedCustomers.filter(x=>(String(x.phone||'').replace(/\D/g,'')||String(x.document||'').replace(/\D/g,'')||String(x.key||x.name).toLocaleLowerCase('pt-BR'))!==key);if(!deletedCustomerKeys.includes(key))deletedCustomerKeys.push(key);saveExtraData().then(()=>{renderCustomers();renderDashboardShortcuts();showToast('Cliente removido da lista. As OS foram preservadas.');}).catch(err=>showToast(err.message));return;}const b=e.target.closest('[data-edit-customer]');if(!b)return;const c=customerRecords()[Number(b.dataset.editCustomer)];if(!c)return;$('editCustomerKey').value=c.key;$('editCustomerName').value=c.name||'';$('editCustomerPhone').value=c.phone||'';$('editCustomerDocument').value=c.document||'';openModal('customerEditorModal');});
-  $('customerEditorForm').addEventListener('submit',e=>{e.preventDefault();const key=$('editCustomerKey').value,old=customerRecords().find(c=>c.key===key);if(!old)return;const name=$('editCustomerName').value.trim(),phone=$('editCustomerPhone').value.trim(),document=$('editCustomerDocument').value.trim(),digits=String(old.phone||'').replace(/\D/g,'');const savedIndex=savedCustomers.findIndex(c=>c.key===key||(digits&&String(c.phone||'').replace(/\D/g,'')===digits));const edited={...old,key:phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'),name,phone,document};if(edited.key!==key&&customerRecords().some(c=>c.key===edited.key)){showToast('Já existe um cliente com essa identificação.');return;}deletedCustomerKeys=deletedCustomerKeys.filter(k=>k!==edited.key);if(savedIndex>=0)savedCustomers[savedIndex]=edited;else savedCustomers.push(edited);saveExtraData().catch(err=>showToast(err.message));orders=orders.map(o=>{const same=orderCustomerKey(o)===key;return same?{...o,customer:name,phone,customerDocument:document,updatedAt:new Date().toISOString()}:o;});saveOrders();closeModal('customerEditorModal');renderCustomers();showToast('Dados atualizados em todas as OS deste cliente.');});
+  $('customerEditorForm').addEventListener('submit',e=>{e.preventDefault();const key=$('editCustomerKey').value,old=customerRecords().find(c=>c.key===key);if(!old)return;const name=$('editCustomerName').value.trim(),phone=$('editCustomerPhone').value.trim(),document=$('editCustomerDocument').value.trim(),digits=String(old.phone||'').replace(/\D/g,'');const savedIndex=savedCustomers.findIndex(c=>c.key===key||(digits&&String(c.phone||'').replace(/\D/g,'')===digits));const edited={...old,key:phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'),name,phone,document};if(edited.key!==key&&customerRecords().some(c=>c.key===edited.key)){showToast('Já existe um cliente com essa identificação.');return;}deletedCustomerKeys=deletedCustomerKeys.filter(k=>k!==edited.key);if(savedIndex>=0)savedCustomers[savedIndex]=edited;else savedCustomers.push(edited);orders=orders.map(o=>{const same=orderCustomerKey(o)===key;return same?{...o,customer:name,phone,customerDocument:document,updatedAt:new Date().toISOString()}:o;});saveOrders();closeModal('customerEditorModal');renderCustomers();showToast('Dados atualizados em todas as OS deste cliente.');});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('[data-dashboard-go]').forEach(card=>{const go=()=>setView(card.dataset.dashboardGo);card.addEventListener('click',go);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
   $('newOrderBtn').addEventListener('click', createOrder);
@@ -3097,26 +3212,11 @@ with check (
   async function executeClearWorkspace(){
     if($('clearWorkspaceCode').value.trim()!=='0000'){showToast('Código incorreto. Digite 0000 para confirmar.');$('clearWorkspaceCode').focus();return;}
     const btn=$('executeClearWorkspace');btn.disabled=true;btn.textContent='Apagando…';
-    const old={orders,technicians};
     try{
-      if(!authSession?.access_token)throw new Error('Sua sessão expirou. Entre novamente e tente outra vez.');
-      cloudReady=false;clearTimeout(cloudTimer);cloudTimer=null;
-      while(cloudBusy)await new Promise(resolve=>setTimeout(resolve,100));
-      await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders:[],technicians:[],updated_at:new Date().toISOString()});
-      const metadata={...(authSession.user.user_metadata||{}),pontoos_inventory:[],pontoos_expenses:[],pontoos_sales:[],pontoos_customers:[],pontoos_deleted_customers:[]};
-      const response=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{method:'PUT',headers:{...authHeaders(authSession.access_token),'Content-Type':'application/json'},body:JSON.stringify({data:metadata})});
-      const updated=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(updated.message||updated.msg||'Não foi possível limpar os dados da conta.');
-      authSession.user=updated;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
-      orders=[];technicians=[];inventory=[];expenses=[];sales=[];savedCustomers=[];deletedCustomerKeys=[];
-      lastCloudUpdated=new Date().toISOString();cloudReady=true;
-      closeModal('clearWorkspaceModal');renderAll();renderTechnicians();renderCustomers();renderStock();renderFinance();setView('dashboard');
-      document.getElementById('cloudIndicator').textContent='Nuvem: sincronizado';
-      showToast('Todos os dados da oficina foram apagados. Sua conta está pronta para começar novamente.');
-    }catch(error){
-      cloudReady=true;
-      try{await cloudRequest('POST',{user_id:authSession.user.id,company_name:authSession.user.user_metadata?.company_name||'',responsible_name:authSession.user.user_metadata?.responsible_name||'',orders:old.orders,technicians:old.technicians,updated_at:new Date().toISOString()});}catch(restoreError){console.error('Falha ao restaurar dados da nuvem:',restoreError);}
-      showToast(error.message||'Não foi possível apagar os dados.');
+      await replaceWorkspace(PontoOficina.empty());
+      closeModal('clearWorkspaceModal');setView('dashboard');
+      showToast('Os registros da oficina foram apagados.');
+    }catch(error){showToast(error.message);
     }finally{btn.disabled=false;btn.textContent='Apagar definitivamente';}
   }
   $('executeClearWorkspace').addEventListener('click',executeClearWorkspace);
@@ -3392,6 +3492,7 @@ with check (
  let subscriptionActionReplay=false,subscriptionCheckInFlight=false;
  async function hasActiveSubscription(){
    const context=billingContext(),cfg=context.config||{},token=context.accessToken||'';
+   if(!window.pontoosWorkspaceReady())return null;
    if(!token||!cfg.supabaseUrl||!cfg.publishableKey)return false;
    try{
      const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-check-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
@@ -3416,7 +3517,7 @@ with check (
    return active===true;
  };
  const protectedButtons=new Set(['sendChecklistQrBtn','saveSaleQuickProduct','executeClearWorkspace']);
- const protectedMutationSelector='[data-order-delete],[data-stock-delete],[data-delete-customer],[data-delete-technician],[data-delete-expense],[data-delete-sale],[onclick*="confirmReadyPayment"],[onclick*="deleteOrder"],[onclick*="startOutputChecklist"],[onclick*="saveOutputChecklist"],[onclick*="createOutputOnlineChecklist"]';
+ const protectedMutationSelector='[data-order-delete],[data-stock-delete],[data-delete-customer],[data-delete-technician],[data-delete-expense],[data-delete-sale],[onclick*="confirmReadyPayment"],[onclick*="deleteOrder"],[onclick*="applyOrderStatus"],[onclick*="startOutputChecklist"],[onclick*="saveOutputChecklist"],[onclick*="createOutputOnlineChecklist"]';
  const protectedForms=new Set(['orderForm','stockForm','manualCustomerForm','customerEditorForm','technicianForm','expenseForm','saleForm']);
  document.addEventListener('click',async e=>{
    const button=e.target.closest('button');

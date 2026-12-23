@@ -105,7 +105,7 @@ function customerFields(d,customers){
 function documents(rows){
   if(!rows.length)return `<div class="fx-empty">${icon('note')}<strong>Nenhuma nota neste ambiente</strong><span>O histórico vai aparecer aqui após o primeiro envio.</span></div>`;
   return rows.map((r,i)=>`<article class="fx-row">
-    <div><strong>${models[r.model]} ${r.result.number?'nº '+escape(r.result.number):''}</strong><small>${escape(day(r.created_at))}</small></div>
+    <div><strong>${models[r.model]} ${r.result.number?'nº '+escape(r.result.number):''}</strong><small>${escape(day(r.created_at))} · ${r.provider==='wlg'?'WLG':'Focus NFe'}</small></div>
     <div><strong>${escape(r.source_label)}</strong><small>${escape(money(r.total))}</small></div>
     <span class="fx-tag ${palettes[r.state]}">${states[r.state]}</span>
     <div class="fx-actions">${['pendente','processando','autorizado'].includes(r.state)?btn('consult:'+i,'Consultar','refresh'):''}
@@ -122,7 +122,9 @@ export function mount(root,{sources,request}){
   const lifecycle=new AbortController();
   const get=s=>root.querySelector(s);
   const prod=()=>env==='producao';
-  const available=()=>profile?.connected;
+  const available=()=>profile?.connected||profile?.wlg;
+  const viaWlg=model=>model==='nfe'&&!prod()&&profile?.wlg;
+  const enabled=model=>viaWlg(model)||profile?.connected;
   const cnpj=()=>profile?.company?.cnpj;
   const api=(action,fields={})=>request({action,env,...fields},lifecycle.signal);
   function message(msg,error=false){
@@ -172,6 +174,7 @@ export function mount(root,{sources,request}){
       ${icon('company')}<div><strong>${escape(p?.name||'Configure sua empresa')}</strong>
       <small>${p?escape(p.cnpj+' · '+p.city+' / '+p.uf)+' · '+(available()?'Token cadastrado':'Token pendente'):'Informe CNPJ, município e UF para começar.'}</small></div>
       ${btn('settings',p?'Editar empresa':'Configurar empresa','',!p)}</div>
+      ${profile?.wlg?okMessage('WLG ativa para NF-e de homologação. Outros modelos usam a Focus NFe.'):''}
       ${p&&!available()?okMessage('Você já pode montar e revisar uma nota. Para enviar, cadastre o token da Focus NFe deste ambiente.') : ''}
       <div class="fx-top"><h4>Histórico de emissões</h4>${btn('reload','Atualizar','refresh')}</div>
       <div class="fx-history">${documents(rows)}</div>
@@ -203,8 +206,8 @@ export function mount(root,{sources,request}){
         textField('ie','Inscrição estadual',p.ie)+textField('im','Inscrição municipal',p.im))+
       block('Endereço fiscal',address(p)+sel('zone','Fuso horário',p.zone||'-03',{'-02':'UTC−02','-03':'UTC−03','-04':'UTC−04','-05':'UTC−05'},2))+
       block('Focus NFe',`<small class="fx-col-4">Cadastre a empresa e o certificado no <a href="https://focusnfe.com.br/" target="_blank" rel="noopener noreferrer">portal da Focus NFe</a>. Use o token individual desta empresa para ${prod()?'produção':'homologação'}. Para NFC-e, configure também o CSC no emissor. O token fica no cofre do servidor.</small>`+
-        textField('token',available()?'Substituir token (em branco mantém o atual)':'Token da empresa (opcional para revisar)', '',4,'type="password" autocomplete="new-password" maxlength="256" spellcheck="false"')+
-        (available()?'<label class="fx-confirm fx-col-4"><input name="disconnect" type="checkbox">Remover o token deste ambiente</label>':''))
+        textField('token',profile?.connected?'Substituir token (em branco mantém o atual)':'Token da empresa (opcional para revisar)', '',4,'type="password" autocomplete="new-password" maxlength="256" spellcheck="false"')+
+        (profile?.connected?'<label class="fx-confirm fx-col-4"><input name="disconnect" type="checkbox">Remover o token deste ambiente</label>':''))
     }<div class="fx-footer">${btn('home','Voltar','back')}${submit('Salvar empresa','check')}</div></fieldset></form>`);
     cities(get('form'),true);
   }
@@ -255,9 +258,9 @@ export function mount(root,{sources,request}){
     const label=services(model)?d.description:d.items.map(i=>i.qty+' × '+i.description+' · '+money(String(i.price).replace(',','.'))).join(' / ');
     const values=[['Empresa',profile.company.name+' · '+cnpj()],['Documento',models[model]+' · '+d.sourceLabel],['Cliente',d.customer.name||'Consumidor sem identificação'],['Itens',label],['Total',money(total)]];
     frame('Revisar nota',`<div class="fx-review">${values.map(([k,v])=>`<div><small>${k}</small><strong>${escape(v)}</strong></div>`).join('')}</div>
-      <details><summary>Conferir dados fiscais do envio</summary><pre>${escape(JSON.stringify(body,null,2))}</pre></details>
-      ${available()?`<form autocomplete="off"><fieldset>${prod()?textField('confirm','Digite EMITIR para solicitar uma nota com valor fiscal','','4','required pattern="EMITIR"'):
-        '<label class="fx-confirm"><input name="test" type="checkbox" required>Confirmo o envio de teste à Focus NFe.</label>'}
+      <details><summary>Conferir dados fiscais da nota</summary><pre>${escape(JSON.stringify(body,null,2))}</pre></details>
+      ${enabled(model)?`<form autocomplete="off"><fieldset>${prod()?textField('confirm','Digite EMITIR para solicitar uma nota com valor fiscal','','4','required pattern="EMITIR"'):
+        `<label class="fx-confirm"><input name="test" type="checkbox" required>Confirmo o envio sem valor fiscal à ${viaWlg(model)?'WLG':'Focus NFe'}.</label>`}
       <div class="fx-footer">${btn('edit','Editar nota','back')}${submit(prod()?'Emitir em produção':'Enviar para homologação','check')}</div></fieldset></form>`:
       okMessage('Prévia sem envio. Cadastre o token em Editar empresa para transmitir a nota.')+btn('edit','Editar nota','back')}`,btn('home','Fechar'));
     root.scrollIntoView({block:'start'});
@@ -277,9 +280,9 @@ export function mount(root,{sources,request}){
     root.scrollIntoView({block:'start'});
   }
   async function send(data){
-    if(!available()||(prod()?data.confirm!=='EMITIR':!data.test))throw Error('Confirme a emissão.');
+    if(!enabled(draft.model)||(prod()?data.confirm!=='EMITIR':!data.test))throw Error('Confirme a emissão.');
     const {total}=build(draft,profile.company,env);
-    const payload={draft,revision:profile.revision,total,confirm:prod()?'EMITIR':'TESTAR'};
+    const payload={draft,provider:viaWlg(draft.model)?'wlg':'focus',revision:profile.revision,total,confirm:prod()?'EMITIR':'TESTAR'};
     let res;
     try{res=await api('issue',payload);}
     catch(e){
