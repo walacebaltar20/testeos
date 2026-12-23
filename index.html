@@ -29,10 +29,39 @@
 #customersList td{padding-block:14px}
 .customer-identity{display:flex;align-items:center;gap:10px;font-weight:650}
 .customer-avatar{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;background:#2563eb20;color:#3b82f6;font-weight:750}
+button.customer-os-count{font:inherit;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+button.customer-os-count:hover,button.customer-os-count:focus-visible{border-color:currentColor}
+#customerHistoryList{display:grid;gap:10px;overflow-y:auto;max-height:60vh}
+#customerHistoryName,.os-history-item{overflow-wrap:anywhere}
+.os-history-item{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.os-history-item>div{display:grid;gap:5px;min-width:0;flex:1 1 175px}
+.os-history-item small{color:var(--muted)}
 .customer-os-count{display:inline-block;border-radius:8px;background:#2563eb18;color:#3b82f6;padding:5px 10px;font-weight:650}
 #manualCustomerForm,#customerEditorForm .form-grid{gap:16px}
 #manualCustomerForm input,#customerEditorForm input:not([type=hidden]){min-height:44px;border-radius:10px}
 @media(max-width:600px){.customer-overview{gap:6px;padding:0 12px 12px}.customer-overview>div{padding:9px}.customer-overview strong{font-size:20px}#customersView .panel-head{padding:14px}#customersView .os-search{min-width:100%}}
+.customer-controls{padding:0 20px 14px}
+.customer-controls button{border-radius:18px;padding:7px 13px}
+.customer-controls button[aria-pressed=true]{background:var(--primary,#2563eb);color:white}
+#customerCountNote{font-size:12px;color:var(--muted);margin-left:auto}
+#customersList .customer-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center}
+#customersList .customer-actions button{margin:0}
+#customersList .customer-os-count{white-space:normal;overflow-wrap:normal}
+.customer-identity>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1030px){
+ #customersList .customer-actions{grid-area:auto;grid-column:1/-1;justify-content:flex-start}
+ #customersList tr td:first-child{grid-column:1/-1}
+ #customersList td{white-space:normal}
+}
+@media(max-width:600px){
+ .customer-controls{gap:5px;padding:0 12px 12px}
+ .customer-controls button{font-size:12px;padding:6px 10px}
+ #customerCountNote{width:100%;margin:4px 0 0}
+ .customer-overview small{font-size:11px;overflow-wrap:anywhere}
+ #customersList tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #customersView .panel-head{grid-template-columns:minmax(0,1fr) auto}
+ #customersView .panel-subtitle{overflow-wrap:anywhere}
+}
 </style></head>
 <body>
 <div id="authGate"><div class="auth-layout">
@@ -175,7 +204,11 @@
       </section>
     </section>
     <section id="customersView" class="hidden">
-      <section class="panel"><div class="panel-head"><div><div class="panel-title">Clientes</div><div class="panel-subtitle">Cadastro e histórico de atendimentos</div></div><label class="os-search"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-search"/></svg><input type="search" id="customerSearch" aria-label="Buscar nome, telefone ou documento" placeholder="Buscar nome, telefone ou documento" autocomplete="off"></label><button class="btn btn-primary btn-small" type="button" id="addManualCustomer"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-plus"/></svg>Novo cliente</button></div><div class="customer-overview" aria-label="Resumo de clientes"><div><small>Clientes cadastrados</small><strong id="customerTotal">0</strong></div><div><small>Com atendimentos</small><strong id="customerServed">0</strong></div><div><small>Ordens vinculadas</small><strong id="customerOrdersTotal">0</strong></div></div><div id="customersList"></div><div id="customerNoMatch" class="empty" hidden>Nenhum cliente encontrado.</div></section>
+      <section class="panel"><div class="panel-head"><div><div class="panel-title">Clientes</div><div class="panel-subtitle">Cadastro e histórico de atendimentos</div></div><label class="os-search"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-search"/></svg><input type="search" id="customerSearch" aria-label="Buscar nome, telefone ou documento" placeholder="Buscar nome, telefone ou documento" autocomplete="off"></label><button class="btn btn-primary btn-small" type="button" id="addManualCustomer"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-plus"/></svg>Novo cliente</button></div><div class="customer-overview" aria-label="Resumo de clientes"><div><small>Clientes cadastrados</small><strong id="customerTotal">0</strong></div><div><small>Com atendimentos</small><strong id="customerServed">0</strong></div><div><small>Ordens vinculadas</small><strong id="customerOrdersTotal">0</strong></div></div><div id="customerFilters" class="customer-controls" role="group" aria-label="Filtrar clientes">
+  <button type="button" data-filter="all" class="btn btn-small" aria-pressed="true">Todos</button>
+  <button type="button" data-filter="served" class="btn btn-small" aria-pressed="false">Com OS</button>
+  <button type="button" data-filter="new" class="btn btn-small" aria-pressed="false">Sem OS</button>
+  <span role="status" id="customerCountNote"></span></div><div id="customersList"></div><div id="customerNoMatch" class="empty" hidden>Nenhum cliente encontrado.</div></section>
     </section>
     <section id="profileView" class="hidden">
       <div class="settings">
@@ -309,6 +342,13 @@
       </div>
       <div class="modal-foot"><div class="field-hint">* Campos obrigatórios</div><div class="modal-foot-right"><button class="btn" type="button" data-close="formModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar ordem</button></div></div>
     </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="customerHistoryModal" role="dialog" aria-modal="true" aria-labelledby="customerHistoryTitle">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head"><span class="modal-icon"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-people"/></svg></span><div><h2 id="customerHistoryTitle">Histórico de ordens</h2><p id="customerHistoryName"></p></div><button class="icon-btn" type="button" data-close="customerHistoryModal" aria-label="Fechar"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button></div>
+    <div class="form-body" id="customerHistoryList"></div>
   </div>
 </div>
 
@@ -1805,10 +1845,15 @@ module.exports = QRCode;
     const select=$('technician'); if(select){const current=select.value;select.innerHTML='<option value="">Selecione o técnico</option>'+names.map(t=>{const x=typeof t==='string'?{name:t}:t;return `<option value="${escapeHTML(x.name)}">${escapeHTML(x.name)}</option>`;}).join('');if(names.some(t=>(typeof t==='string'?t:t.name)===current))select.value=current;}
     const list=$('technicianList');if(list)list.innerHTML=names.map((t,i)=>{const x=typeof t==='string'?{name:t,phone:'',specialty:''}:t;return `<div class="technician-row"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.phone||'Contato não informado')} · ${escapeHTML(x.specialty||'Especialidade não informada')}</small></div><button class="stock-icon-action stock-icon-delete" type="button" data-delete-technician="${i}" title="Excluir técnico" aria-label="Excluir técnico"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-trash"/></svg></button></div>`;}).join('')||'<p class="cell-sub">Nenhum técnico cadastrado.</p>';
   }
+  function orderCustomerKey(o){
+    const name=String(o.customer||'').trim(),phone=String(o.phone||'').trim();
+    if(!name&&!phone)return null;
+    return phone.replace(/\D/g,'')||String(o.customerDocument||'').replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR');
+  }
   function customerRecords(){
     const map=new Map();const hidden=new Set(deletedCustomerKeys||[]);
     savedCustomers.forEach(c=>{const name=String(c.name||'').trim(),phone=String(c.phone||'').trim(),document=String(c.document||'').trim(),key=phone.replace(/\D/g,'')||document.replace(/\D/g,'')||String(c.key||name).toLocaleLowerCase('pt-BR');if(!hidden.has(key))map.set(key,{...c,key,name,phone,document,orders:0,lastDate:''});});
-    orders.forEach(o=>{const name=String(o.customer||'').trim(),phone=String(o.phone||'').trim(),document=String(o.customerDocument||'').trim();if(!name&&!phone)return;const key=phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR');if(hidden.has(key))return;const c=map.get(key)||{key,name,phone,document,orders:0,lastDate:''};c.name=name||c.name;c.phone=phone||c.phone;c.document=document||c.document;c.orders++;if((o.entryDate||'')>c.lastDate)c.lastDate=o.entryDate||'';map.set(key,c);});
+    orders.forEach(o=>{const name=String(o.customer||'').trim(),phone=String(o.phone||'').trim(),document=String(o.customerDocument||'').trim();const key=orderCustomerKey(o);if(key===null||hidden.has(key))return;const c=map.get(key)||{key,name,phone,document,orders:0,lastDate:''};c.name=name||c.name;c.phone=phone||c.phone;c.document=document||c.document;c.orders++;if((o.entryDate||'')>c.lastDate)c.lastDate=o.entryDate||'';map.set(key,c);});
     return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
   }
   function rememberCustomer(data){
@@ -1819,20 +1864,63 @@ module.exports = QRCode;
     if(index>=0)savedCustomers[index]=item;else savedCustomers.push(item);
     saveExtraData().catch(e=>showToast('Não foi possível sincronizar o cadastro do cliente: '+e.message));
   }
+  let customerFilter='all';
+  $('customerFilters').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-filter]');if(!btn)return;
+    customerFilter=btn.dataset.filter;
+    $('customerFilters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    filterCustomers();
+  });
   function renderCustomers(){
     const list=$('customersList');if(!list)return;const records=customerRecords();$('customerTotal').textContent=records.length;$('customerServed').textContent=records.filter(c=>c.orders>0).length;$('customerOrdersTotal').textContent=records.reduce((n,c)=>n+Number(c.orders||0),0);
-    list.innerHTML=records.length?'<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone / WhatsApp</th><th>CPF / CNPJ</th><th>Ordens de serviço</th><th>Última entrada</th><th></th></tr></thead><tbody>'+records.map((c,i)=>'<tr><td><div class="customer-identity"><span class="customer-avatar" aria-hidden="true">'+escapeHTML(String(c.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())+'</span><span>'+escapeHTML(c.name||'—')+'</span></div></td><td>'+escapeHTML(c.phone||'—')+'</td><td>'+escapeHTML(c.document||'—')+'</td><td><span class="customer-os-count">'+c.orders+'</span></td><td>'+dateBR(c.lastDate)+'</td><td><button class="btn btn-small" type="button" data-edit-customer="'+i+'"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-edit"/></svg>Editar</button> <button class="stock-icon-action stock-icon-delete" type="button" data-delete-customer="'+i+'" title="Excluir cliente da lista" aria-label="Excluir cliente da lista"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-trash"/></svg></button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente cadastrado. Use “Adicionar cliente” para incluir um contato manualmente ou registre uma OS.</div>';
+    list.innerHTML=records.length?'<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Telefone / WhatsApp</th><th>CPF / CNPJ</th><th>Ordens de serviço</th><th>Última entrada</th><th></th></tr></thead><tbody>'+records.map((c,i)=>'<tr><td><div class="customer-identity"><span class="customer-avatar" aria-hidden="true">'+escapeHTML(String(c.name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())+'</span><span>'+escapeHTML(c.name||'—')+'</span></div></td><td>'+escapeHTML(c.phone||'—')+'</td><td>'+escapeHTML(c.document||'—')+'</td><td>'+(c.orders?'<button class="customer-os-count" type="button" data-history-customer="'+escapeHTML(c.key)+'" aria-label="Ver histórico de '+escapeHTML(c.name||c.phone)+' ('+c.orders+' OS)">'+c.orders+' · Ver histórico</button>':'<span class="customer-os-count">0</span>')+'</td><td>'+escapeHTML(dateBR(c.lastDate))+'</td><td class="customer-actions"><button type="button" class="btn btn-primary btn-small" data-new-os="'+escapeHTML(c.key)+'">+ Nova OS</button><button class="btn btn-small" type="button" data-edit-customer="'+i+'"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-edit"/></svg>Editar</button> <button class="stock-icon-action stock-icon-delete" type="button" data-delete-customer="'+i+'" title="Excluir cliente da lista" aria-label="Excluir cliente da lista"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-trash"/></svg></button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente cadastrado. Use “Novo cliente” para incluir um contato manualmente ou registre uma OS.</div>';
     filterCustomers();
   }
+  $('customersList').addEventListener('click',event=>{
+    const start=event.target.closest('[data-new-os]');
+    if(start){
+      const c=customerRecords().find(record=>record.key===start.dataset.newOs);
+      if(!c)return;
+      createOrder();$('customer').value=c.name;$('phone').value=c.phone;
+      $('customerDocument').value=c.document;$('existingCustomerNotice').classList.add('hidden');
+      detectedSavedCustomer=null;$('device').focus();return;
+    }
+    const trigger=event.target.closest('[data-history-customer]');
+    if(!trigger)return;
+    const key=trigger.dataset.historyCustomer;
+    const customer=customerRecords().find(c=>c.key===key);
+    if(!customer)return;
+    const history=orders.filter(o=>orderCustomerKey(o)===key)
+      .sort((a,b)=>String(b.entryDate||'').localeCompare(String(a.entryDate||''))||
+        String(b.entryAt||b.createdAt||'').localeCompare(String(a.entryAt||a.createdAt||'')));
+    $('customerHistoryName').textContent=customer.name||customer.phone;
+    const list=$('customerHistoryList');
+    list.replaceChildren();
+    for(const order of history){
+      const item=document.createElement('div');
+      item.className='os-history-item';
+      item.innerHTML=`<div><strong>OS ${escapeHTML(displayOrderNumber(order.number))} · ${escapeHTML(dateBR(order.entryDate))}</strong>
+        <small>${escapeHTML([order.device,order.brandModel].filter(Boolean).join(' · ')||'Equipamento não informado')}</small></div>
+        ${statusHTML(order.status||'Sem status')}<button type="button" class="btn btn-small">Abrir OS</button>`;
+      item.querySelector('button').addEventListener('click',()=>{
+        if(!orders.some(o=>o.id===order.id)){showToast('Ordem indisponível. Reabra o histórico.');return;}
+        closeModal('customerHistoryModal');
+        openOrderDetail(order.id);
+      });
+      list.append(item);
+    }
+    openModal('customerHistoryModal');
+  });
   function filterCustomers(){
-    const normalize=s=>s.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s.\-()/]/g,'');
-    const needle=normalize($('customerSearch').value);
+    const needle=normalizeCustomerSearch($('customerSearch').value);
     let visible=0;
     $('customersList').querySelectorAll('tbody tr').forEach(row=>{
-      row.hidden=!!needle&&![...row.cells].slice(0,3).some(cell=>normalize(cell.textContent).includes(needle));
+      const served=Boolean(row.querySelector('[data-history-customer]'));
+      row.hidden=(customerFilter==='served'&&!served)||(customerFilter==='new'&&served)||!!needle&&![...row.cells].slice(0,3).some(cell=>normalizeCustomerSearch(cell.querySelector('.customer-identity span:last-child')?.textContent??cell.textContent).includes(needle));
       if(!row.hidden)visible++;
     });
-    $('customerNoMatch').hidden=!needle||visible>0;
+    $('customerCountNote').textContent=visible+' de '+$('customerTotal').textContent+(Number($('customerTotal').textContent)===1?' cliente':' clientes');
+    $('customerNoMatch').hidden=(!needle&&customerFilter==='all')||visible>0;
     $('customersList').hidden=!$('customerNoMatch').hidden;
   }
   $('customerSearch').addEventListener('input',filterCustomers);
@@ -2565,10 +2653,10 @@ with check (
     $('formTitle').textContent = 'Nova ordem de serviço';
     $('formModal').querySelector('.modal-foot button[type="submit"]').textContent = 'Salvar ordem';
   }
-  function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
+  function normalizeCustomerSearch(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[\s.\-()/]/g,'');}
   function renderSavedCustomerResults(){
     const query=normalizeCustomerSearch($('savedCustomerSearch').value);
-    const records=customerRecords().filter(c=>!query||normalizeCustomerSearch([c.name,c.phone,c.document,c.orders,c.lastDate].join(' ')).includes(query));
+    const records=customerRecords().filter(c=>!query||[c.name,c.phone,c.document,c.orders,c.lastDate].some(field=>normalizeCustomerSearch(field).includes(query)));
     $('savedCustomersResults').innerHTML=records.length?records.map((c,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;flex-wrap:wrap"><div style="min-width:0"><strong style="display:block;font-size:13px;color:var(--text)">'+escapeHTML(c.name||'Cliente sem nome')+'</strong><span style="font-size:11px;color:var(--muted)">'+escapeHTML(c.phone||'Sem telefone')+' · '+c.orders+' OS</span></div><button type="button" class="btn btn-primary" data-pick-saved-customer="'+i+'">Selecionar</button></div>').join(''):'<div class="empty">'+(query?'Nenhum cliente encontrado para essa pesquisa.':'Nenhum cliente salvo ainda. Salve uma OS com os dados do cliente primeiro.')+'</div>';
     $('savedCustomersResults').querySelectorAll('[data-pick-saved-customer]').forEach(btn=>btn.addEventListener('click',()=>{
       const chosen=records[Number(btn.dataset.pickSavedCustomer)];if(!chosen)return;
@@ -2865,7 +2953,7 @@ with check (
   $('stockForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('stockEditId').value,old=id?inventory.find(x=>x.id===id):null,item={...(old||{}),id:id||crypto.randomUUID(),name:$('stockName').value.trim(),code:$('stockCode').value.trim(),category:$('stockCategory').value.trim(),quantity:Number($('stockQuantity').value),minimum:Number($('stockMinimum').value||0),cost:parseStockMoney($('stockCost').value),price:parseStockMoney($('stockPrice').value),servicePrice:parseStockMoney($('stockServicePrice').value),photo:stockPhotoData||old?.photo||''};if(id){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=item;}else inventory.push(item);try{await saveExtraData();closeModal('stockEditorModal');renderStock();renderFinance();renderDashboardShortcuts();showToast(id?'Peça atualizada.':'Peça cadastrada no estoque.');}catch(err){if(id&&old){const ix=inventory.findIndex(x=>x.id===id);if(ix>=0)inventory[ix]=old;}else inventory=inventory.filter(x=>x.id!==item.id);showToast(err.message);}});
   $('stockList').addEventListener('click',async e=>{const edit=e.target.closest('[data-stock-edit]');if(edit){const p=inventory.find(x=>x.id===edit.dataset.stockEdit);if(!p)return;resetStockEditor();$('stockEditId').value=p.id;$('stockName').value=p.name||'';$('stockCode').value=p.code||'';$('stockCategory').value=p.category||'';$('stockQuantity').value=p.quantity??0;$('stockMinimum').value=p.minimum??0;$('stockCost').value=formatStockMoney(p.cost);$('stockPrice').value=formatStockMoney(p.price);$('stockServicePrice').value=formatStockMoney(p.servicePrice);stockPhotoData=p.photo||'';if(stockPhotoData)$('stockPhotoPreview').innerHTML='<img alt="Prévia da peça" src="'+stockPhotoData+'" style="max-width:140px;max-height:110px;object-fit:contain;border-radius:8px">';$('stockEditorTitle').textContent='Editar peça';openModal('stockEditorModal');return;}const b=e.target.closest('[data-stock-delete]');if(!b)return;const removed=inventory.find(x=>x.id===b.dataset.stockDelete);if(!removed||!await window.pontoAsk(`Excluir ${removed.name} do estoque?`,"Excluir"))return;inventory=inventory.filter(x=>x.id!==b.dataset.stockDelete);try{await saveExtraData();renderStock();renderFinance();renderDashboardShortcuts();}catch(err){if(removed)inventory.push(removed);showToast(err.message);}});
   $('customersList').addEventListener('click',async e=>{const del=e.target.closest('[data-delete-customer]');if(del){const c=customerRecords()[Number(del.dataset.deleteCustomer)];if(!c)return;if(!await window.pontoAsk('Excluir este cliente da aba Clientes? As ordens de serviço vinculadas serão mantidas.',"Excluir"))return;const key=c.key;savedCustomers=savedCustomers.filter(x=>(String(x.phone||'').replace(/\D/g,'')||String(x.document||'').replace(/\D/g,'')||String(x.key||x.name).toLocaleLowerCase('pt-BR'))!==key);if(!deletedCustomerKeys.includes(key))deletedCustomerKeys.push(key);saveExtraData().then(()=>{renderCustomers();renderDashboardShortcuts();showToast('Cliente removido da lista. As OS foram preservadas.');}).catch(err=>showToast(err.message));return;}const b=e.target.closest('[data-edit-customer]');if(!b)return;const c=customerRecords()[Number(b.dataset.editCustomer)];if(!c)return;$('editCustomerKey').value=c.key;$('editCustomerName').value=c.name||'';$('editCustomerPhone').value=c.phone||'';$('editCustomerDocument').value=c.document||'';openModal('customerEditorModal');});
-  $('customerEditorForm').addEventListener('submit',e=>{e.preventDefault();const key=$('editCustomerKey').value,old=customerRecords().find(c=>c.key===key);if(!old)return;const name=$('editCustomerName').value.trim(),phone=$('editCustomerPhone').value.trim(),document=$('editCustomerDocument').value.trim(),digits=String(old.phone||'').replace(/\D/g,'');const savedIndex=savedCustomers.findIndex(c=>c.key===key||String(c.phone||'').replace(/\D/g,'')===digits);const edited={...old,key:phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'),name,phone,document};if(savedIndex>=0)savedCustomers[savedIndex]=edited;else savedCustomers.push(edited);saveExtraData().catch(err=>showToast(err.message));orders=orders.map(o=>{const same=digits?String(o.phone||'').replace(/\D/g,'')===digits:String(o.customer||'').trim()===old.name;return same?{...o,customer:name,phone,customerDocument:document,updatedAt:new Date().toISOString()}:o;});saveOrders();closeModal('customerEditorModal');renderCustomers();showToast('Dados atualizados em todas as OS deste cliente.');});
+  $('customerEditorForm').addEventListener('submit',e=>{e.preventDefault();const key=$('editCustomerKey').value,old=customerRecords().find(c=>c.key===key);if(!old)return;const name=$('editCustomerName').value.trim(),phone=$('editCustomerPhone').value.trim(),document=$('editCustomerDocument').value.trim(),digits=String(old.phone||'').replace(/\D/g,'');const savedIndex=savedCustomers.findIndex(c=>c.key===key||(digits&&String(c.phone||'').replace(/\D/g,'')===digits));const edited={...old,key:phone.replace(/\D/g,'')||document.replace(/\D/g,'')||name.toLocaleLowerCase('pt-BR'),name,phone,document};if(edited.key!==key&&customerRecords().some(c=>c.key===edited.key)){showToast('Já existe um cliente com essa identificação.');return;}deletedCustomerKeys=deletedCustomerKeys.filter(k=>k!==edited.key);if(savedIndex>=0)savedCustomers[savedIndex]=edited;else savedCustomers.push(edited);saveExtraData().catch(err=>showToast(err.message));orders=orders.map(o=>{const same=orderCustomerKey(o)===key;return same?{...o,customer:name,phone,customerDocument:document,updatedAt:new Date().toISOString()}:o;});saveOrders();closeModal('customerEditorModal');renderCustomers();showToast('Dados atualizados em todas as OS deste cliente.');});
   document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('[data-dashboard-go]').forEach(card=>{const go=()=>setView(card.dataset.dashboardGo);card.addEventListener('click',go);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
   $('newOrderBtn').addEventListener('click', createOrder);
