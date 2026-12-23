@@ -105,7 +105,7 @@ function customerFields(d,customers){
 function documents(rows){
   if(!rows.length)return `<div class="fx-empty">${icon('note')}<strong>Nenhuma nota neste ambiente</strong><span>O histórico vai aparecer aqui após o primeiro envio.</span></div>`;
   return rows.map((r,i)=>`<article class="fx-row">
-    <div><strong>${models[r.model]} ${r.result.number?'nº '+escape(r.result.number):''}</strong><small>${escape(day(r.created_at))} · ${r.provider==='wlg'?'WLG':'Focus NFe'}</small></div>
+    <div><strong>${models[r.model]} ${r.result.number?'nº '+escape(r.result.number):''}</strong><small>${escape(day(r.created_at))} · ${r.provider==='wlg'?'WLG Sistemas':'Histórico anterior'}</small></div>
     <div><strong>${escape(r.source_label)}</strong><small>${escape(money(r.total))}</small></div>
     <span class="fx-tag ${palettes[r.state]}">${states[r.state]}</span>
     <div class="fx-actions">${['pendente','processando','autorizado'].includes(r.state)?btn('consult:'+i,'Consultar','refresh'):''}
@@ -117,14 +117,15 @@ function documents(rows){
     </details></article>`).join('');
 }
 export function mount(root,{sources,request}){
-  let env='homologacao',profile=null,seed=null,rows=[],more=false,offset=0,view='home',draft=null;
+  const env='homologacao';
+  let profile=null,seed=null,rows=[],more=false,offset=0,view='home',draft=null;
   let busy=false,disposed=false,paused=false,timer,checks=0,cache;
   const lifecycle=new AbortController();
   const get=s=>root.querySelector(s);
-  const prod=()=>env==='producao';
-  const available=()=>profile?.connected||profile?.wlg;
-  const viaWlg=model=>model==='nfe'&&!prod()&&profile?.wlg;
-  const enabled=model=>viaWlg(model)||profile?.connected;
+
+  const available=()=>Boolean(profile?.wlg);
+  const viaWlg=model=>model==='nfe'&&profile?.wlg;
+  const enabled=model=>viaWlg(model);
   const cnpj=()=>profile?.company?.cnpj;
   const api=(action,fields={})=>request({action,env,...fields},lifecycle.signal);
   function message(msg,error=false){
@@ -154,9 +155,8 @@ export function mount(root,{sources,request}){
   function frame(title,content,buttons=''){
     if(disposed)return;
     root.innerHTML=`<div class="fx-wrap">
-      <div class="fx-top"><div><h3>${escape(title)}</h3><small>${prod()?'Produção · com valor fiscal':'Homologação · sem valor fiscal'}</small></div>
+      <div class="fx-top"><div><h3>${escape(title)}</h3><small>Homologação · sem valor fiscal</small></div>
       <div class="fx-actions">${buttons}</div></div>
-      ${prod()?'<div class="fx-info bad">Produção selecionada. O envio solicita uma autorização fiscal real.</div>':''}
       <div id="fx-message" role="status" aria-live="polite" hidden></div>${content}</div>`;
     if(busy)busyUI(true);
   }
@@ -170,16 +170,19 @@ export function mount(root,{sources,request}){
   function home(){
     view='home';draft=null;
     const p=profile?.company;
-    frame('Notas fiscais',`<div class="fx-company">
+    frame('Notas fiscais · WLG Sistemas',`<div class="fx-company">
+      ${icon('note')}<div><strong>Emissor gratuito da WLG</strong><small>Para NF-e, NFC-e e NFS-e, acesse o portal da WLG. Aqui você pode testar a NF-e sem valor fiscal.</small></div>
+      <a class="btn btn-primary" href="https://app.wlgsistemas.com.br/" rel="noopener noreferrer" target="_blank">Abrir emissor WLG ↗</a></div>
+      <div class="fx-company">
       ${icon('company')}<div><strong>${escape(p?.name||'Configure sua empresa')}</strong>
-      <small>${p?escape(p.cnpj+' · '+p.city+' / '+p.uf)+' · '+(available()?'Token cadastrado':'Token pendente'):'Informe CNPJ, município e UF para começar.'}</small></div>
+      <small>${p?escape(p.cnpj+' · '+p.city+' / '+p.uf)+' · '+(available()?'WLG conectada':'WLG não conectada'):'Informe CNPJ, município e UF para começar.'}</small></div>
       ${btn('settings',p?'Editar empresa':'Configurar empresa','',!p)}</div>
-      ${profile?.wlg?okMessage('WLG ativa para NF-e de homologação. Outros modelos usam a Focus NFe.'):''}
-      ${p&&!available()?okMessage('Você já pode montar e revisar uma nota. Para enviar, cadastre o token da Focus NFe deste ambiente.') : ''}
+      ${profile?.wlg?okMessage('WLG conectada para NF-e de homologação. As demais notas podem ser preparadas como rascunhos.'):''}
+      ${p&&!available()?okMessage('Você já pode revisar uma nota. Para testar o envio, conecte a WLG em Editar empresa.') : ''}
       <div class="fx-top"><h4>Histórico de emissões</h4>${btn('reload','Atualizar','refresh')}</div>
       <div class="fx-history">${documents(rows)}</div>
       ${offset||more?`<div class="fx-actions">${btn('prev','Anteriores','',false,!offset)}${btn('next','Próximas','',false,!more)}</div>`:''}`,
-      `<select class="select-control" name="environment" aria-label="Ambiente fiscal">${options({homologacao:'Homologação',producao:'Produção'},env)}</select>`+btn('new','Nova nota','add',true,!p));
+      btn('new','Nova prévia','add',true,!p));
   }
   async function load(alert=''){
     const data=await api('list',{offset});
@@ -199,15 +202,21 @@ export function mount(root,{sources,request}){
     view='settings';clearTimeout(timer);
     const account=sources().account;
     const p=profile?.company||seed||{name:account.company_name||account.razao_social,cnpj:account.document_number};
-    frame('Empresa emitente',`<form autocomplete="off"><fieldset>${
+    frame('Empresa emitente · WLG Sistemas',`<form autocomplete="off"><fieldset>${
       block('Dados da empresa',
         textField('cnpj','CNPJ',p.cnpj,2,req+' maxlength="18"')+textField('name','Razão social',p.name,2,req)+
         sel('crt','Regime tributário (CRT)',p.crt,{'':'Selecionar','1':'Simples Nacional','2':'Simples Nacional • excesso de sublimite','3':'Regime normal','4':'MEI'},2,req)+
         textField('ie','Inscrição estadual',p.ie)+textField('im','Inscrição municipal',p.im))+
       block('Endereço fiscal',address(p)+sel('zone','Fuso horário',p.zone||'-03',{'-02':'UTC−02','-03':'UTC−03','-04':'UTC−04','-05':'UTC−05'},2))+
-      block('Focus NFe',`<small class="fx-col-4">Cadastre a empresa e o certificado no <a href="https://focusnfe.com.br/" target="_blank" rel="noopener noreferrer">portal da Focus NFe</a>. Use o token individual desta empresa para ${prod()?'produção':'homologação'}. Para NFC-e, configure também o CSC no emissor. O token fica no cofre do servidor.</small>`+
-        textField('token',profile?.connected?'Substituir token (em branco mantém o atual)':'Token da empresa (opcional para revisar)', '',4,'type="password" autocomplete="new-password" maxlength="256" spellcheck="false"')+
-        (profile?.connected?'<label class="fx-confirm fx-col-4"><input name="disconnect" type="checkbox">Remover o token deste ambiente</label>':''))
+      block('WLG Sistemas · integração gratuita',
+        `<div class="fx-col-4"><p>Cadastre a empresa e o certificado A1 no <a href="https://app.wlgsistemas.com.br/" target="_blank" rel="noopener noreferrer">emissor da WLG</a>. Gere as credenciais de API e conecte o mesmo CNPJ aqui.</p>
+        <small>O PontoOS testa NF-e sem valor fiscal. As credenciais ficam no cofre do servidor. Você também pode salvar sem conectar para preparar rascunhos.</small></div>`+
+        (profile?.wlg&&!profile?.canDisconnect?'<small class="fx-col-4">Conexão gerenciada pelo administrador.</small>':
+        textField('clientId',profile?.wlg?'Novo Client ID (opcional)':'Client ID da WLG','',2,'autocomplete="off" spellcheck="false" maxlength="256"')+
+        textField('clientSecret',profile?.wlg?'Novo Client Secret (opcional)':'Client Secret da WLG','',2,'type="password" autocomplete="new-password" maxlength="1024" spellcheck="false"')+
+        textField('serie','Série de teste',profile?.serie||1,2,'type="number" min="1" max="999"')+
+        textField('inicio','Número inicial de teste',profile?.inicio||1,2,'type="number" min="1" max="999999999"')+
+        (profile?.canDisconnect?'<label class="fx-confirm fx-col-4"><input name="disconnect" type="checkbox">Desconectar esta empresa da WLG</label>':'')))
     }<div class="fx-footer">${btn('home','Voltar','back')}${submit('Salvar empresa','check')}</div></fieldset></form>`);
     cities(get('form'),true);
   }
@@ -216,16 +225,16 @@ export function mount(root,{sources,request}){
     const p=profile.company,d=draft,m=d.model,service=services(m);
     const origins=service?cache.orders:cache.sales;
     const sourceOptions=Object.fromEntries(origins.map((x,i)=>['x'+i,service?`OS ${x.number} · ${x.customer} · ${money(x.total)}`:`${x.date} · ${x.productName} · ${money(x.total)}`]));
-    frame('Nova nota',`<form autocomplete="off"><fieldset>${
+    frame('Nova prévia',`<form autocomplete="off"><fieldset>${
       block('Documento',
-        sel('model','Modelo',m,{nfe:'NF-e · produtos (55)',nfce:'NFC-e · consumidor (65)',nfse:'NFS-e · municipal',nfsen:'NFS-e · nacional'},2)+
+        sel('model','Modelo',m,{nfe:'NF-e · homologação (55)',nfce:'NFC-e · prévia (65)',nfse:'NFS-e municipal · prévia',nfsen:'NFS-e nacional · prévia'},2)+
         sel('from',service?'Ordem de serviço':'Venda do Caixa',d.from,{'':'Preenchimento manual',...sourceOptions},2)+
         (!d.from?textField('manual','Referência única da operação',d.manual,2,'required placeholder="Ex. PED-158" maxlength="60" pattern="[A-Za-z0-9._\\-]+"'):'')+
         (service?`<small class="fx-col-4">Confira o padrão aceito pela prefeitura. Use apenas o valor dos serviços da OS. Separe peças e produtos.</small>`:
         textField('nature','Natureza da operação',d.nature??'Venda de mercadoria',2,req)+
         sel('payment','Pagamento',d.payment,{'':'Selecionar','01':'Dinheiro','03':'Crédito • POS avulso','04':'Débito • POS avulso','17':'Pix dinâmico','20':'Pix estático'},2,req)+
         (m==='nfe'?sel('consumer','Consumidor final',d.consumer,{'':'Selecionar','1':'Sim','0':'Não'},2,req):'')+
-        '<small class="fx-col-4">Venda presencial sem frete. Confira os códigos e alíquotas com seu contador.</small>'))+
+        '<small class="fx-col-4">Teste de NF-e na WLG para venda interna com Pix dinâmico, Simples Nacional, destinatário CNPJ não contribuinte e tributação compatível. Para outros casos, use o portal da WLG.</small>'))+
       customerFields(d,cache.customers)+
       (service?serviceFields(d,p):d.items.map((it,i)=>product(it,i,p.crt,d.items.length)).join('')+btn('add','Adicionar produto','add',false,d.items.length>=50))
     }<div class="fx-footer">${btn('home','Voltar','back')}<strong id="fx-total"></strong>${submit('Revisar nota','note')}</div></fieldset></form>`);
@@ -259,10 +268,11 @@ export function mount(root,{sources,request}){
     const values=[['Empresa',profile.company.name+' · '+cnpj()],['Documento',models[model]+' · '+d.sourceLabel],['Cliente',d.customer.name||'Consumidor sem identificação'],['Itens',label],['Total',money(total)]];
     frame('Revisar nota',`<div class="fx-review">${values.map(([k,v])=>`<div><small>${k}</small><strong>${escape(v)}</strong></div>`).join('')}</div>
       <details><summary>Conferir dados fiscais da nota</summary><pre>${escape(JSON.stringify(body,null,2))}</pre></details>
-      ${enabled(model)?`<form autocomplete="off"><fieldset>${prod()?textField('confirm','Digite EMITIR para solicitar uma nota com valor fiscal','','4','required pattern="EMITIR"'):
-        `<label class="fx-confirm"><input name="test" type="checkbox" required>Confirmo o envio sem valor fiscal à ${viaWlg(model)?'WLG':'Focus NFe'}.</label>`}
-      <div class="fx-footer">${btn('edit','Editar nota','back')}${submit(prod()?'Emitir em produção':'Enviar para homologação','check')}</div></fieldset></form>`:
-      okMessage('Prévia sem envio. Cadastre o token em Editar empresa para transmitir a nota.')+btn('edit','Editar nota','back')}`,btn('home','Fechar'));
+      ${enabled(model)?`<form autocomplete="off"><fieldset>
+        <label class="fx-confirm"><input name="test" type="checkbox" required>Confirmo o envio de teste à WLG, sem valor fiscal.</label>
+        <div class="fx-footer">${btn('edit','Editar nota','back')}${submit('Testar NF-e na WLG','check')}</div></fieldset></form>`:
+        okMessage(model==='nfe'?'Para enviar esta NF-e em homologação, conecte sua empresa à WLG.':'Este modelo está disponível para prévia. Use o emissor da WLG para emitir.')+
+        `<div class="fx-actions">${btn('edit','Editar nota','back')}<a class="btn btn-primary" href="https://app.wlgsistemas.com.br/" target="_blank" rel="noopener noreferrer">Abrir emissor WLG ↗</a></div>`}`,btn('home','Fechar'));
     root.scrollIntoView({block:'start'});
   }
   async function consult(ref,manual=true){
@@ -271,18 +281,21 @@ export function mount(root,{sources,request}){
     await load(result.warning||(manual?'Consulta concluída.':''));
   }
   async function saveProfile(data){
-    const {token,disconnect,...fields}=data;
+    const {clientId,clientSecret,serie,inicio,disconnect,...fields}=data;
+    const needsKeys=clientId?.trim()||clientSecret?.trim();
+    if(needsKeys&&(!clientId?.trim()||!clientSecret?.trim()))throw Error('Preencha as duas credenciais da WLG.');
+    const wlg=needsKeys?{clientId,clientSecret,serie,inicio}:null;
     const c=company(fields);
-    const resp=await api('save',{company:c,token,disconnect:!!disconnect,revision:profile?.revision});
+    const resp=await api('save',{company:c,wlg,disconnect:!!disconnect,revision:profile?.revision});
     if(disposed)return;
     profile=resp.profile;seed=c;
-    home();message('Empresa salva neste ambiente.'+(token?' A validação do token ocorre no envio ou na consulta.':''));
+    home();message(wlg?'Empresa validada e conectada à WLG.':disconnect?'Empresa desconectada da WLG.':'Empresa salva para homologação.');
     root.scrollIntoView({block:'start'});
   }
   async function send(data){
-    if(!enabled(draft.model)||(prod()?data.confirm!=='EMITIR':!data.test))throw Error('Confirme a emissão.');
+    if(!enabled(draft.model)||!data.test)throw Error('Confirme a emissão.');
     const {total}=build(draft,profile.company,env);
-    const payload={draft,provider:viaWlg(draft.model)?'wlg':'focus',revision:profile.revision,total,confirm:prod()?'EMITIR':'TESTAR'};
+    const payload={draft,provider:'wlg',revision:profile.revision,total,confirm:'TESTAR'};
     let res;
     try{res=await api('issue',payload);}
     catch(e){
@@ -303,17 +316,13 @@ export function mount(root,{sources,request}){
     e.preventDefault();if(busy)return;
     const data=Object.fromEntries(new FormData(e.target));
     if(view==='editor'){try{review();}catch(err){message(err.message,true);}return;}
-    if(view==='settings'){e.target.elements.namedItem('token').value='';run(()=>saveProfile(data));}
+    if(view==='settings'){for(const key of ['clientId','clientSecret']){const field=e.target.elements.namedItem(key);if(field)field.value='';}run(()=>saveProfile(data));}
     else if(view==='review')run(()=>send(data));
   },{signal});
   root.addEventListener('input',updateTotal,{signal});
   root.addEventListener('change',e=>{
     if(busy)return;
     const {name,value}=e.target;
-    if(name==='environment'){
-      if(!['homologacao','producao'].includes(value))return;
-      seed=profile?.company||seed;profile=null;env=value;offset=0;rows=[];run(reload);return;
-    }
     if(view!=='editor')return;
     if(name==='model'){
       const previous=draft.model;draft=read();
@@ -341,7 +350,7 @@ export function mount(root,{sources,request}){
       case 'home':home();schedule();break;
       case 'settings':settings();break;
       case 'new':
-        cache=sources();draft={model:cache.orders.length&&!cache.sales.length?'nfse':'nfe',items:[{}]};editor();break;
+        cache=sources();draft={model:'nfe',items:[{}]};editor();break;
       case 'edit':editor();break;
       case 'add':draft=read();draft.items.push({});editor();break;
       case 'remove':draft=read();draft.items.splice(+index,1);editor();break;
@@ -355,7 +364,7 @@ export function mount(root,{sources,request}){
   run(reload);
   return {
     resume(){paused=false;if(view==='home')run(()=>load());},
-    pause(){paused=true;clearTimeout(timer);if(get('#fx-token'))get('#fx-token').value='';},
+    pause(){paused=true;clearTimeout(timer);for(const field of root.querySelectorAll('#fx-clientId,#fx-clientSecret'))field.value='';},
     destroy(){disposed=true;clearTimeout(timer);lifecycle.abort();profile=cache=draft=seed=null;rows=[];root.replaceChildren();}
   };
 }

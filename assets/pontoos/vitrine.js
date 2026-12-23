@@ -7,7 +7,7 @@
   const panels=[...preview.querySelectorAll('[data-demo]')],choices=[...tour.querySelectorAll('[data-screen]')];
   const expanded=tour.querySelector('iframe'),error=preview.querySelector('.demo-error');
   const active=()=>panels.find(panel=>!panel.hidden);
-  let dark=true,view='dashboard',source,loading;
+  let dark=false,view='dashboard',source,loading;
   const now=new Date(2026,5,18,15);
   const orders=[
     ['Marina Lopes','Celular','Galaxy A54','Em andamento',380,0,'18T14:40'],
@@ -81,9 +81,10 @@
     });
     page.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===section));
     page.querySelector('#pageTitle').textContent=titles[section];
-    page.querySelector('#themeToggleText').textContent=dark?'Tema escuro':'Tema claro';
-    page.querySelector('#themeSunIcon').classList.toggle('active',!dark);
-    page.querySelector('#themeMoonIcon').classList.toggle('active',dark);
+    page.querySelector('#themeToggleText').textContent=dark?'Tema claro':'Tema escuro';
+    page.querySelector('#themeToggleState').style.display='none';
+    page.querySelector('#themeSunIcon').style.display=dark?'grid':'none';
+    page.querySelector('#themeMoonIcon').style.display=dark?'none':'grid';
     const root=document.createElement('div');
     root.append(page);
     if(key==='form'||key==='checklist'){
@@ -151,7 +152,7 @@
   function load(){
     if(loading)return loading;
     error.hidden=true;
-    loading=fetch('./index.html?auth=login&v=compact2',{credentials:'omit'}).then(response=>{
+    loading=fetch('./index.html?auth=login&v=contas4',{credentials:'omit'}).then(response=>{
       if(!response.ok)throw Error('Tela indisponível');
       return response.text();
     }).then(html=>{
@@ -180,7 +181,7 @@
     document.querySelectorAll('[data-demo-theme]').forEach(b=>{
       b.title=dark?'Ver tema claro':'Ver tema escuro';
       b.setAttribute('aria-label',b.title);
-      b.querySelector('use').setAttribute('href','assets/pontoos/icones.svg?v=2#i-'+(dark?'sun':'moon'));
+      b.querySelector('use').setAttribute('href','assets/pontoos/icones.svg?v=lua3#i-'+(dark?'sun':'moon'));
     });
     draw();
     if(tour.open)display(view);
