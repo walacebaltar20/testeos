@@ -780,3 +780,38 @@ html:has(#osTour[open]) { overflow: hidden }
   .preview { border-radius: 14px }
 }
 
+
+/* Cada destino do menu ocupa uma tela, com conteúdo compacto e sem cortes. */
+@media (min-width: 991px) {
+  main > .section {
+    min-height: calc(100dvh - var(--header));
+    display: flex;
+    align-items: center;
+    padding-block: clamp(12px, 2.2vh, 28px);
+  }
+  main > .section > .wrap { --mascot: clamp(108px, 19vh, 185px); --gap: clamp(10px, 1.6vh, 18px); }
+  main > .section .p2-character-panel { gap: clamp(18px, 2.5vw, 38px); margin-bottom: clamp(12px, 2vh, 24px); }
+  main > .section .p2-character-speech { min-height: 0; padding: clamp(12px, 2vh, 24px) 28px; border-radius: 20px; }
+  main > .section .speaker { margin-bottom: 5px; }
+  main > .section h2 { font-size: clamp(26px, 3.9vh, 38px); }
+  main > .section .p2-character-speech p { margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  #funcionalidades .p2-feature-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #funcionalidades .p2-feature-grid article { padding: clamp(12px, 1.9vh, 20px); border-radius: 16px; }
+  #funcionalidades .tile { width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; }
+  #funcionalidades .tile .icon { width: 21px; height: 21px; }
+  #funcionalidades .p2-feature-grid h3 { font-size: 18px; }
+  #funcionalidades .p2-feature-grid p { font-size: 14px; line-height: 1.38; margin-top: 5px; }
+  #fluxo .flow-grid { grid-template-columns: minmax(280px,.85fr) minmax(0,1.5fr); }
+  #fluxo .preview { width: min(100%, calc((100dvh - var(--header) - clamp(108px,19vh,185px) - 120px) * 1.67)); min-width: 0; justify-self: center; }
+  #fluxo .p2-flow-cards { gap: 8px; }
+  #fluxo .p2-flow-cards button { padding: 12px 15px; gap: 12px; border-radius: 15px; }
+  #fluxo .step-body > span { font-size: 14px; line-height: 1.35; margin-top: 3px; }
+  #planos .p2-plans article { padding: clamp(14px, 2.1vh, 25px); }
+  #planos .p2-plans .price { font-size: clamp(32px, 5.5vh, 48px); margin: 7px 0 3px; }
+  #planos .p2-plans ul { margin-top: 10px; padding: 10px 0 13px; font-size: 14px; }
+  #planos .p2-plans li + li { margin-top: 5px; }
+  #planos .p2-plans .btn { min-height: 40px; }
+  #planos .payment-note { margin-top: 12px; font-size: 13px; }
+  #quem-somos { padding-block: clamp(12px, 2.2vh, 28px); }
+  #quem-somos .banner { padding: clamp(20px, 4vh, 42px); }
+}
