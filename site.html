@@ -9,38 +9,14 @@
   <link rel="icon" href="assets/pontoos/marca.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/pontoos/fonts/dm-sans-bold.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="assets/pontoos/fonts/dm-sans-regular.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/pontoos/site.css?v=5">
+  <link rel="stylesheet" href="assets/pontoos/site.css?v=6">
+  <script defer src="assets/pontoos/interface.js?v=2"></script>
+  <script defer src="assets/pontoos/vitrine.js?v=2"></script>
   <script defer src="assets/pontoos/site.js?v=4"></script>
   <script defer src="assets/pontoos/mascotes.js?v=7"></script>
   <script defer src="assets/pontoos/editor.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
-      <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
-      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
-      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
-      <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M10 2h4a2 2 0 0 1 2 2v2H8V4a2 2 0 0 1 2-2ZM8 14l3 3 5-6"/></symbol>
-      <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 1 0 0 9ZM2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1m0-17a4 4 0 0 1 0 7m2 4a5 5 0 0 1 4 5v1"/></symbol>
-      <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 3a6 6 0 0 0-4.8 7.4l-6.3 6.3a2.9 2.9 0 1 0 4.1 4.1l6.3-6.3A6 6 0 0 0 21 7l-4.3 4.3-4-4L17 3a6 6 0 0 0-3 0Z"/></symbol>
-      <symbol id="i-box" viewBox="0 0 24 24"><path d="M11 2.5a2 2 0 0 1 2 0L21 7v10l-8 4.5a2 2 0 0 1-2 0L3 17V7Zm1 19V12l9-5M3 7l9 5M7.5 4.6l9 5v3.2"/></symbol>
-      <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V6m18 7h-4a2 2 0 0 0 0 4h4"/></symbol>
-      <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-1v1m7-7v.1"/></symbol>
-      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1v5h5M8 13h7M8 17h5"/></symbol>
-      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 19a5 5 0 1 0 .5-10A7 7 0 0 0 5 9.4a5 5 0 0 0 1.2 9.7M9 15l2 2 4-5"/></symbol>
-      <symbol id="i-money" viewBox="0 0 24 24"><path d="M12 2v20m5-15c-1.5-3-10-3-10 1 0 5 10 3 10 8 0 4-8.5 4-10 1"/></symbol>
-      <symbol id="i-checkcircle" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7.5 12l3 3L16 9"/></symbol>
-      <symbol id="i-monitor" viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v12H2V5a1 1 0 0 1 1-1Zm5 17h8m-4-4v4"/></symbol>
-      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM11 18h2"/></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
-      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 21l5-1 13-13-4-4L4 16ZM14 6l4 4"/></symbol>
-    </defs>
-  </svg>
   <a class="skip" href="#inicio">Ir para o conteúdo</a>
   <header class="p2-header">
     <div class="wrap navbar">
@@ -53,9 +29,9 @@
         <a href="#quem-somos">Quem somos</a>
       </nav>
       <div class="header-actions">
-        <a class="login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Login</a>
-        <a class="btn compact" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Teste grátis</a>
-        <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+        <a class="login" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Login</a>
+        <a class="btn compact" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Teste grátis</a>
+        <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Abrir menu"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-menu"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button>
       </div>
     </div>
     <div class="progress" aria-hidden="true"></div>
@@ -68,8 +44,8 @@
           <h1 id="headline">Sua assistência <em>sob controle.<svg viewBox="0 0 380 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18Q130-6 368 12Q380 14 374 18Q179 7 8 22Q-3 22 4 18Z" fill="currentColor"/></svg></em></h1>
           <p>Da entrada do aparelho à entrega, acompanhe cada reparo. Organize ordens de serviço, clientes, equipe, estoque e financeiro em um só lugar.</p>
           <div class="hero-actions">
-            <a class="btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Testar grátis por 7 dias <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
-            <a class="btn ghost" href="#fluxo"><span class="play-mark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></span>Como funciona</a>
+            <a class="btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Testar grátis por 7 dias <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
+            <a class="btn ghost" href="#fluxo"><span class="play-mark"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-play"/></svg></span>Como funciona</a>
           </div>
         </div>
         <div class="universe">
@@ -87,10 +63,10 @@
               <g fill="#84deff"><use href="#star" transform="translate(377 90) scale(.65)"/><use href="#star" transform="translate(110 282) scale(.75)"/><use href="#star" transform="translate(355 395) scale(.6)"/></g>
               <g fill="#fff"><circle cx="30" cy="200" r="2"/><circle cx="123" cy="68" r="2.5"/><circle cx="290" cy="86" r="2"/><circle cx="221" cy="397" r="2"/><circle cx="522" cy="235" r="2"/><circle cx="161" cy="421" r="2"/><circle cx="524" cy="106" r="3"/><circle cx="381" cy="39" r="2"/></g>
             </svg>
-            <span class="satellite order"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clipboard"/></svg></span>
-            <span class="satellite ready"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
-            <span class="satellite tools"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tools"/></svg></span>
-            <span class="satellite cash"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-money"/></svg></span>
+            <span class="satellite order"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-clipboard"/></svg></span>
+            <span class="satellite ready"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg></span>
+            <span class="satellite tools"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-tools"/></svg></span>
+            <span class="satellite cash"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-money"/></svg></span>
             <div class="stage">
               <button class="mascot" type="button" data-character="ponto" aria-label="Ver Ponto fazer um sinal de positivo">
                 <img src="assets/pontoos/robo.webp" width="1254" height="1254" alt="Ponto, mascote do PontoOS" fetchpriority="high" decoding="async">
@@ -98,8 +74,8 @@
             </div>
           </div>
         </div>
-        <a class="scroll-hint" href="#funcionalidades" aria-label="Conhecer as ferramentas"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
-        <button class="motion-switch" type="button" aria-label="Pausar animações" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></button>
+        <a class="scroll-hint" href="#funcionalidades" aria-label="Conhecer as ferramentas"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-down"/></svg></a>
+        <button class="motion-switch" type="button" aria-label="Pausar animações" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-pause"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-play"/></svg></button>
       </div>
     </section>
 
@@ -119,42 +95,42 @@
         </div>
         <div class="p2-feature-grid">
           <article data-edit="recurso-clipboard">
-            <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clipboard"/></svg></div>
+            <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-clipboard"/></svg></div>
             <h3>Ordens de serviço</h3>
             <p>Registre o defeito, o diagnóstico e cada etapa do reparo até a entrega.</p>
           </article>
           <article data-edit="recurso-people">
-            <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-people"/></svg></div>
+            <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-people"/></svg></div>
             <h3>Clientes</h3>
             <p>Encontre contatos e consulte os reparos anteriores de cada cliente.</p>
           </article>
           <article data-edit="recurso-tools">
-            <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-tools"/></svg></div>
+            <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-tools"/></svg></div>
             <h3>Equipe técnica</h3>
             <p>Distribua os serviços e veja quem está cuidando de cada aparelho.</p>
           </article>
           <article data-edit="recurso-box">
-            <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-box"/></svg></div>
+            <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-box"/></svg></div>
             <h3>Estoque</h3>
             <p>Confira as peças disponíveis e registre entradas e saídas de produtos.</p>
           </article>
           <article data-edit="recurso-wallet">
-            <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-wallet"/></svg></div>
+            <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-wallet"/></svg></div>
             <h3>Financeiro</h3>
             <p>Reúna vendas e despesas para acompanhar o movimento do caixa.</p>
           </article>
           <article data-edit="recurso-qr">
-            <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-qr"/></svg></div>
+            <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-qr"/></svg></div>
             <h3>Checklist e QR Code</h3>
             <p>Documente as condições do equipamento assim que ele chegar à oficina.</p>
           </article>
           <article data-edit="recurso-doc">
-            <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg></div>
+            <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-doc"/></svg></div>
             <h3>Documentos</h3>
             <p>Gere e imprima os documentos vinculados a cada ordem de serviço.</p>
           </article>
           <article data-edit="recurso-cloud">
-            <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cloud"/></svg></div>
+            <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-cloud"/></svg></div>
             <h3>Dados na nuvem</h3>
             <p>Consulte seus registros pela internet, mesmo longe da bancada.</p>
           </article>
@@ -173,60 +149,47 @@
           <div class="p2-character-speech">
             <div class="speaker"><b>Tuca</b> <span>Como funciona</span></div>
             <h2 id="titulo-tuca">Seu primeiro reparo no PontoOS</h2>
-            <p>Vou mostrar como funciona. Escolha uma das três etapas para ver o que acontece no painel da oficina.</p>
+            <p>Escolha uma etapa para ver a tela do PontoOS. Ao ampliar, você também pode explorar o estoque e as configurações.</p>
           </div>
         </div>
         <div class="flow-grid">
           <div class="p2-flow-cards" role="tablist" aria-label="Etapas do atendimento" aria-orientation="vertical">
-            <button type="button" role="tab" id="passo0" aria-selected="true" aria-controls="exemplo0" tabindex="0" data-edit="passo-0">
+            <button type="button" role="tab" id="passo0" aria-selected="true" aria-controls="exemplo0" tabindex="0" data-edit="tela-0">
               <span class="step">01</span>
-              <span class="step-body"><strong>Crie sua conta</strong><span>Informe os dados da sua assistência para abrir o painel da oficina.</span></span>
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              <span class="step-body"><strong>Veja o painel</strong><span>Confira as entradas, as despesas e as ordens recentes da oficina.</span></span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg>
             </button>
-            <button type="button" role="tab" id="passo1" aria-selected="false" aria-controls="exemplo1" tabindex="-1" data-edit="passo-1">
+            <button type="button" role="tab" id="passo1" aria-selected="false" aria-controls="exemplo1" tabindex="-1" data-edit="tela-1">
               <span class="step">02</span>
-              <span class="step-body"><strong>Abra uma ordem de serviço</strong><span>Cadastre o cliente, descreva o problema e escolha o técnico responsável.</span></span>
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              <span class="step-body"><strong>Abra uma OS</strong><span>Registre o aparelho, o defeito e quem vai fazer o reparo.</span></span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg>
             </button>
-            <button type="button" role="tab" id="passo2" aria-selected="false" aria-controls="exemplo2" tabindex="-1" data-edit="passo-2">
+            <button type="button" role="tab" id="passo2" aria-selected="false" aria-controls="exemplo2" tabindex="-1" data-edit="tela-2">
               <span class="step">03</span>
-              <span class="step-body"><strong>Acompanhe o reparo</strong><span>Atualize o andamento do serviço até o aparelho estar pronto para a entrega.</span></span>
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+              <span class="step-body"><strong>Acompanhe o reparo</strong><span>Consulte o status de cada aparelho e confira os pagamentos.</span></span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg>
             </button>
           </div>
-          <div class="preview">
-            <div class="demo-top"><span class="brand"><img src="assets/pontoos/marca.svg" width="34" height="37" alt="">Ponto<span>OS</span></span><span>Exemplo ilustrativo</span></div>
-            <div class="panel" role="tabpanel" tabindex="0" id="exemplo0" aria-labelledby="passo0">
-              <h3>Visão geral</h3>
-              <dl class="metrics">
-                <div><dt>Abertas</dt><dd>24</dd></div>
-                <div><dt>Em reparo</dt><dd>08</dd></div>
-                <div><dt>Concluídas</dt><dd>16</dd></div>
-              </dl>
-              <h4>Ordens recentes</h4>
-              <div class="demo-row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-phone"/></svg>#1048 · Celular <span>Em análise</span></div>
-              <div class="demo-row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-monitor"/></svg>#1047 · Notebook <span>Em reparo</span></div>
-              <div class="demo-row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-phone"/></svg>#1046 · Tablet <span>Pronta</span></div>
+          <div class="preview" id="osPreview">
+            <div class="demo-top">
+              <strong id="demoHeading" aria-live="polite">Painel geral</strong>
+              <span>Dados fictícios</span>
+              <button type="button" class="demo-button" data-demo-theme aria-label="Ver tema claro" title="Ver tema claro"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-sun"/></svg></button>
+              <button type="button" class="demo-button demo-expand" aria-haspopup="dialog" id="demoExpand"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-expand"/></svg>Ampliar</button>
             </div>
-            <div class="panel" role="tabpanel" tabindex="0" id="exemplo1" aria-labelledby="passo1" hidden>
-              <h3>Ordem de serviço #1048</h3>
-              <dl class="mock-form">
-                <div><dt>Cliente</dt><dd>Marina Lima</dd></div>
-                <div><dt>Equipamento</dt><dd>Celular</dd></div>
-                <div><dt>Defeito informado</dt><dd>A tela não acende ao ligar o aparelho.</dd></div>
-                <div><dt>Técnico</dt><dd>Rafael</dd></div>
-                <div><dt>Situação</dt><dd>Em análise</dd></div>
-              </dl>
+            <div class="panel" role="tabpanel" id="exemplo0" aria-labelledby="passo0" data-demo="dashboard">
+              <div class="demo-frame"><iframe sandbox="allow-same-origin" tabindex="-1" inert title="Painel do PontoOS"></iframe></div>
+              <button class="demo-hit" aria-label="Ampliar Painel. Resumo do mês e ordens recentes da Oficina Horizonte" aria-haspopup="dialog" type="button"></button>
             </div>
-            <div class="panel" role="tabpanel" tabindex="0" id="exemplo2" aria-labelledby="passo2" hidden>
-              <h3>Histórico da OS #1048</h3>
-              <ol class="timeline">
-                <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-checkcircle"/></svg>Aparelho recebido</li>
-                <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-checkcircle"/></svg>Diagnóstico registrado</li>
-                <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-checkcircle"/></svg>Tela substituída e testada</li>
-                <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-checkcircle"/></svg>Pronto para entrega</li>
-              </ol>
+            <div class="panel" role="tabpanel" id="exemplo1" aria-labelledby="passo1" data-demo="form" hidden>
+              <div class="demo-frame"><iframe sandbox="allow-same-origin" tabindex="-1" inert title="Nova OS do PontoOS"></iframe></div>
+              <button class="demo-hit" aria-label="Ampliar Nova OS. Ordem de Marina Lopes para substituição da tela do celular" aria-haspopup="dialog" type="button"></button>
             </div>
+            <div class="panel" role="tabpanel" id="exemplo2" aria-labelledby="passo2" data-demo="orders" hidden>
+              <div class="demo-frame"><iframe sandbox="allow-same-origin" tabindex="-1" inert title="Ordens do PontoOS"></iframe></div>
+              <button class="demo-hit" aria-label="Ampliar Ordens. Status, pagamentos e equipamentos de cinco ordens de serviço" aria-haspopup="dialog" type="button"></button>
+            </div>
+            <div class="demo-error" hidden>Não foi possível carregar a tela. <button type="button">Tentar novamente</button></div>
           </div>
         </div>
       </div>
@@ -252,33 +215,33 @@
             <p class="price"><span>R$</span> 59,90</p>
             <p>por mês</p>
             <ul>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Acesso a todos os recursos</li>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Renovação mensal</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Acesso a todos os recursos</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Renovação mensal</li>
             </ul>
-            <a class="btn ghost" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+            <a class="btn ghost" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
           </article>
           <article data-edit="plano-1">
             <div class="plan-title"><h3>Trimestral</h3></div>
             <p class="price"><span>R$</span> 149,70</p>
             <p>a cada 3 meses · R$ 49,90/mês</p>
             <ul>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Acesso a todos os recursos</li>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Economia de R$ 30,00 por trimestre</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Acesso a todos os recursos</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Economia de R$ 30,00 por trimestre</li>
             </ul>
-            <a class="btn ghost" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+            <a class="btn ghost" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
           </article>
           <article data-edit="plano-2" class="best">
             <div class="plan-title"><h3>Anual</h3><span>Maior economia</span></div>
             <p class="price"><span>R$</span> 478,80</p>
             <p>por ano · R$ 39,90/mês</p>
             <ul>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Acesso a todos os recursos</li>
-              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>Economia de R$ 240,00 por ano</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Acesso a todos os recursos</li>
+              <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Economia de R$ 240,00 por ano</li>
             </ul>
-            <a class="btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+            <a class="btn" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Testar grátis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
           </article>
         </div>
-        <p class="payment-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>A contratação é feita no aplicativo. Após os 7 dias grátis, o plano escolhido tem renovação automática no cartão de crédito.</span></p>
+        <p class="payment-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-lock"/></svg><span>A contratação é feita no aplicativo. Após os 7 dias grátis, o plano escolhido tem renovação automática no cartão de crédito.</span></p>
       </div>
     </section>
 
@@ -301,7 +264,7 @@
             <h2>Vamos organizar sua oficina?</h2>
             <p>Experimente o PontoOS por 7 dias grátis.</p>
           </div>
-          <a class="btn white" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=132845a">Começar agora <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+          <a class="btn white" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Começar agora <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -316,13 +279,30 @@
         <a href="#planos">Planos</a>
         <a href="#quem-somos">Quem somos</a>
       </nav>
-      <a href="#inicio" class="back-top">Voltar ao topo <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a>
+      <a href="#inicio" class="back-top">Voltar ao topo <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-up"/></svg></a>
     </div>
     <div class="wrap credits">
       <small>© PontoOS</small>
-      <button id="p2-editor-launch" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg> Editar visual</button>
+      <button id="p2-editor-launch" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-edit"/></svg> Editar visual</button>
     </div>
   </footer>
   <div id="page-slide-transition" aria-hidden="true"><span class="brand"><img src="assets/pontoos/marca.svg" width="34" height="37" alt="">Ponto<span>OS</span></span></div>
+  <dialog id="osTour" aria-label="Demonstração do PontoOS">
+    <div class="tour-top">
+      <div class="tour-controls" role="group" aria-label="Telas do sistema">
+        <button type="button" data-screen="dashboard" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-dashboard"/></svg>Painel</button>
+<button type="button" data-screen="form" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-plus"/></svg>Nova OS</button>
+<button type="button" data-screen="orders" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-clipboard"/></svg>Ordens</button>
+<button type="button" data-screen="stock" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-box"/></svg>Estoque</button>
+<button type="button" data-screen="profile" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-settings"/></svg>Configurações</button>
+      </div>
+      <button type="button" class="demo-button" data-demo-theme aria-label="Ver tema claro" title="Ver tema claro"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-sun"/></svg></button>
+      <button class="demo-button" id="tourClose" aria-label="Fechar demonstração" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button>
+    </div>
+    <div class="tour-body" tabindex="0" role="region" aria-label="Prévia do sistema">
+      <div class="demo-frame"><iframe sandbox="allow-same-origin" tabindex="-1" inert title="Painel do PontoOS"></iframe></div>
+    </div>
+    <div class="tour-caption"><strong id="tourTitle" aria-live="polite">Painel geral</strong><span>Prévia com dados fictícios</span></div>
+  </dialog>
 </body>
 </html>

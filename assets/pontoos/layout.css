@@ -116,7 +116,6 @@
     .detail-action-column .btn{width:100%;justify-content:center;white-space:normal;display:flex;align-items:center;gap:7px}
 .detail-action-column .btn svg{width:18px;height:18px;flex:0 0 18px;display:block}
     .detail-actions-grid .detail-delete{grid-column:1/-1;justify-self:end}
-    #ordersTable .stock-icon-action svg{width:20px;height:20px}
     .section-label { color:var(--muted); text-transform:uppercase; letter-spacing:.8px; font-size:10px; font-weight:800; margin:4px 0 13px; }
     .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 14px; margin-bottom:20px; }
     .field { min-width:0; }
@@ -334,16 +333,6 @@
 .technician-row>div{display:flex;flex-direction:column;gap:3px}
 .technician-row strong{font-size:13px}
 .technician-row small{font-size:11px;color:var(--muted)}
-#stockList>div{align-items:flex-start}
-
-#stockList article{max-width:820px;width:100%;background:var(--primary-soft)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:8px 10px!important;box-shadow:0 1px 2px #1d4ed808}
-#stockList article>div:nth-child(2){min-width:0}
-#stockList article strong{color:var(--primary)}
-#stockList article .stock-status-indicator{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:750;color:var(--ink);background:var(--surface);border:1px solid var(--primary-soft);border-radius:20px;padding:3px 7px}
-#stockList article .stock-status-indicator i{width:8px;height:8px;border-radius:50%;display:inline-block}
-#stockList article .stock-status-indicator.zero i{background:var(--danger)}
-#stockList article .stock-status-indicator.low i{background:#f59e0b}
-#stockList article .stock-status-indicator.normal i{background:var(--success)}
 .finance-panel-head{padding-top:8px!important;padding-bottom:6px!important;min-height:0}
 .finance-panel-head>div:first-child{display:none}
 .finance-overview{display:grid;grid-template-columns:minmax(0,.78fr) minmax(300px,1.22fr);gap:9px;align-items:stretch;padding:6px 12px 9px}
@@ -401,22 +390,6 @@
 .quick-profile-menu{right:-4px}}
 
 
-/* Foto de perfil abre em painel lateral ao menu de configurações */
-#profileView .account-settings-layout{display:flex;align-items:flex-start;gap:18px}
-#profileView .account-settings-layout .account-menu{flex:0 0 300px;width:300px;max-width:300px}
-#profileView #profilePhotoPanel{flex:1;min-width:0;width:auto;max-width:none;margin:0!important;position:sticky;top:16px}
-@media(max-width:760px){#profileView .account-settings-layout{flex-direction:column}
-#profileView .account-settings-layout .account-menu{width:100%;max-width:none;flex:0 0 auto}
-#profileView #profilePhotoPanel{width:100%;position:static}}
-/* Perfil e configurações mais leves; impressão com tipografia mais legível */
-#logoutBtn{display:none!important}
-#profileView>.panel>div[style*="padding:20px 24px"]{padding:14px 18px!important}
-#profileView h3{font-size:14px!important}
-#profileView .account-menu{gap:6px;max-width:460px}
-#profileView .account-menu-btn{min-height:46px;padding:8px 11px;border-radius:9px}
-#profileView .account-menu-btn strong{font-size:12px}
-#profileView .account-menu-btn small{font-size:10px}
-#profileView hr{margin:14px 0!important}
 #printArea .print-copy{font-size:10px;line-height:1.42}
 #printArea .print-title{font-size:18px;line-height:1.2}
 #printArea .print-section h3{font-size:9px;padding-bottom:4px;margin-bottom:6px}
@@ -613,32 +586,16 @@
 .finance-candle-chart{height:220px}}
 
 
-/* Alinhamento e acabamento dos produtos do estoque */
-#stockView #stockList{width:100%;box-sizing:border-box;padding:0 20px 16px!important;margin:0!important}
-#stockView .stock-product-list{width:100%!important;max-width:none!important;box-sizing:border-box!important;padding:0!important;margin:0!important}
-#stockView .stock-product-card{display:flex;width:100%!important;max-width:none!important;min-width:0;box-sizing:border-box!important}
-@media(max-width:600px){#stockView #stockList{padding-left:14px!important;padding-right:14px!important}}
 /* Cadastro rápido de produto abaixo do campo Data */
 .sale-date-quick-field{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
 .sale-date-quick-field #saleDate{width:100%;min-width:0}
 .sale-quick-product-btn{width:100%;min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green-soft)!important;background:var(--green-soft)!important;color:var(--green)!important;padding:9px 12px!important}
 .sale-quick-product-btn svg{flex:0 0 16px}
-/* Status do estoque destacado junto aos controles do produto */
-#stockView .stock-product-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:0 0 auto}
-#stockView .stock-product-actions .stock-status-indicator{font-size:11px;font-weight:850;letter-spacing:.35px;padding:7px 10px;border-radius:9px;white-space:nowrap;border-width:1px}
-#stockView .stock-product-actions .stock-status-indicator.low{color:var(--orange);background:var(--orange-soft);border-color:#f59e0b}
-#stockView .stock-product-actions .stock-status-indicator.zero{color:var(--red);background:var(--red-soft);border-color:#ef4444}
-#stockView .stock-product-actions .stock-status-indicator.normal{color:var(--green);background:var(--green-soft);border-color:#22c55e}
-#stockView .stock-product-actions .stock-status-indicator i{width:9px!important;height:9px!important}
-@media(max-width:560px){#stockView .stock-product-card{flex-wrap:wrap!important}
-#stockView .stock-product-actions{width:100%;justify-content:flex-end;padding-top:7px;border-top:1px solid var(--line)}}
 /* Ações da venda empilhadas e alinhadas ao campo Data */
 .sale-date-quick-field{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
 .sale-date-quick-field .sale-quick-product-btn,.sale-date-quick-field .sale-register-btn{width:100%;min-height:40px;justify-content:center}
 .sale-date-quick-field .sale-register-btn{margin-top:0}
 .sale-modal-actions{display:none!important}
-.stock-product-list{width:100%;box-sizing:border-box}
-.stock-product-card{width:100%;max-width:100%;box-sizing:border-box}
 .sale-quick-action-field{min-width:0}
 .sale-quick-action-field button{min-height:40px;white-space:normal}
 @media(max-width:600px){.sale-quick-action-field button{font-size:11px;padding:9px 7px}}

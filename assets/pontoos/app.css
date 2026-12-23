@@ -130,16 +130,6 @@ tbody td{font-size:13px;padding:11px 16px;color:var(--ink)}
 .detail-block,.check-item,.finance-total-card{border-color:var(--line);background:var(--surface-soft)}
 .detail-label,.detail-block label,.detail-block small{color:var(--muted)}
 .toast{color:var(--surface);background:var(--ink);z-index:10000}
-.account-menu-btn,.account-menu-primary{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
-.account-menu-btn:hover,.account-menu-primary:hover{background:var(--primary-soft)}
-.account-menu-btn>svg,.account-menu-btn>b{color:var(--primary)}
-.account-menu-btn small{color:var(--muted)}
-#stockView #stockList article{border-color:var(--line)!important;background:var(--surface-soft)!important}
-#stockView #stockList article strong{color:var(--ink)}
-#stockView .stock-product-card img{background:var(--surface)}
-#stockView .stock-icon-action{background:var(--surface)}
-#stockView .stock-icon-action:hover{background:var(--primary-soft)}
-#stockView .stock-icon-delete:hover{background:var(--red-soft)}
 .finance-actions .btn{height:36px}
 .finance-payment-icon svg{width:17px;height:17px;color:var(--primary)}
 .finance-tabs{overflow-x:auto;gap:10px}

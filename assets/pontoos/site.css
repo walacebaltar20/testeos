@@ -378,7 +378,7 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 }
 
 /* Demonstração */
-.flow-grid { grid-template-columns: 1fr 1.13fr; align-items: stretch }
+.flow-grid { grid-template-columns: minmax(300px,.8fr) minmax(0,1.5fr); align-items: center }
 .p2-flow-cards { display: grid; gap: 14px; grid-auto-rows: 1fr }
 .p2-flow-cards button {
   cursor: pointer;
@@ -397,45 +397,43 @@ h1 em svg { position: absolute; left: 1%; bottom: -.15em; width: 94%; height: .2
 .step-body > span { margin-top: 6px; display: block; font-size: 15px; line-height: 1.48; color: var(--copy) }
 .p2-flow-cards .icon { margin-left: auto; color: var(--cyan); visibility: hidden }
 .p2-flow-cards [aria-selected="true"] .icon { visibility: visible }
-.preview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+.preview,#osTour {
+  min-width: 0;
+  background: #0a1d39;
+  border: 1px solid #345884;
+  border-radius: 18px;
   overflow: hidden;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 21px;
-  font-size: 15px;
+  color: var(--white);
+  box-shadow: 0 20px 52px #010b1c4d, inset 0 1px 0 #ffffff0d;
 }
-.demo-top { display: flex; justify-content: space-between; align-items: center; background: #10294d; border-bottom: 1px solid var(--line); padding: 19px 6%; color: var(--copy); font-size: 13px }
-.demo-top .brand { font-size: 21px }
-/* Os três exemplos dividem a mesma célula e reservam a altura do mais alto. */
-.panel { grid-area: 2/1; padding: 5% 6%; animation: appear .32s ease-out }
-.panel[hidden] { display: block !important; visibility: hidden; pointer-events: none; animation: none }
-.panel:focus-visible { outline-offset: -5px; outline-color: var(--cyan) }
-.panel h3 { font-size: clamp(20px,1.8vw,26px) }
-.panel h4 { font-size: 16px; margin-bottom: 10px }
-.metrics, .mock-form { display: grid; gap: 12px; margin-top: 22px }
-.metrics { grid-template-columns: repeat(3,1fr); margin-bottom: 26px }
-.metrics div, .mock-form div { padding: 12px 16px; border-radius: 12px; background: #12335d; color: #8ed9ff }
-.metrics div:nth-child(2) { background: #292952; color: #c6b4ff }
-.metrics div:nth-child(3) { background: #0d383c; color: #73edc9 }
-dt { font-size: 13px; font-weight: 700 }
-.metrics dd { font-size: 28px; font-weight: 700; letter-spacing: -.05em; line-height: 1.3 }
-.demo-row { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; border-top: 1px solid var(--line); padding: 11px 0 }
-.demo-row:last-child { padding-bottom: 0 }
-.demo-row .icon { color: #93bde7 }
-.demo-row span { font-size: 12px; border-radius: 9px; padding: 4px 10px; background: #3d3025; color: #ffcd80; margin-left: auto }
-.demo-row:nth-last-child(2) span { background: #12335d; color: #8ed9ff }
-.demo-row:last-child span { background: #0d383c; color: #73edc9 }
-.mock-form { grid-template-columns: 1fr 1fr }
-.mock-form div { background: var(--raised); color: var(--copy) }
-.mock-form div:nth-child(3) { grid-column: span 2 }
-.mock-form dd { font-weight: 700; color: var(--white); margin-top: 3px }
-.timeline { list-style: none; padding: 8px 0 0 }
-.timeline li { display: flex; align-items: center; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--line); font-weight: 700 }
-.timeline li:last-child { color: #73edc9; border: 0 }
-.timeline .icon { color: #56e7b8; width: 24px; height: 24px }
+.preview { position: relative }
+.demo-top,.tour-top,.tour-caption { display: flex; gap: 9px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--line); background: #10294d; font-size: 14px }
+.demo-top strong,.tour-caption strong { margin-right: auto; letter-spacing: -.015em }
+.demo-top span,.tour-caption span { font-size: 12px; font-weight: 400; color: var(--copy); margin-right: 5px }
+.demo-button,.tour-controls button,.demo-error button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px; border: 1px solid #375885; background: #112f56; border-radius: 10px; color: var(--white); font-weight: 700; font-size: 13px; line-height: 1.25; cursor: pointer; transition: background-color .18s, border-color .18s }
+.demo-button .icon,.tour-controls .icon { width: 17px; height: 17px }
+.demo-button:hover,.tour-controls button:hover,.demo-error button:hover { background: #1b4478; border-color: #4b77b1 }
+.demo-expand,.tour-controls [aria-pressed=true] { background: #1d60d0; border-color: #3985ff; padding-inline: 12px }
+.demo-expand:hover,.tour-controls [aria-pressed=true]:hover { background: #2475e8; border-color: #77b9fb }
+.preview .panel { position: relative; animation: appear .22s ease-out; overflow: hidden }
+.demo-hit { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; background: transparent; border: 0; outline-offset: -4px }
+.demo-frame { position: relative; width: 100%; overflow: hidden; aspect-ratio: 1200 / 716; background: #061329 }
+.demo-frame iframe { border: 0; width: 1200px; height: 716px; display: block; transform-origin: 0 0; pointer-events: none; position: absolute; left: 0; top: 0; visibility: hidden }
+.demo-frame iframe.ready { visibility: visible }
+.demo-frame:has(iframe:not(.ready)):after { content: 'Carregando tela…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--copy); font-size: 14px }
+.demo-error { position: absolute; inset: 0; display: flex; gap: 10px; align-items: center; justify-content: center; background: var(--surface); flex-wrap: wrap; padding: 24px }
+#osTour { position: fixed; padding: 0; width: min(1250px, 96vw); max-width: 96vw; max-height: 95dvh; margin: auto; overscroll-behavior: contain }
+#osTour[open] { display: flex; flex-direction: column; animation: appear .18s ease-out }
+#osTour::backdrop { background: #020818cb; backdrop-filter: blur(7px) }
+html:has(#osTour[open]) { overflow: hidden }
+.tour-top,.tour-caption { flex: none }
+.tour-controls { display: flex; gap: 6px; align-items: center; margin-right: auto; flex-wrap: wrap }
+.tour-controls button { padding: 9px 11px }
+.tour-controls [aria-pressed=false] { background: transparent; border-color: transparent; color: var(--copy) }
+.tour-caption { padding: 8px 14px; border-top: 1px solid var(--line); border-bottom: 0; font-size: 13px }
+.tour-body { min-height: 0; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; outline-offset: -4px }
+.tour-body .demo-frame { aspect-ratio: 1200/716 }
+
 @keyframes appear { from { opacity: .45; transform: translateY(7px) } }
 
 /* Assinaturas e encerramento */
@@ -506,7 +504,6 @@ dt { font-size: 13px; font-weight: 700 }
   .hero-actions .btn { padding: 0 18px; gap: 9px; font-size: 15px }
   .p2-flow-cards .icon { display: none }
   .p2-flow-cards button { gap: 14px }
-  .metrics div { padding: 10px 12px }
   .p2-feature-grid p { font-size: 15px }
   .p2-plans article { padding-inline: 21px }
 }
@@ -519,10 +516,7 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .p2-feature-grid article { padding: 24px }
   .p2-flow-cards button { padding: 16px }
-  .flow-grid { grid-template-columns: 1fr 1.2fr }
   .step { width: 36px; height: 36px; border-radius: 10px; font-size: 16px }
-  .metrics { gap: 7px }
-  .metrics dt { font-size: 12px }
   .step-body > span, .p2-plans p, .p2-plans li { font-size: 14px }
   .p2-plans article { padding-inline: 17px }
   .plan-title > span { font-size: 11px; padding: 5px 7px }
@@ -585,9 +579,6 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-flow-cards { gap: 10px; grid-auto-rows: auto }
   .p2-flow-cards button { padding: 16px 21px; align-items: center }
   .p2-flow-cards .icon { display: block }
-  .preview { min-height: 400px }
-  .metrics { gap: 14px }
-  .panel { padding-block: 23px }
   .p2-plans { grid-template-columns: minmax(0,1fr) }
   .p2-plans article {
     padding: 26px;
@@ -660,19 +651,6 @@ dt { font-size: 13px; font-weight: 700 }
   .p2-flow-cards .icon { display: none }
   .step-body strong { font-size: 17px }
   .step { width: 32px; height: 32px; font-size: 14px }
-  .preview { border-radius: 19px; min-height: 376px }
-  .demo-top { font-size: 11px; padding: 17px 5% }
-  .demo-top .brand { font-size: 18px }
-  .panel { padding: 21px 5% }
-  .metrics, .mock-form { margin-top: 17px; gap: 6px }
-  .metrics { margin-bottom: 19px }
-  .metrics div { text-align: center; padding: 10px 1px; border-radius: 8px }
-  .metrics dd { font-size: 23px }
-  .metrics dt { font-size: 11px }
-  .mock-form div { padding: 10px; font-size: 14px }
-  .demo-row { font-size: 13px; gap: 6px }
-  .demo-row span { font-size: 11px; padding: 5px 7px }
-  .timeline li { font-size: 14px }
 }
 @media(max-width: 380px) {
   :root { --gutter: 15px }
@@ -685,8 +663,6 @@ dt { font-size: 13px; font-weight: 700 }
   .overline { font-size: 9px }
   .p2-character-speech, .p2-plans article { padding: 20px 17px }
   .p2-character-speech h2 { font-size: 25px }
-  .metrics dt, .demo-row span { font-size: 10px }
-  .demo-row { font-size: 12px }
   .p2-feature-grid article { gap: 6px 11px; padding: 17px 14px }
 }
 @media(max-height: 700px) and (min-width: 801px) {
@@ -764,3 +740,43 @@ dt { font-size: 13px; font-weight: 700 }
   [data-edit] { transform: translate(var(--editor-x,0),var(--editor-y,0)); width: var(--editor-w,auto); height: var(--editor-h,auto) }
 }
 @media(max-width: 990px) { .edit-handle { display: none !important } }
+
+/* Prévia das telas */
+.flow-grid { gap: clamp(14px,1.6vw,23px) }
+.p2-flow-cards button { gap: 14px; padding: clamp(14px,1.5vw,22px) }
+.p2-flow-cards .step { width: 39px; height: 39px; font-size: 16px; border-radius: 12px }
+.p2-flow-cards .step-body>span { font-size: 14px; margin-top: 4px }
+.p2-flow-cards .step-body strong { font-size: clamp(17px,1.4vw,20px) }
+@media(min-width:941px){
+  .p2-flow-cards { align-self: stretch; gap: 12px }
+}
+@media(max-width:940px){
+  .flow-grid { grid-template-columns: minmax(0,1fr) }
+  .p2-flow-cards { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; grid-auto-rows: auto }
+  .p2-flow-cards button { align-items: flex-start; padding: 13px; gap: 8px; flex-direction: column }
+  .p2-flow-cards .step { width: 31px; height: 31px; font-size: 14px; border-radius: 9px }
+  .p2-flow-cards .icon { display:none }
+}
+@media(max-width:760px){
+  .tour-top { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: start; gap: 6px; padding: 8px }
+  .tour-controls { gap: 3px }
+  .tour-controls button { font-size: 12px; padding: 8px 7px }
+  .tour-controls .icon { display: none }
+  .tour-caption { font-size:12px; padding: 8px 10px }
+  .tour-caption span { font-size: 11px; margin: 0 }
+  .tour-body .demo-frame { aspect-ratio: auto; height: 85dvh }
+}
+@media(max-width:600px){
+  .p2-flow-cards { grid-template-columns: 1fr }
+  .p2-flow-cards button { align-items:center; padding: 12px 13px; gap: 12px; flex-direction: row; border-radius: 14px }
+  .p2-flow-cards .step { width: 33px; height: 33px }
+  .p2-flow-cards .step-body>span { font-size: 13px; line-height: 1.38 }
+  .p2-flow-cards .step-body strong { font-size: 16px }
+  .demo-top { gap: 6px; padding: 10px; font-size:13px; display:grid; grid-template-columns:1fr auto auto; row-gap:0 }
+  .demo-top strong { grid-column:1; line-height:1.2 }
+  .demo-top span { grid-column:1; font-size:11px }
+  .demo-top .demo-button { grid-row:1/3; grid-column:2; padding:8px }
+  .demo-top .demo-expand { grid-column:3; font-size:12px }
+  .preview { border-radius: 14px }
+}
+

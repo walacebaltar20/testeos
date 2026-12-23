@@ -5,8 +5,8 @@ const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const day=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const states={pendente:'A confirmar',processando:'Processando',autorizado:'Autorizada',rejeitado:'Rejeitada',cancelado:'Cancelada',denegado:'Denegada'};
 const palettes={pendente:'wait',processando:'wait',autorizado:'ok',rejeitado:'bad',cancelado:'bad',denegado:'bad'};
-const glyphs={add:'M5 12h14M12 5v14',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',note:'M5 3h10l4 4v14H5zM14 3v6h5M8 12h8M8 16h6',company:'M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3',back:'m10 5-7 7 7 7M3 12h18',check:'m4 13 5 5L20 6'};
-const icon=k=>glyphs[k]?`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[k]}"/></svg>`:'';
+const glyphs={add:'plus',refresh:'refresh',note:'doc',company:'company',back:'back',check:'check'};
+const icon=k=>glyphs[k]?`<svg class="os-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="assets/pontoos/icones.svg?v=2#i-${glyphs[k]}"/></svg>`:'';
 const btn=(id,label,glyph='',primary=false,disabled=false)=>`<button type="button" class="btn${primary?' btn-primary':''}" data-fx="${escape(id)}" ${disabled?'disabled':''}>${icon(glyph)}${escape(label)}</button>`;
 const submit=(label,glyph='')=>`<button class="btn btn-primary" type="submit">${icon(glyph)}${escape(label)}</button>`;
 const options=(list,value)=>Object.entries(list).map(([v,l])=>`<option value="${escape(v)}" ${String(value??'')===v?'selected':''}>${escape(l)}</option>`).join('');
