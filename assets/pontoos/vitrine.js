@@ -66,7 +66,9 @@
     modals.customers.querySelector('#manualCustomerPhone').setAttribute('value','(11) 90000-0000');
     modals.team.querySelector('#newTechnician').setAttribute('value','Carla Dias');
     modals.team.querySelector('#newTechnicianSpecialty').setAttribute('value','Celulares');
-    $('financeIncome').textContent='R$ 380,00';$('financeExpenses').textContent='R$ 165,00';$('financeProfit').textContent='R$ 215,00';
+    const movements=[['in','OS 1048 · Marina Lopes','Pix','380,00'],['out','Compra de tela Galaxy A54','Pix','165,00'],['in','Venda · Cabo USB-C','Cartão','39,00'],['out','Material de bancada','Dinheiro','25,00'],['in','OS 1047 · André Lima','Cartão','260,00']];
+    $('financeIncome').textContent='R$ 679,00';$('financeExpenses').textContent='R$ 190,00';$('financeProfit').textContent='R$ 489,00';
+    $('financeHistory').innerHTML='<div class="finance-history-list">'+movements.map(([type,label,method,amount])=>'<div class="finance-history-row"><div class="finance-history-kind '+type+'">'+(type==='in'?'↑':'↓')+'</div><div class="finance-history-info"><strong>'+label+'</strong><small>18/06/2026 · '+method+'</small></div><strong class="finance-history-value '+type+'">'+(type==='in'?'+':'−')+'R$ '+amount+'</strong></div>').join('')+'</div>';
     return {shell,form,links,modals};
   }
   function render(frame,key){
@@ -227,7 +229,7 @@
     hover.hidden=false;
     const r=card.getBoundingClientRect(),w=hover.offsetWidth,h=hover.offsetHeight;
     hover.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px';
-    hover.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+8+h<=innerHeight?r.bottom+8:r.top-h-8))+'px';
+    hover.style.top=Math.max(8,(innerHeight-h)/2)+'px';
     if(await load()&&current===card)render(hf,key);
   }
   document.querySelectorAll('.p2-feature-grid article').forEach((card,i)=>{
