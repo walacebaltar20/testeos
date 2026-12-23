@@ -203,39 +203,6 @@
     const next=choices[(i+(e.key==='ArrowLeft'?-1:1)+choices.length)%choices.length];
     next.click();next.focus();
   });
-  const hover=document.createElement('dialog');
-  hover.className='feature-preview';
-  hover.innerHTML='<button class="feature-close" type="button" aria-label="Fechar">×</button><strong></strong><div class="demo-frame"><iframe sandbox="allow-same-origin" inert tabindex="-1" title="Prévia do PontoOS"></iframe></div><p></p><small>Interface do PontoOS • dados fictícios</small>';
-  document.body.append(hover);
-  const hf=hover.querySelector('iframe');
-  sizes.observe(hf.parentElement);
-  hf.addEventListener('load',()=>{if(hf.contentDocument?.querySelector('#appShell')){hf.classList.add('ready');fit(hf);}});
-  const features=[
-    ['form','Cadastro de uma ordem de serviço com cliente, aparelho e defeito.'],
-    ['customers','Cadastro de um cliente com nome e telefone.'],
-    ['team','Cadastro de um técnico e sua especialidade.'],
-    ['stock','Consulta de peças, quantidades e preços no estoque.'],
-    ['finance','Consulta dos totais de entradas, despesas e saldo do caixa.'],
-    ['checklist','Área de checklist da ordem de serviço e compartilhamento por QR Code.'],
-    ['documents','Lista de ordens de serviço que dá acesso aos documentos de cada atendimento.'],
-    ['cloud','Configurações da conta e recursos de dados e backup.']
-  ];
-  let current=null;
-  function hideFeature(){current=null;hover.close();}
-  async function showFeature(card,i){
-    current=card;const [key,desc]=features[i];
-    hover.querySelector('strong').textContent=card.querySelector('h3').textContent;
-    hover.querySelector('p').textContent=desc;
-    if(!hover.open)hover.showModal();
-    if(await load()&&current===card)render(hf,key);
-  }
-  document.querySelectorAll('.p2-feature-grid article').forEach((card,i)=>{
-    if(!features[i])return;
-    const button=document.createElement('button');button.type='button';button.className='feature-eye';button.title='Ver prévia';button.setAttribute('aria-label','Ver prévia de '+card.querySelector('h3').textContent);button.innerHTML=UI.icon('eye');card.append(button);button.addEventListener('click',()=>showFeature(card,i));
-  });
-  hover.querySelector('.feature-close').addEventListener('click',hideFeature);
-  hover.addEventListener('close',()=>{current=null;});
-  hover.addEventListener('click',e=>{if(e.target===hover)hideFeature();});
   if('IntersectionObserver' in window){
     const visible=new IntersectionObserver(entries=>{
       if(entries.some(item=>item.isIntersecting)){visible.disconnect();load();}
