@@ -11,7 +11,7 @@
   <link rel="preload" as="font" href="assets/pontoos/fonts/dm-sans-regular.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/pontoos/site.css?v=7">
   <script defer src="assets/pontoos/interface.js?v=2"></script>
-  <script defer src="assets/pontoos/vitrine.js?v=2"></script>
+  <script defer src="assets/pontoos/vitrine.js?v=hover2"></script>
   <script defer src="assets/pontoos/site.js?v=4"></script>
   <script defer src="assets/pontoos/mascotes.js?v=7"></script>
   <script defer src="assets/pontoos/editor.js"></script>
@@ -20,7 +20,7 @@
 #quem-somos .p2-character-speech{background:transparent;border:0;box-shadow:none}#quem-somos .p2-character-speech::before{display:none}
 .p2-feature-grid article{position:relative}.feature-play{position:absolute;right:12px;top:12px;width:34px;height:34px;border:1px solid #5e9bd8;border-radius:50%;background:#173e70;color:#a8e1ff;font-size:14px;display:grid;place-items:center}.feature-play:hover{background:#2469b8;color:white}
 #featureDemo{width:min(540px,92vw);border:1px solid #345884;border-radius:20px;background:#0d213f;color:#f4f8ff;padding:24px;max-height:90dvh}#featureDemo::backdrop{background:#020818cc}.fd-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.fd-head button{font-size:24px;padding:4px 12px}.fd-screen{margin:18px 0;padding:24px;background:#081932;border:1px solid #345884;border-radius:14px;min-height:190px}.fd-screen p{padding:10px 12px;margin-top:8px;background:#10294d;border-radius:8px}.fd-screen.reveal{animation:fd-in .3s ease-out}@keyframes fd-in{from{opacity:.4;transform:translateY(5px)}}.fd-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fd-controls button{border:1px solid #345884;border-radius:9px;padding:8px 14px}.fd-controls progress{width:100%;accent-color:#69d5ff}
-</style></head>
+</style><style>.feature-preview{position:fixed;z-index:65;width:min(520px,calc(100vw - 16px));padding:12px;background:#10294d;border:1px solid #5e9bd8;border-radius:15px;box-shadow:0 14px 45px #0009;pointer-events:none}.feature-preview .demo-frame{margin:8px 0;border-radius:8px}.feature-preview p{font-size:14px;line-height:1.4}.feature-preview small{font-size:11px;color:var(--copy)}.p2-feature-grid article{cursor:pointer}</style></head>
 <body>
   <a class="skip" href="#inicio">Ir para o conteúdo</a>
   <header class="p2-header">
@@ -103,42 +103,42 @@
             <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-clipboard"/></svg></div>
             <h3>Ordens de serviço</h3>
             <p>Registre o defeito, o diagnóstico e cada etapa do reparo até a entrega.</p>
-          <button class="feature-play" type="button" data-feature-demo="clipboard" aria-label="Ver demonstração de Ordens de serviço">▶</button></article>
+          </article>
           <article data-edit="recurso-people">
             <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-people"/></svg></div>
             <h3>Clientes</h3>
             <p>Encontre contatos e consulte os reparos anteriores de cada cliente.</p>
-          <button class="feature-play" type="button" data-feature-demo="people" aria-label="Ver demonstração de Clientes">▶</button></article>
+          </article>
           <article data-edit="recurso-tools">
             <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-tools"/></svg></div>
             <h3>Equipe técnica</h3>
             <p>Distribua os serviços e veja quem está cuidando de cada aparelho.</p>
-          <button class="feature-play" type="button" data-feature-demo="tools" aria-label="Ver demonstração de Equipe técnica">▶</button></article>
+          </article>
           <article data-edit="recurso-box">
             <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-box"/></svg></div>
             <h3>Estoque</h3>
             <p>Confira as peças disponíveis e registre entradas e saídas de produtos.</p>
-          <button class="feature-play" type="button" data-feature-demo="box" aria-label="Ver demonstração de Estoque">▶</button></article>
+          </article>
           <article data-edit="recurso-wallet">
             <div class="tile tone-1"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-wallet"/></svg></div>
             <h3>Financeiro</h3>
             <p>Reúna vendas e despesas para acompanhar o movimento do caixa.</p>
-          <button class="feature-play" type="button" data-feature-demo="wallet" aria-label="Ver demonstração de Financeiro">▶</button></article>
+          </article>
           <article data-edit="recurso-qr">
             <div class="tile tone-0"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-qr"/></svg></div>
             <h3>Checklist e QR Code</h3>
             <p>Documente as condições do equipamento assim que ele chegar à empresa.</p>
-          <button class="feature-play" type="button" data-feature-demo="qr" aria-label="Ver demonstração de Checklist e QR Code">▶</button></article>
+          </article>
           <article data-edit="recurso-doc">
             <div class="tile tone-3"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-doc"/></svg></div>
             <h3>Documentos</h3>
             <p>Gere e imprima os documentos vinculados a cada ordem de serviço.</p>
-          <button class="feature-play" type="button" data-feature-demo="doc" aria-label="Ver demonstração de Documentos">▶</button></article>
+          </article>
           <article data-edit="recurso-cloud">
             <div class="tile tone-2"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-cloud"/></svg></div>
             <h3>Dados na nuvem</h3>
             <p>Consulte seus registros pela internet, mesmo longe da bancada.</p>
-          <button class="feature-play" type="button" data-feature-demo="cloud" aria-label="Ver demonstração de Dados na nuvem">▶</button></article>
+          </article>
         </div>
       </div>
     </section>
@@ -309,5 +309,5 @@
     </div>
     <div class="tour-caption"><strong id="tourTitle" aria-live="polite">Painel geral</strong><span>Prévia com dados fictícios</span></div>
   </dialog>
-<dialog id="featureDemo" aria-labelledby="fdTitle"><div class="fd-head"><h3 id="fdTitle"></h3><button id="fdClose" aria-label="Fechar" type="button">×</button></div><small>Demonstração ilustrativa • dados fictícios</small><div class="fd-screen" id="fdScreen" aria-live="polite"><h3 id="fdStep"></h3><p id="fdLine1"></p><p id="fdLine2"></p></div><div class="fd-controls"><progress id="fdProgress" max="3" value="1"></progress><button type="button" id="fdPause">Pausar</button><button type="button" id="fdReplay">Repetir</button><button type="button" id="fdNext">Próxima etapa</button></div></dialog><script>(()=>{const demos={"clipboard":{"title":"Ordens de serviço","steps":["Nova OS|Cliente: Marina Lopes|Equipamento: Galaxy A54","Diagnóstico|Tela trincada|Serviço: troca de tela","Salvar OS|OS 1048 • Em andamento|Registro concluído"]},"people":{"title":"Clientes","steps":["Novo cliente|Marina Lopes|Telefone: (11) 90000-0000","Salvar cliente|Cadastro atualizado|Marina Lopes","Histórico|OS 1048 • Galaxy A54|Em andamento"]},"tools":{"title":"Equipe técnica","steps":["Equipe técnica|Carla Dias|Especialidade: celulares","Selecionar técnico|OS 1048|Responsável: Carla Dias","Acompanhar serviço|Carla Dias|OS em andamento"]},"box":{"title":"Estoque","steps":["Produtos|Tela Galaxy A54|7 unidades disponíveis","Registrar saída|Quantidade: 1|Vincular à OS 1048","Estoque atualizado|Tela Galaxy A54|6 unidades disponíveis"]},"wallet":{"title":"Financeiro","steps":["Nova venda|Troca de tela|R$ 380,00","Registrar despesa|Peça de reposição|R$ 165,00","Resumo do caixa|Entradas: R$ 380,00|Saldo: R$ 215,00"]},"qr":{"title":"Checklist e QR Code","steps":["Checklist de entrada|Tela: danificada|Câmera: funcionando","Checklist digital|Bateria: funcionando|Observações registradas","Compartilhar checklist|Sessão de checklist|Acesso por QR Code"]},"doc":{"title":"Documentos","steps":["OS 1048|Marina Lopes|Galaxy A54","Preparar documento|Serviço: troca de tela|Total: R$ 380,00","Visualizar impressão|Ordem de serviço|Documento pronto para imprimir"]},"cloud":{"title":"Dados na nuvem","steps":["Registro local|OS 1048|Alterações salvas","Sincronização|Enviando registros|Nuvem conectada","Acesso em outro dispositivo|OS 1048|Registros atualizados"]}};const $=id=>document.getElementById(id),d=$('featureDemo');let item,index=0,timer=null;function stop(){clearInterval(timer);timer=null;$('fdPause').textContent='Reproduzir'}function draw(){const [a,b,c]=item.steps[index].split('|');$('fdStep').textContent=a;$('fdLine1').textContent=b;$('fdLine2').textContent=c;$('fdProgress').value=index+1;const screen=$('fdScreen');screen.classList.remove('reveal');void screen.offsetWidth;screen.classList.add('reveal')}function play(){stop();if(index===item.steps.length-1){index=0;draw()}$('fdPause').textContent='Pausar';timer=setInterval(()=>{if(index>=item.steps.length-1){stop();return}index++;draw()},2600)}document.querySelectorAll('[data-feature-demo]').forEach(b=>b.addEventListener('click',()=>{item=demos[b.dataset.featureDemo];index=0;$('fdTitle').textContent=item.title;d.showModal();draw();play()}));$('fdClose').onclick=()=>d.close();d.addEventListener('close',stop);$('fdPause').onclick=()=>timer?stop():play();$('fdReplay').onclick=()=>{index=0;draw();play()};$('fdNext').onclick=()=>{stop();index=(index+1)%item.steps.length;draw()};})();</script></body>
+</body>
 </html>
