@@ -16,9 +16,11 @@
   <script defer src="assets/pontoos/mascotes.js?v=7"></script>
   <script defer src="assets/pontoos/editor.js"></script>
 <style>
-#quem-somos{background:transparent;border-top:0;padding-block:clamp(20px,4vh,48px)}
+#quem-somos{background:var(--surface);border-top:0;padding-block:clamp(20px,4vh,48px)}
 #quem-somos .stage::before,#quem-somos .stage::after{content:none}
-#quem-somos [data-character="lumi"] > :is(img,.puppet){height:101.1%;width:auto;max-width:100%;object-fit:contain}
+#quem-somos .stage{width:calc(var(--mascot)*1.48);height:calc(var(--mascot)*1.30);background:transparent}
+#quem-somos [data-character="lumi"] > :is(img,.puppet){height:110%;width:auto;max-width:none;object-fit:contain;background:transparent}
+@media(max-width:600px){#quem-somos .stage{width:calc(var(--mascot)*1.35);height:calc(var(--mascot)*1.22)}}
 #quem-somos .lumi-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
 #quem-somos .lumi-cta .btn{min-height:40px;padding:10px 18px;font-size:14px}
 #quem-somos .lumi-cta small{color:#bdcfea;font-size:13px}
