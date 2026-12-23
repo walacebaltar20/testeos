@@ -19,11 +19,11 @@
 #quem-somos{background:transparent;border-top:0;padding-block:clamp(20px,4vh,48px)}
 #quem-somos .stage::before,#quem-somos .stage::after{content:none}
 #quem-somos [data-character="lumi"] > :is(img,.puppet){height:101.1%;width:auto;max-width:100%;object-fit:contain}
-#quem-somos .banner{padding:16px 24px;border:1px solid #30557f;border-radius:20px;background:linear-gradient(105deg,#143660,#10294d);box-shadow:0 5px 0 #0419345e;gap:16px}
-#quem-somos .banner h2{font-size:clamp(20px,2vw,26px);line-height:1.2}
-#quem-somos .banner p{font-size:15px;margin-top:5px;color:#bdcfea}
-#quem-somos .banner .btn{min-height:40px;padding:10px 18px}
-@media(max-width:600px){#quem-somos .banner{padding:18px;gap:12px}}
+#quem-somos .lumi-cta{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+#quem-somos .lumi-cta .btn{min-height:40px;padding:10px 18px;font-size:14px}
+#quem-somos .lumi-cta small{color:#bdcfea;font-size:13px}
+@media(min-width:991px){main > #quem-somos{align-items:flex-start;padding-top:clamp(24px,5vh,56px)}}
+@media(max-width:600px){#quem-somos .lumi-cta{justify-content:center}}
 </style></head>
 <body>
   <a class="skip" href="#inicio">Ir para o conteúdo</a>
@@ -266,15 +266,10 @@
             <div class="speaker"><b>Lumi</b> <span>Quem somos</span></div>
             <h2 id="titulo-lumi">Um parceiro para sua empresa</h2>
             <p>O PontoOS nasceu para simplificar a gestão das assistências técnicas. Reúna ordens de serviço, clientes, equipe, estoque e finanças em um só lugar. Nossa missão é economizar seu tempo e ajudar sua empresa a crescer com tecnologia acessível e intuitiva.</p><p><strong>Sua empresa mais organizada, seu negócio mais preparado para o futuro.</strong></p>
+            <div class="lumi-cta" data-edit="final"><a class="btn white" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Vamos organizar sua empresa? <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a><small>Experimente por 7 dias grátis.</small></div>
           </div>
         </div>
-        <div class="banner" data-edit="final">
-          <div>
-            <h2>Vamos organizar sua empresa?</h2>
-            <p>Experimente o PontoOS por 7 dias grátis.</p>
-          </div>
-          <a class="btn white" href="https://walacebaltar20.github.io/testeos/index.html?auth=login&amp;v=compact2">Começar agora <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="assets/pontoos/icones.svg?v=2#i-arrow"/></svg></a>
-        </div>
+        
       </div>
     </section>
   </main>
