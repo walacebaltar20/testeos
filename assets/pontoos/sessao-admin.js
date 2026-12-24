@@ -33,7 +33,7 @@ const PontoAdminSession = (() => {
     // Uso único, só nesta aba. O endereço nunca recebe senha nem token de acesso.
     try{
       sessionStorage.setItem(transferKey,JSON.stringify({access,id,version,until:Date.now()+30000}));
-      location.replace('admin.html?v=suporte1#acesso='+id);
+      location.replace('admin.html?v=chat1#acesso='+id);
     }catch{
       forgetTransfer();
       throw Error('Abra o painel administrativo e entre novamente.');
