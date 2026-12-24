@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/pontoos/app.css?v=2">
   <link rel="stylesheet" href="assets/pontoos/compacto.css?v=2">
   <script src="assets/pontoos/interface.js?v=2"></script>
-  <script src="assets/pontoos/sessao-admin.js?v=2"></script>
+  <script src="assets/pontoos/sessao-admin.js?v=suporte1"></script>
 <style>
 #authGate .mail-options {display:flex;flex-wrap:wrap;gap:8px}
 #authGate .mail-options button:not([hidden]) {margin-top:10px;flex:1 1 130px;font-size:13px}
@@ -112,6 +112,7 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
   <div id="signupPartnerWrap" style="display:none"><label class="auth-field">Código de parceiro (opcional)<input id="authPartnerCode" placeholder="Digite aqui"></label></div>
   <div id="authTermsWrap" style="display:none;margin-top:12px;font-size:12px;color:var(--muted)">
     <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input id="authTerms" type="checkbox" style="width:auto;margin-top:2px"><span>Declaro ter lido e aceitado os <button type="button" id="authTermsOpen" class="secondary" style="padding:0;background:none;color:var(--primary);text-decoration:underline;font-size:12px">termos e políticas de serviço</button>.</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:12px;color:var(--muted);margin:10px 0"><input id="authMarketing" type="checkbox" style="flex-shrink:0;width:16px;height:16px;margin:1px 0;accent-color:var(--action)"><span>Quero receber por e-mail lembretes sobre o teste e os planos do PontoOS. Posso desmarcar em Dados da conta.</span></label>
   </div>
   <div class="auth-actions"><button id="authPrimary">Entrar</button><button class="secondary" id="authSwitch">Criar conta</button></div>
   <div id="authMessage" role="status"></div>
@@ -288,7 +289,7 @@ button.customer-os-count:hover,button.customer-os-count:focus-visible{border-col
     </section>
 </main>
 </div>
-<div id="accountDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountDataTitle"><div class="modal" style="max-width:620px;width:calc(100% - 24px);max-height:88vh;overflow:auto"><div class="modal-head"><span class="modal-icon"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-company"/></svg></span><div><h2 id="accountDataTitle">Dados cadastrais</h2><p>Edite as informações da sua oficina.</p></div><button class="icon-btn" type="button" aria-label="Fechar" id="closeAccountData"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button></div><div class="form-grid" style="gap:10px"><div class="field"><label for="accountCompany">Razão Social</label><input id="accountCompany" autocomplete="organization"></div><div class="field"><label for="accountEmail">E-mail atual</label><input id="accountEmail" type="email" readonly></div><div class="field"><label for="accountWhatsapp">WhatsApp</label><input id="accountWhatsapp" type="tel" inputmode="tel"></div><div class="field"><label for="accountDocumentType">Tipo de documento</label><select id="accountDocumentType" disabled title="O tipo de documento não pode ser alterado após o cadastro."><option value="CNPJ">CNPJ</option><option value="CPF">CPF</option></select></div><div class="field"><label for="accountDocument">CNPJ ou CPF <span title="Não é possível editar o documento após o cadastro por segurança e integridade fiscal." style="cursor:help">🔒</span></label><input id="accountDocument" inputmode="numeric" readonly title="Não é possível editar o CPF/CNPJ após o cadastro por motivos de segurança e integridade fiscal."></div><div class="field"><label for="accountPartnerCode">Código de parceiro</label><input id="accountPartnerCode"></div><div class="field" style="grid-column:1/-1"><label for="accountNewEmail">Novo e-mail (opcional)</label><input id="accountNewEmail" type="email" autocomplete="email" placeholder="novoemail@exemplo.com"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" type="button" id="accountSaveProfile"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Salvar dados</button><button class="btn" type="button" id="accountChangeEmail"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-mail"/></svg>Solicitar alteração de e-mail</button></div><div id="accountProfileMessage" style="font-size:12px;margin-top:9px;color:var(--muted)" role="status"></div><div id="accountEmailMessage" style="font-size:12px;margin-top:5px;color:var(--muted)" role="status"></div></div></div>
+<div id="accountDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountDataTitle"><div class="modal" style="max-width:620px;width:calc(100% - 24px);max-height:88vh;overflow:auto"><div class="modal-head"><span class="modal-icon"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-company"/></svg></span><div><h2 id="accountDataTitle">Dados cadastrais</h2><p>Edite as informações da sua oficina.</p></div><button class="icon-btn" type="button" aria-label="Fechar" id="closeAccountData"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button></div><div class="form-grid" style="gap:10px"><div class="field"><label for="accountCompany">Razão Social</label><input id="accountCompany" autocomplete="organization"></div><div class="field"><label for="accountEmail">E-mail atual</label><input id="accountEmail" type="email" readonly></div><div class="field"><label for="accountWhatsapp">WhatsApp</label><input id="accountWhatsapp" type="tel" inputmode="tel"></div><div class="field"><label for="accountDocumentType">Tipo de documento</label><select id="accountDocumentType" disabled title="O tipo de documento não pode ser alterado após o cadastro."><option value="CNPJ">CNPJ</option><option value="CPF">CPF</option></select></div><div class="field"><label for="accountDocument">CNPJ ou CPF <span title="Não é possível editar o documento após o cadastro por segurança e integridade fiscal." style="cursor:help">🔒</span></label><input id="accountDocument" inputmode="numeric" readonly title="Não é possível editar o CPF/CNPJ após o cadastro por motivos de segurança e integridade fiscal."></div><div class="field"><label for="accountPartnerCode">Código de parceiro</label><input id="accountPartnerCode"></div><div class="field" style="grid-column:1/-1"><label for="accountNewEmail">Novo e-mail (opcional)</label><input id="accountNewEmail" type="email" autocomplete="email" placeholder="novoemail@exemplo.com"></div></div><label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:12px;color:var(--muted);margin:10px 16px"><input id="accountMarketing" type="checkbox" style="flex-shrink:0;width:16px;height:16px;margin:1px 0;accent-color:var(--action)"><span>Quero receber por e-mail lembretes sobre o teste e os planos do PontoOS. Posso desmarcar em Dados da conta.</span></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" type="button" id="accountSaveProfile"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-check"/></svg>Salvar dados</button><button class="btn" type="button" id="accountChangeEmail"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-mail"/></svg>Solicitar alteração de e-mail</button></div><div id="accountProfileMessage" style="font-size:12px;margin-top:9px;color:var(--muted)" role="status"></div><div id="accountEmailMessage" style="font-size:12px;margin-top:5px;color:var(--muted)" role="status"></div></div></div>
 <div id="accountSecurityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="accountSecurityTitle"><div class="modal" style="max-width:480px;width:calc(100% - 24px)"><div class="modal-head"><span class="modal-icon"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-lock"/></svg></span><div><h2 id="accountSecurityTitle">Segurança da conta</h2><p>Enviaremos um código para <strong id="accountSecurityEmail"></strong>.</p></div><button class="icon-btn" type="button" aria-label="Fechar" id="closeAccountSecurity"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-close"/></svg></button></div><div class="field"><label for="accountOtpCode">Código recebido por e-mail</label><input id="accountOtpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Digite o código"></div><button class="btn" type="button" id="accountSendOtp" style="margin-top:8px"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-shield"/></svg>Enviar código para meu e-mail</button><div class="form-grid" style="gap:10px;margin-top:12px"><div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label for="accountConfirmPassword">Confirmar nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password"></div></div><button class="btn btn-primary" type="button" id="accountChangePassword" style="margin-top:12px">Confirmar código e atualizar senha</button><div id="accountPasswordMessage" style="font-size:12px;margin-top:9px;color:var(--muted)" role="status"></div></div></div>
 
 <dialog id="confirmAction" aria-labelledby="decisionTitle">
@@ -2054,7 +2055,7 @@ module.exports = QRCode;
     }[mode];
     $('authTitle').textContent=title;
     $('authIntro').textContent=intro;
-    $('authPrimary').textContent=primary;
+    $('authPrimary').textContent=primary;$('authPrimary').disabled=authBusy;
     for (const id of ['signupFields','signupExtraFields','authConfirmWrap','signupPartnerWrap','authTermsWrap'])
       $(id).style.display=mode==='signup'?'':'none';
     if(mode==='reset')$('authConfirmWrap').style.display='';
@@ -2067,6 +2068,8 @@ module.exports = QRCode;
     $('authPassword').placeholder=mode==='login'?'Digite sua senha':'Mínimo de 8 caracteres';
     passwordVisible(false);
     authMessage('');
+    if(mode!=='signup')$('authMarketing').checked=false;
+    refreshMail();
   }
   const returnTo='https://walacebaltar20.github.io/testeos/';
   const mailRedirect='?redirect_to='+encodeURIComponent(returnTo);
@@ -2112,7 +2115,35 @@ module.exports = QRCode;
     const remain=Math.ceil(((mailTimers.get(key)||0)-Date.now())/1000);
     if(remain>0)throw Error('Aguarde '+remain+' s antes de solicitar outra mensagem.');
   }
-  function markMail(key){mailTimers.set(key,Date.now()+60000);}
+
+  let mailTick, resending=false, changingMail=false, sendingOtp=false, requestedAddress='';
+  function refreshMail(){
+    const id=authSession?.user?.id,email=authEmail();
+    let ticking=false;
+    function button(name,key,first,again,busy=false){
+      const element=$(name),end=mailTimers.get(key);
+      const seconds=Math.max(0,Math.ceil(((end||0)-Date.now())/1000));
+      const label=end?again:first;
+      const caption=seconds?label+' em '+seconds+' s':label;
+      if(element.textContent!==caption)element.textContent=caption;
+      element.disabled=busy||seconds>0;
+      if(seconds)ticking=true;
+    }
+    button('confirmAgain','signup:'+email,'Reenviar confirmação','Reenviar confirmação',resending||authBusy);
+    if(authMode==='recover')button('authPrimary','recover:'+email,'Enviar link','Reenviar link',authBusy);
+    button('accountSendOtp','reauth:'+id,'Enviar código para meu e-mail','Reenviar código',sendingOtp);
+    const repeated=requestedAddress&&requestedAddress===$('accountNewEmail').value.trim().toLowerCase();
+    button('accountChangeEmail','change:'+id,'Solicitar alteração de e-mail',repeated?'Reenviar confirmação':'Solicitar alteração de e-mail',changingMail);
+    if(ticking&&!mailTick)mailTick=setInterval(refreshMail,1000);
+    else if(!ticking&&mailTick){clearInterval(mailTick);mailTick=null;}
+  }
+  function markMail(key){mailTimers.set(key,Date.now()+60000);refreshMail();}
+  const offerConsent=(checked,email)=>checked?{version:'planos-1',email,at:new Date().toISOString()}:null;
+  const pendingEmail=user=>{
+    const edit=user?.app_metadata?.pontoos_email_request;
+    return edit?.from===user?.email&&Date.parse(edit?.until)>Date.now()?edit?.to||'':'';
+  };
+
   function clearMailActions(){
     for(const id of ['confirmAgain','reactivateLink','existingLogin'])$(id).hidden=true;
   }
@@ -2138,11 +2169,11 @@ module.exports = QRCode;
   }
   $('existingLogin').addEventListener('click',()=>openExisting(false));
   $('reactivateLink').addEventListener('click',()=>openExisting(true));
-  $('authEmail').addEventListener('input',()=>{clearMailActions();$('confirmAgain').hidden=authMode!=='login';authMessage('');});
+  $('authEmail').addEventListener('input',()=>{clearMailActions();$('confirmAgain').hidden=authMode!=='login';authMessage('');refreshMail();});
   $('confirmAgain').addEventListener('click',async()=>{
     const email=authEmail(),btn=$('confirmAgain');
-    if(btn.disabled||authBusy)return;
-    btn.disabled=true;
+    if(resending||authBusy)return;
+    resending=true;btn.disabled=true;
     try{
       if(!validEmail(email))throw Error('Informe seu e-mail.');
       waitMail('signup:'+email);
@@ -2150,7 +2181,7 @@ module.exports = QRCode;
       markMail('signup:'+email);
       if(authEmail()===email)authMessage('Se o cadastro aguarda confirmação, confira a mensagem mais recente e o spam. Se já confirmou, entre com sua senha.');
     }catch(e){authMessage(e.message);}
-    finally{btn.disabled=false;}
+    finally{resending=false;refreshMail();}
   });
   let recoverSession=null;
   async function accountCall(action,session,password){
@@ -2336,6 +2367,9 @@ module.exports = QRCode;
   }
   let syncQueue=Promise.resolve(),pendingWrites=0,sessionEpoch=0,exclusive=false,polling=false,blocked=false;
   function invalidateWorkspace(){
+    mailTimers.clear();requestedAddress='';waitingEmail='';
+    $('accountOtpCode').value=$('accountNewPassword').value=$('accountConfirmPassword').value=$('accountNewEmail').value='';
+    $('accountSecurityModal').classList.add('hidden');$('accountDataModal').classList.add('hidden');refreshMail();
     sessionEpoch++;clearTimeout(cloudTimer);cloudTimer=null;lastCloudUpdated='';cloudReady=false;
     clearInterval(window.pontoosCloudPoll);window.pontoosCloudPoll=null;
     clearInterval(onlinePollTimer);onlinePollTimer=null;
@@ -2458,6 +2492,11 @@ module.exports = QRCode;
       $('cloudIndicator').textContent='Nuvem: sincronizado';
       window.pontoosCloudPoll=setInterval(pollCloudChanges,30000);
       await window.pontoosRefreshSubscriptionGate?.();
+      if(epoch!==sessionEpoch)return;
+      const proposal=session.user.app_metadata?.pontoos_plan_request;
+      if(pendingEmail(session.user)){
+        renderAccountManager();openModal('accountDataModal');
+      }else if(proposal&&Date.parse(proposal.until)>Date.now())window.pontoosReviewPlan?.(proposal.plan);
     }catch(e){if(epoch===sessionEpoch){cloudReady=false;authSession=null;hideApp();}throw e;}
   }
 
@@ -2467,26 +2506,34 @@ module.exports = QRCode;
     const m=authSession.user.user_metadata||{};
     $('accountCompany').value=m.razao_social||m.company_name||'';
     $('accountEmail').value=authSession.user.email||'';
-    $('accountNewEmail').value='';
+    $('accountNewEmail').value=pendingEmail(authSession.user);
+    $('accountMarketing').checked=m.pontoos_offers?.version==='planos-1'&&m.pontoos_offers?.email===authSession.user.email;
     $('accountWhatsapp').value=m.whatsapp||'';
     $('accountDocumentType').value=m.document_type||'CNPJ';
     $('accountDocument').value=m.document_number||'';
     $('accountPartnerCode').value=m.partner_code||'';
     ['accountProfileMessage','accountEmailMessage','accountPasswordMessage'].forEach(id=>$(id).textContent='');
     $('accountOtpCode').value='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';
+    if($('accountNewEmail').value)$('accountEmailMessage').textContent='O suporte sugeriu este novo endereço. Confira antes de solicitar a alteração. Se não reconhecer a mudança, mantenha o e-mail atual.';
+    refreshMail();
     window.pontoosRefreshSubscriptionGate?.();
   }
   async function saveAccountProfile(){
-    const m={...(authSession.user.user_metadata||{})};
+    const m={},session=authSession;
     const company=$('accountCompany').value.trim(),whatsapp=$('accountWhatsapp').value.trim();
     const type=$('accountDocumentType').value,doc=$('accountDocument').value.replace(/\D/g,'');
     if(!company||!whatsapp||!doc)throw new Error('Preencha a Razão Social, o WhatsApp e o documento.');
     if(whatsapp.replace(/\D/g,'').length<10)throw new Error('Informe um WhatsApp válido.');
     if((type==='CPF'&&doc.length!==11)||(type==='CNPJ'&&doc.length!==14))throw new Error('Confira o número do '+type+'.');
+    const subscribed=$('accountMarketing').checked;
+    const oldOffer=session.user.user_metadata?.pontoos_offers;
+    if(subscribed!==(oldOffer?.email===session.user.email&&oldOffer?.version==='planos-1'))
+      m.pontoos_offers=offerConsent(subscribed,session.user.email);
     Object.assign(m,{company_name:company,razao_social:company,whatsapp,document_type:type,document_number:doc,partner_code:$('accountPartnerCode').value.trim()});
     const r=await fetch(authConfig().supabaseUrl+'/auth/v1/user',{method:'PUT',headers:authHeaders(authSession.access_token),body:JSON.stringify({data:m})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.message||d.msg||'Não foi possível salvar os dados cadastrais.');
+    if(authSession!==session||d.id!==session.user.id)return;
     authSession.user=d;localStorage.setItem(AUTH_KEY,JSON.stringify(authSession));
     $('accountProfileMessage').textContent='Dados cadastrais atualizados com sucesso.';
   }
@@ -2497,8 +2544,9 @@ module.exports = QRCode;
     const session=authSession,key='change:'+session.user.id;
     waitMail(key);
     const d=await authRequest('user'+mailRedirect,{email},session.access_token,'PUT');
-    markMail(key);
     if(session!==authSession)return;
+    requestedAddress=email;
+    markMail(key);
     const u=d.user||d;
     if(u.id===session.user.id){session.user=u;localStorage.setItem(AUTH_KEY,JSON.stringify(session));}
     $('accountEmailMessage').textContent=u.email?.toLowerCase()===email?'E-mail atualizado.':'Alteração solicitada. Confira o e-mail atual e o novo, inclusive a pasta de spam. Abra todos os links de confirmação solicitados.';
@@ -2508,8 +2556,8 @@ module.exports = QRCode;
     if(!session?.user?.email||!session?.access_token)throw Error('Entre novamente antes de solicitar o código.');
     const key='reauth:'+session.user.id;waitMail(key);
     await authRequest('reauthenticate',undefined,session.access_token,'GET');
-    markMail(key);
     if(session!==authSession)return;
+    markMail(key);
     $('accountOtpCode').value='';
     $('accountPasswordMessage').textContent='Código solicitado. Confira a caixa de entrada e o spam. Use apenas o código mais recente.';
   }
@@ -2525,12 +2573,12 @@ module.exports = QRCode;
     if(session!==authSession)return;
     if(d?.id!==session.user.id)throw Error('A atualização não foi confirmada. Entre novamente.');
     session.user=d;localStorage.setItem(AUTH_KEY,JSON.stringify(session));
-    mailTimers.delete('reauth:'+session.user.id);
+    mailTimers.delete('reauth:'+session.user.id);refreshMail();
     $('accountOtpCode').value=$('accountNewPassword').value=$('accountConfirmPassword').value='';
     $('accountPasswordMessage').textContent='Senha atualizada com sucesso.';
   }
   async function startAuth(){
-    if(authBusy||$('confirmAgain').disabled)return;
+    if(authBusy||resending)return;
     const email=authEmail(),password=$('authPassword').value,mode=authMode;
     authBusy=true;
     const buttons=['authPrimary','authSwitch','authRecover','authBack'];
@@ -2561,7 +2609,7 @@ module.exports = QRCode;
         if(password!==$('authConfirmPassword').value)throw Error('As senhas não conferem.');
         if(!$('authTerms').checked)throw Error('É necessário aceitar os termos e políticas de serviço.');
         const d=await authFetch('signup'+mailRedirect,{email,password,data:{company_name:company,responsible_name:'',razao_social:company,
-          whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20'}});
+          whatsapp,document_type:docType,document_number:documentNumber,partner_code:partnerCode,terms_accepted:true,terms_version:'2026-12-20',pontoos_offers:offerConsent($('authMarketing').checked,email)}});
         if(d.access_token){await enterWithSession(d);return;}
         const user=d.user||d;
         if(user.email_confirmed_at||(Array.isArray(user.identities)&&user.identities.length===0)){showExisting();return;}
@@ -2589,7 +2637,7 @@ module.exports = QRCode;
       else authMessage(e.message);
     }finally{
       for(const id of buttons)$(id).disabled=false;
-      $('authEmail').readOnly=false;authBusy=false;
+      $('authEmail').readOnly=false;authBusy=false;refreshMail();
     }
   }
   async function logout(){if(cloudTimer&&cloudReady&&!blocked){try{await syncCloudNow();}catch{}}await syncQueue;invalidateWorkspace();clearFiscal();$('authPassword').value='';$('authConfirmPassword').value='';try{if(authSession?.access_token)await authFetch('logout',{},authSession.access_token);}catch{}authSession=null;cloudReady=false;lastCloudUpdated='';orders=[];technicians=[];inventory=[];sales=[];savedCustomers=[];expenses=[];deletedCustomerKeys=[];localStorage.removeItem(AUTH_KEY);localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('pontoos_tecnicos_v1');hideApp();setAuthMode('login');authMessage('Você saiu da sua conta.');}
@@ -3435,9 +3483,10 @@ with check (
   $('closeAccountData').addEventListener('click',()=>{$('accountDataModal').classList.add('hidden');});
   $('openAccountSecurity').addEventListener('click',()=>{$('accountSecurityEmail').textContent=authSession?.user?.email||'';$('accountSecurityModal').classList.remove('hidden');});
   $('closeAccountSecurity').addEventListener('click',()=>{$('accountSecurityModal').classList.add('hidden');});
-  $('accountSendOtp').addEventListener('click',async event=>{const btn=event.currentTarget;if(btn.disabled)return;btn.disabled=true;try{await sendAccountPasswordOtp();}catch(e){$('accountPasswordMessage').textContent=e.message;}finally{btn.disabled=false;}});
+  $('accountSendOtp').addEventListener('click',async event=>{const btn=event.currentTarget;if(btn.disabled)return;sendingOtp=true;btn.disabled=true;try{await sendAccountPasswordOtp();}catch(e){$('accountPasswordMessage').textContent=e.message;}finally{sendingOtp=false;refreshMail();}});
   $('accountSaveProfile').addEventListener('click',async()=>{try{await saveAccountProfile();renderProfilePhoto();renderDashboardShortcuts();}catch(e){$('accountProfileMessage').textContent=e.message;}});
-  $('accountChangeEmail').addEventListener('click',async event=>{const btn=event.currentTarget;if(btn.disabled)return;btn.disabled=true;try{await changeAccountEmail();}catch(e){$('accountEmailMessage').textContent=e.message;}finally{btn.disabled=false;}});
+  $('accountNewEmail').addEventListener('input',refreshMail);
+  $('accountChangeEmail').addEventListener('click',async event=>{const btn=event.currentTarget;if(btn.disabled)return;changingMail=true;btn.disabled=true;try{await changeAccountEmail();}catch(e){$('accountEmailMessage').textContent=e.message;}finally{changingMail=false;refreshMail();}});
   $('accountChangePassword').addEventListener('click',async event=>{const btn=event.currentTarget;if(btn.disabled)return;btn.disabled=true;try{await changeAccountPassword();}catch(e){$('accountPasswordMessage').textContent=e.message;}finally{btn.disabled=false;}});
   $('accountWhatsapp').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,11);if(v.length>10)v=v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');else if(v.length>6)v=v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');else if(v.length>2)v=v.replace(/(\d{2})(\d{0,5})/,'($1) $2');e.target.value=v;});
   $('downloadManualBackup').addEventListener('click',exportBackup);
@@ -3664,19 +3713,26 @@ with check (
 (()=>{
  const $=id=>document.getElementById(id);
  const modal=$('pontoosSubscriptionModal'),message=$('pontoosCardMessage');
- let loading=false,activePlanId=null;
+ let loading=false,activePlanId=null,paused=false;
  const billingContext=()=>window.pontoosGetBillingContext?.()||{};
  const plans={legacy:{amount:49.90,label:'Mensal (assinatura anterior)',price:'R$ 49,90/mês'},monthly:{amount:59.90,label:'Mensal',price:'R$ 59,90/mês'},quarterly:{amount:149.70,label:'Trimestral',price:'R$ 149,70 a cada 3 meses'},annual:{amount:478.80,label:'Anual',price:'R$ 478,80/ano'}};
  function removeSubscriptionLock(){document.getElementById('pontoosSubscriptionLock')?.remove();}
  function showMessage(t,error=false){if(message){message.textContent=t;message.style.color=error?'#dc2626':'var(--muted)';}}
- function close(){modal?.classList.add('hidden');showMessage('Selecione o plano ideal para sua assistência técnica.');}
- function openPlans(){renderPlanCards();modal?.classList.remove('hidden');}
+ function close(){modal?.classList.add('hidden');document.querySelectorAll('[data-plan-card]').forEach(card=>card.style.outline='');showMessage('Selecione o plano ideal para sua assistência técnica.');}
+ function openPlans(){if(paused){window.alert('Assinatura pausada. Fale com o suporte para retomar ou cancelar.');return;}renderPlanCards();modal?.classList.remove('hidden');}
+ window.pontoosReviewPlan=id=>{
+   if(paused||!['monthly','quarterly','annual'].includes(id)||id===activePlanId)return;
+   openPlans();
+   const card=document.querySelector('[data-plan-card="'+id+'"]');
+   if(card){card.style.outline='3px solid var(--primary)';card.scrollIntoView({block:'nearest'});}
+   showMessage('O suporte sugeriu o plano '+plans[id].label+' por '+plans[id].price+'. '+(activePlanId?'Para trocar, cancele a assinatura atual e confirme a nova no Mercado Pago.':'Confira o plano e confirme no Mercado Pago se desejar assinar.'));
+ };
  function planFromAmount(amount){return Object.keys(plans).find(id=>Math.abs(plans[id].amount-Number(amount))<0.01)||null;}
  function renderPlanCards(){
    document.querySelectorAll('[data-plan-card]').forEach(card=>{
      const id=card.getAttribute('data-plan-card'),current=id===activePlanId;
      const buy=card.querySelector('.pontoos-plan-buy'),tag=card.querySelector('.pontoos-plan-current');
-     if(buy){buy.classList.toggle('hidden',!!activePlanId);buy.disabled=!!activePlanId;}
+     if(buy){buy.classList.toggle('hidden',!!activePlanId||paused);buy.disabled=!!activePlanId||paused;}
      if(tag)tag.classList.toggle('hidden',!current);
      card.style.opacity=activePlanId&&!current?'.62':'1';
      card.style.borderColor=current?'#138a61':(id==='annual'?'#2563eb':'var(--line)');
@@ -3704,7 +3760,14 @@ with check (
      const res=await fetch(cfg.supabaseUrl+'/functions/v1/pontoos-check-subscription',{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.ok)throw new Error(data.error||'Falha ao consultar assinatura');
-     if(data.status==='cancelled'){
+     if(token!==billingContext().accessToken)return;
+     paused=data.status==='paused';
+     if(paused){
+       activePlanId=null;
+       if(statusEl)statusEl.textContent='Assinatura pausada. Fale com o suporte para retomar ou cancelar antes de contratar outro plano.';
+       details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');subscribe?.classList.add('hidden');
+       removeSubscriptionLock();
+     }else if(data.status==='cancelled'){
        activePlanId=null;
        if(statusEl)statusEl.textContent='Assinatura cancelada. Seus dados continuam preservados.';
        details?.classList.add('hidden');manage?.classList.add('hidden');cancel?.classList.add('hidden');
@@ -3744,6 +3807,7 @@ with check (
      const data=await res.json().catch(()=>({}));
      if(token!==billingContext().accessToken)return null;
      if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível verificar sua assinatura.');
+     paused=data.status==='paused';
      activePlanId=data.status==='authorized'?planFromAmount(data.plan_amount):null;
      renderPlanCards();
      return data.status==='authorized'||data.status==='trialing';

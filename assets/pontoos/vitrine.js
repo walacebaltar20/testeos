@@ -152,7 +152,7 @@
   function load(){
     if(loading)return loading;
     error.hidden=true;
-    loading=fetch('./index.html?auth=login&v=contas4',{credentials:'omit'}).then(response=>{
+    loading=fetch('./index.html?auth=login&v=suporte1',{credentials:'omit'}).then(response=>{
       if(!response.ok)throw Error('Tela indisponível');
       return response.text();
     }).then(html=>{

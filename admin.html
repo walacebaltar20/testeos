@@ -46,13 +46,150 @@ main:has(.login:not(.hidden)){min-height:calc(100dvh - 144px);display:grid;align
 main{padding:18px 16px}
 #adminTheme[aria-pressed=true] svg:last-child,#adminTheme[aria-pressed=false] svg:first-child{color:var(--primary)}
 </style>
-</head><body><header><div><a class="app-logo" href="site.html"><img src="assets/pontoos/marca.svg" alt="" width="27" height="30"><span>Ponto<b>OS</b></span></a><div class="sub">Administração</div></div><section><button class="btn ghost" type="button" id="adminTheme" aria-label="Tema escuro"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-sun"/></svg><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=lua3#i-moon"/></svg></button><button id="logout" class="btn ghost hidden"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-logout"/></svg>Sair</button></section></header><main>
+<style>
+#care,[id=audience]{color:var(--ink);background:var(--surface);font:14px/1.5 'DM Sans',system-ui,sans-serif}
+#care{width:min(665px,calc(100% - 24px));padding:22px;border:1px solid var(--line);border-radius:19px;box-shadow:0 20px 65px #08172f35;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#care::backdrop{background:#0a1a34a6}
+body:has(#care[open]){overflow:hidden}
+#care [hidden],#audience [hidden]{display:none!important}
+#care h2{font-size:22px;line-height:1.25;margin:5px 0 2px;letter-spacing:-.035em}
+:is(#care,#audience) h3{font-size:16px;line-height:1.4;margin:17px 0 8px}
+:is(#care,#audience) p,#careEmail,#audienceNote{color:var(--muted);margin:4px 0 11px;font-size:13px;overflow-wrap:anywhere}
+.careHead,.careButtons,.careNav,.careFacts,.userSearch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.careHead{flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;overflow-wrap:anywhere}
+.overline{color:var(--primary);text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:11px}
+.careFacts{font-size:12px;gap:5px 13px;color:var(--muted);margin:4px 0 15px}
+#careState{font-weight:700;color:var(--primary)}
+.careNav{background:var(--surface-soft);padding:4px;border-radius:12px;gap:4px}
+.careNav button{flex:1 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);padding:8px;border-radius:9px;cursor:pointer;font:600 13px 'DM Sans',system-ui}
+.careNav [aria-pressed=true]{border-color:var(--line);color:var(--accent);background:var(--surface);box-shadow:var(--shadow)}
+.careGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+:is(#care,#audience) label{display:grid;gap:5px;font-weight:600;font-size:13px;color:var(--ink)}
+:is(#care,#audience) :is(input,select,textarea),#statusFilter{width:100%;min-width:0;background:var(--surface-soft);border:1px solid var(--edge);color:var(--ink);padding:10px 11px;border-radius:9px;font:400 14px/1.35 'DM Sans',system-ui}
+#statusFilter{width:auto}
+#campaignBody{margin:10px 0 6px;resize:vertical}
+.careButtons{margin:14px 0}
+:is(#care,#audience) .btn{font-size:13px;line-height:1.4;text-decoration:none;white-space:normal}
+#care .risk{background:var(--red-soft);color:var(--red)}
+#care #careApply.risk{background:#ae2640;color:white}
+.btn:disabled{opacity:.53;cursor:not-allowed}
+#careResult:not(:empty){margin:10px 0;padding:10px 12px;background:var(--green-soft);color:var(--green);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#careResult[data-error=true]:not(:empty){color:var(--red);background:var(--red-soft)}
+#care .careHint{font-size:12px;border-top:1px solid var(--line);padding-top:12px;margin:16px 0 0}
+#careTerm:empty{display:none}
+#usersRows small{display:block;overflow-wrap:anywhere;max-width:255px;color:var(--muted)}
+#usersTable th:last-child,#usersRows td:last-child{position:sticky;right:0;background:var(--surface);box-shadow:-3px 0 6px #132e5306}
+#usersTable{min-width:960px}
+#care :focus-visible,#dashboard :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:640px){#care{padding:16px}.careGrid{grid-template-columns:1fr;gap:10px}.careNav button{flex-basis:45%}.userSearch,.userSearch .search,#statusFilter{width:100%}.section-head:has(.userSearch){flex-direction:column;align-items:start}.careButtons .btn{flex:auto;justify-content:center}#care h2{font-size:19px}#care input{font-size:16px!important}#usersRows td:last-child{padding:6px}}
+</style></head><body><header><div><a class="app-logo" href="site.html"><img src="assets/pontoos/marca.svg" alt="" width="27" height="30"><span>Ponto<b>OS</b></span></a><div class="sub">Administração</div></div><section><button class="btn ghost" type="button" id="adminTheme" aria-label="Tema escuro"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-sun"/></svg><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=lua3#i-moon"/></svg></button><button id="logout" class="btn ghost hidden"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-logout"/></svg>Sair</button></section></header><main>
 <section id="loginView" class="card login"><h1>Entrar como administrador</h1><p class="muted">Acesso exclusivo ao painel administrativo.</p><form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required></div><button id="loginBtn" class="btn" style="width:100%"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-lock"/></svg>Entrar</button><div id="loginError" class="error" role="alert"></div></form></section>
 <section id="dashboard" class="hidden"><div class="top"><div><h1>Visão geral</h1><p id="updated">Dados de cadastro e pagamentos confirmados.</p></div><button id="refresh" class="btn"><svg class="os-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><use href="assets/pontoos/icones.svg?v=2#i-refresh"/></svg>Atualizar dados</button></div>
-<div class="stats"><div class="card stat"><label>Usuários cadastrados</label><strong id="totalUsers">—</strong><small>Contas PontoOS</small></div><div class="card stat"><label>Assinaturas ativas</label><strong id="activeSubs">—</strong><small>Autorizadas no Mercado Pago</small></div><div class="card stat"><label>Trials ativos</label><strong id="activeTrials">—</strong><small>Teste grátis de 7 dias</small></div><div class="card stat"><label>Trials iniciados</label><strong id="trialsStarted">—</strong><small>Usuários que testaram</small></div><div class="card stat"><label>Trials convertidos</label><strong id="trialsConverted">—</strong><small>Trial seguido de assinatura ativa</small></div><div class="card stat"><label>Faturamento recebido</label><strong id="revenue">—</strong><small id="paymentCount">Cobranças aprovadas</small></div><div class="card stat"><label>Valor dos planos ativos</label><strong id="contracted">—</strong><small>Valor contratado por ciclo</small></div></div>
-<section class="card section"><div class="section-head"><h2>Usuários e planos</h2><input id="filter" class="search" placeholder="Buscar e-mail ou oficina"></div><div class="table-wrap"><table><thead><tr><th>Usuário / oficina</th><th>Cadastro</th><th>Status</th><th>Plano</th><th>Trial</th><th>Próxima cobrança</th></tr></thead><tbody id="usersRows"></tbody></table></div><div class="note">O período de teste começa no primeiro acesso autenticado. Conversão conta somente quando a assinatura fica autorizada.</div></section>
+<div class="stats"><div class="card stat"><label>Usuários cadastrados</label><strong id="totalUsers">—</strong><small>Contas PontoOS</small></div><div class="card stat"><label>Assinaturas ativas</label><strong id="activeSubs">—</strong><small>Autorizadas no Mercado Pago</small></div><div class="card stat"><label>Testes ativos</label><strong id="activeTrials">—</strong><small>Teste grátis de 7 dias</small></div><div class="card stat"><label>Testes iniciados</label><strong id="trialsStarted">—</strong><small>Usuários que testaram</small></div><div class="card stat"><label>Testes convertidos</label><strong id="trialsConverted">—</strong><small>Teste seguido de assinatura ativa</small></div><div class="card stat"><label>Faturamento recebido</label><strong id="revenue">—</strong><small id="paymentCount">Cobranças aprovadas</small></div><div class="card stat"><label>Valor dos planos ativos</label><strong id="contracted">—</strong><small>Valor contratado por ciclo</small></div></div>
+<section class="card section"><div class="section-head"><h2>Usuários e planos</h2><div class="userSearch"><input id="filter" aria-label="Buscar e-mail ou oficina" class="search" placeholder="Buscar e-mail ou oficina"><select id="statusFilter" aria-label="Filtrar situação">
+ <option value="all">Todas as contas</option><option value="waiting">E-mail pendente</option><option value="registered">Sem teste</option><option value="trialing">Teste ativo</option><option value="expired">Teste encerrado</option><option value="authorized">Assinatura ativa</option><option value="paused">Pausada</option><option value="pending">Checkout pendente</option><option value="cancelled">Cancelada</option><option value="closed">Conta suspensa</option><option value="eligible">Recebem lembrete</option>
+ </select></div></div><div class="table-wrap"><table id="usersTable"><thead><tr><th>Usuário / oficina</th><th>Cadastro</th><th>Status</th><th>Plano</th><th>Teste</th><th>Próxima cobrança</th><th>Suporte</th></tr></thead><tbody id="usersRows"></tbody></table></div><div class="note">O período de teste começa no primeiro acesso autenticado. Conversão conta somente quando a assinatura fica autorizada.</div></section>
+
+<section class="card section" id="audience">
+  <div class="section-head"><div><h2>Lembretes de assinatura</h2><div class="muted" id="audienceNote" role="status"></div></div>
+    <button type="button" class="btn ghost" id="showAudience" aria-controls="campaignBox" aria-expanded="false">Ver mensagem</button></div>
+  <div id="campaignBox" hidden>
+    <div class="careGrid">
+      <div><h3>Quem pode receber</h3><p id="audienceStats"></p>
+        <p>Somente e-mails confirmados com autorização para ofertas. Exclui contas administrativas, suspensas, com checkout vinculado, teste ativo ou pagamento aprovado.</p>
+        <div class="careButtons"><button class="btn" id="downloadAudience" type="button">Baixar contatos para a Brevo</button><a href="https://app.brevo.com/campaigns/listing/email" target="_blank" rel="noopener noreferrer" class="btn ghost">Abrir Brevo ↗</a></div>
+        <p>Importe a lista atualizada em uma campanha da Brevo e mantenha o link de descadastro. Baixar a lista não envia mensagens.</p>
+      </div>
+      <div><h3>Assunto e mensagem</h3><label><input aria-label="Assunto do lembrete" id="campaignSubject" readonly value="Precisa de ajuda para começar no PontoOS?"></label>
+        <textarea readonly aria-label="Texto do lembrete" id="campaignBody" rows="7">Olá! Vimos que você ainda não assinou o PontoOS. Ficou alguma dúvida sobre os planos ou sobre como organizar suas ordens de serviço?
+
+Responda a este e-mail e a gente ajuda você a dar o próximo passo.
+
+Conheça os planos em https://walacebaltar20.github.io/testeos/site.html
+
+Equipe PontoOS</textarea>
+        <button type="button" class="btn ghost" id="copyCampaign">Copiar mensagem</button>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="card section"><div class="section-head"><h2>Últimas cobranças aprovadas</h2></div><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Data</th><th>Usuário</th><th>Valor</th><th>Status</th><th>ID da cobrança</th></tr></thead><tbody id="paymentsRows"></tbody></table></div><div class="note">Faturamento recebido soma cobranças aprovadas registradas pelo webhook após instalar esta atualização; não inclui receita futura prevista.</div></section></section></main>
-<script src="assets/pontoos/sessao-admin.js?v=2"></script>
+<dialog id="care" aria-labelledby="careTitle">
+  <div class="careHead"><div><div class="overline">Suporte ao cliente</div><h2 id="careTitle">Carregando cadastro</h2><div id="careEmail"></div></div><button type="button" class="btn ghost" id="careClose" aria-label="Fechar atendimento">Fechar</button></div>
+  <div id="careResult" role="status"></div>
+  <div id="careData" hidden>
+    <div class="careFacts"><span id="careState"></span><span id="careLogin"></span><span id="careTerm"></span></div>
+    <div class="careNav" aria-label="Seções do atendimento">
+      <button type="button" data-page="profile" aria-pressed="true">Cadastro</button>
+      <button type="button" data-page="access">Acesso</button>
+      <button type="button" data-page="plan">Plano e cobrança</button>
+      <button type="button" data-page="account">Conta</button>
+    </div>
+    <section data-care="profile">
+      <h3>Dados da oficina</h3>
+      <div class="careGrid">
+        <label>Razão social<input id="careCompany" maxlength="150"></label>
+        <label>Responsável<input id="careResponsible" maxlength="120"></label>
+        <label>WhatsApp<input id="carePhone" type="tel" maxlength="24"></label>
+        <label>Código de parceiro<input id="carePartner" maxlength="60"></label>
+        <label>Tipo de documento<select id="careType"><option>CNPJ</option><option>CPF</option></select></label>
+        <label>Número do documento<input id="careDoc" inputmode="numeric" maxlength="20"></label>
+      </div>
+      <div class="careButtons"><button class="btn" data-action="profile">Salvar dados</button></div>
+    </section>
+    <section data-care="access" hidden>
+      <h3>Acesso por e-mail</h3>
+      <p id="emailState"></p>
+      <div class="careButtons">
+        <button class="btn" data-action="recover">Enviar link de recuperação</button>
+        <button class="btn" data-action="confirm">Reenviar confirmação</button>
+      </div>
+      <div id="careAddress">
+        <h3>Alterar e-mail</h3>
+        <p id="emailRule"></p>
+        <label>Novo e-mail<input id="careNewEmail" type="email" maxlength="254" autocomplete="off"></label>
+        <div class="careButtons"><button class="btn ghost" data-action="email">Solicitar alteração</button></div>
+      </div>
+    </section>
+    <section data-care="plan" hidden>
+      <h3 id="carePlanName">Plano atual</h3>
+      <p id="careBill"></p>
+      <div id="careProposal">
+        <label>Plano para o cliente confirmar<select id="carePlan">
+          <option value="monthly">Mensal · R$ 59,90</option>
+          <option value="quarterly">Trimestral · R$ 149,70</option>
+          <option value="annual">Anual · R$ 478,80</option>
+        </select></label>
+        <p>A proposta aparece no próximo acesso por até sete dias. A troca exige a confirmação do cliente no Mercado Pago. Se houver assinatura ativa, o cliente precisa cancelá-la antes de contratar a nova.</p>
+      </div>
+      <div class="careButtons">
+        <button class="btn" data-action="plan">Propor troca de plano</button>
+        <button class="btn ghost" data-action="trial">Conceder 7 dias de teste</button>
+        <button class="btn ghost" data-action="sync">Sincronizar com Mercado Pago</button>
+        <button class="btn ghost" data-action="pause">Pausar assinatura</button>
+        <button class="btn ghost" data-action="resume">Retomar assinatura</button>
+        <button class="btn risk" data-action="cancel">Cancelar assinatura</button>
+      </div>
+    </section>
+    <section data-care="account" hidden>
+      <h3>Gerenciar conta</h3>
+      <p id="carePolicy"></p>
+      <div class="careButtons">
+        <button class="btn ghost" data-action="withdraw">Retirar propostas de e-mail e plano</button>
+        <button class="btn risk" data-action="close">Solicitar exclusão</button>
+        <button class="btn" data-action="restore">Reativar conta</button>
+      </div>
+    </section>
+    <p class="careHint">Confira a identidade do titular antes de agir. Por segurança, as alterações exigem um login administrativo feito nos últimos 20 minutos.</p>
+  </div>
+  <section id="careCheck" hidden>
+    <h3 id="operationTitle"></h3><p id="operationText"></p>
+    <label id="careMatchLabel">Digite o e-mail atual da conta para confirmar<input id="careMatch" type="email" autocomplete="off"></label>
+    <div class="careButtons"><button id="careBack" class="btn ghost">Voltar</button><button id="careApply" class="btn">Confirmar</button></div>
+  </section>
+</dialog>
+
+<script src="assets/pontoos/sessao-admin.js?v=suporte1"></script>
 <script>
 const adminTheme=document.getElementById('adminTheme');
 function setAdminTheme(dark){
@@ -66,9 +203,174 @@ adminTheme.addEventListener('click',()=>setAdminTheme(!document.body.classList.c
 
 const URL='https://aupostgiomaomermcath.supabase.co',KEY='sb_publishable__-nw0FkKFzJHTq2pQvVuTQ_-SMxgu3t';let token='',users=[],payments=[];
 const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),date=v=>v?new Date(v).toLocaleDateString('pt-BR'):'—',esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={registered:'Sem trial',trialing:'Trial ativo',authorized:'Assinatura ativa',pending:'Checkout pendente',cancelled:'Cancelada',expired:'Trial encerrado',paused:'Pausada',rejected:'Recusada'};
+const labels={registered:'Sem teste',trialing:'Teste ativo',authorized:'Assinatura ativa',pending:'Checkout pendente',cancelled:'Cancelada',expired:'Teste encerrado',paused:'Pausada',rejected:'Recusada'};
 function paint(data){const s=data.stats||{};for(const [id,val] of Object.entries({totalUsers:s.total_users??0,activeSubs:s.active_subscriptions??0,activeTrials:s.active_trials??0,trialsStarted:s.trials_started??0,trialsConverted:s.trials_converted??0,revenue:money(s.total_revenue),contracted:money(s.contracted_value),paymentCount:(s.approved_payments??0)+' cobranças aprovadas'}))$(id).textContent=val;users=data.users||[];payments=data.payments||[];$('updated').textContent='Atualizado em '+new Date(data.generated_at||Date.now()).toLocaleString('pt-BR');drawUsers();drawPayments()}
-function drawUsers(){const q=$('filter').value.toLowerCase().trim(),list=users.filter(u=>(u.email+' '+u.company).toLowerCase().includes(q));$('usersRows').innerHTML=list.length?list.map(u=>{const st=u.status||'registered',cls=st==='authorized'?'active':st==='trialing'?'trial':st==='pending'?'pending':['expired','cancelled','rejected'].includes(st)?'bad':'';return '<tr><td><b>'+esc(u.company||u.email||'Usuário')+'</b><small>'+esc(u.email)+'</small></td><td>'+date(u.created_at)+'</td><td><span class="pill '+cls+'">'+esc(labels[st]||st)+'</span></td><td>'+(u.plan_amount?money(u.plan_amount):'—')+'</td><td>'+(u.trial_start?(u.trial_converted?'Convertido':date(u.trial_start)+' – '+date(u.trial_end)):'Não iniciado')+'</td><td>'+date(u.next_payment_date)+'</td></tr>'}).join(''):'<tr><td colspan="6">Nenhum usuário encontrado.</td></tr>'}
+
+const planNames={monthly:'Mensal · R$ 59,90',quarterly:'Trimestral · R$ 149,70',annual:'Anual · R$ 478,80'};
+function drawUsers(){
+ const q=$('filter').value.toLowerCase().trim(),filter=$('statusFilter').value||'all';
+ const list=users.filter(u=>(u.email+' '+u.company).toLowerCase().includes(q)&&
+   (filter==='all'||(filter==='waiting'&&!u.verified)||(filter==='closed'&&u.until)||(filter==='eligible'&&u.eligible)||(filter===u.status&&!u.until)));
+ $('usersRows').innerHTML=list.length?list.map(u=>{
+   const st=u.status||'registered',cls=u.until?'bad':st==='authorized'?'active':st==='trialing'?'trial':st==='pending'?'pending':['expired','cancelled','rejected'].includes(st)?'bad':'';
+   const tag=u.until?'Suspensa':labels[st]||st,details=u.protected?'Conta protegida':u.verified?'E-mail confirmado':'Aguarda confirmação';
+   const button=u.protected?'—':'<button class="btn ghost" type="button" data-help="'+esc(u.id)+'" aria-label="Atender '+esc(u.email)+'">Atender</button>';
+   return '<tr><td><b>'+esc(u.company||u.email||'Usuário')+'</b><small>'+esc(u.email)+'</small><small>'+details+'</small></td><td>'+date(u.created_at)+'</td><td><span class="pill '+cls+'">'+esc(tag)+'</span></td><td>'+(u.plan_amount&&st!=='trialing'&&st!=='expired'?money(u.plan_amount):'—')+'</td><td>'+(u.trial_start?(u.trial_converted?'Convertido':date(u.trial_start)+' – '+date(u.trial_end)):'Não iniciado')+'</td><td>'+date(u.next_payment_date)+'</td><td>'+button+'</td></tr>';
+ }).join(''):'<tr><td colspan="7">Nenhum usuário encontrado.</td></tr>';
+ const audience=users.filter(u=>u.eligible),before=audience.filter(u=>u.segment==='new').length;
+ $('audienceNote').textContent=audience.length?audience.length+' contato(s) com autorização para receber o lembrete.':'Nenhum contato elegível no momento.';
+ $('audienceStats').textContent=before+' sem teste iniciado · '+(audience.length-before)+' com teste encerrado';
+ $('downloadAudience').disabled=!audience.length;
+}
+let current=null,task=null,sequence=0,saving=false;
+const fields={company:'careCompany',responsible:'careResponsible',partner:'carePartner',whatsapp:'carePhone',document:'careDoc',docType:'careType'};
+function notice(message='',error=false){
+ $('careResult').textContent=message;$('careResult').setAttribute('data-error',String(error));
+}
+function discard(){
+ sequence++;current=task=null;saving=false;
+ if($('care').open)$('care').close();
+ for(const id of [...Object.values(fields),'careNewEmail','careMatch','carePlan'])$(id).value='';
+ for(const id of ['careEmail','careTitle','careState','careTerm','careLogin','operationText','operationTitle','carePolicy','emailRule','carePlanName','careBill','emailState'])$(id).textContent='';
+ $('careData').hidden=$('careCheck').hidden=true;
+ $('careClose').disabled=$('careApply').disabled=$('careBack').disabled=false;
+ notice();
+}
+function showCarePage(name){
+ const dialog=$('care');
+ dialog.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===name)));
+ dialog.querySelectorAll('[data-care]').forEach(s=>s.hidden=s.dataset.care!==name);
+ dialog.scrollTop=0;
+}
+async function loadCustomer(id,message='',page='profile'){
+ const seq=++sequence,session=generation;
+ if(!token)return;
+ const view=$('care');
+ current=task=null;
+ $('careData').hidden=$('careCheck').hidden=true;
+ $('careTitle').textContent='Carregando cadastro…';$('careEmail').textContent='';notice(message);
+ if(!view.open)view.showModal();
+ try{
+  const {customer:u}=await getData(token,{id,action:'detail'});
+  if(seq!==sequence||session!==generation||!view.open)return;
+  if(!u||u.id!==id)throw Error('Não foi possível abrir a conta.');
+  current=u;
+  const can=a=>u.available.includes(a);
+  $('careTitle').textContent=u.company||'Conta do cliente';$('careEmail').textContent=u.email;
+  $('careState').textContent=u.until?'Conta suspensa':labels[u.status]||'Sem plano';
+  $('careLogin').textContent=u.last?'Último acesso em '+date(u.last):'Sem acesso registrado';
+  $('careTerm').textContent=u.until?'Prazo até '+date(u.until):u.trial_end?'Fim do teste em '+date(u.trial_end):'';
+  for(const [key,field] of Object.entries(fields)){$(field).value=u[key]||'';$(field).disabled=!can('profile');}
+  $('emailState').textContent=(u.verified?'E-mail confirmado. ':'Aguardando confirmação. ')+'O link vai direto para o endereço cadastrado.';
+  $('careNewEmail').value=u.pendingEmail||'';
+  $('careAddress').hidden=!can('email');
+  $('emailRule').textContent=u.verified?'O titular revisa a proposta no próximo acesso e confirma a mudança pelos links do Supabase.':'A correção invalida a senha anterior. Reenvie a confirmação e depois a recuperação de senha.';
+  $('carePlan').value=Object.hasOwn(planNames,u.pendingPlan)?u.pendingPlan:'monthly';
+  $('careProposal').hidden=!can('plan');
+  $('carePlanName').textContent=(labels[u.status]||'Sem assinatura')+(['authorized','pending','paused'].includes(u.status)&&u.amount?' · '+money(u.amount)+' por ciclo':'');
+  $('careBill').textContent=u.pendingPlan?'Proposta em aberto · '+(planNames[u.pendingPlan]||'Plano'):!u.verified?'O cliente precisa confirmar o e-mail para ativar um plano.':u.until?'Reative a conta para gerenciar o plano.':'O Mercado Pago confirma as alterações de cobrança.';
+  $('carePolicy').textContent=u.until?(can('restore')?'É possível reativar até '+date(u.until)+'. A reativação não inicia cobranças.':'O prazo de reativação terminou.'):can('close')?'A exclusão suspende o acesso e mantém os dados por 30 dias para reativação. A remoção definitiva não é automática.':'Resolva a cobrança e confirme o cancelamento no Mercado Pago antes de excluir a conta.';
+  view.querySelectorAll('[data-action]').forEach(b=>b.hidden=!can(b.dataset.action));
+  $('careData').hidden=false;
+  showCarePage(u.until?'account':page);
+ }catch(e){
+  if(seq!==sequence||session!==generation)return;
+  $('careTitle').textContent='Atendimento indisponível';notice([message,e.message].filter(Boolean).join(' '),true);
+ }
+}
+const risks=['close','restore','trial','email','cancel','pause','resume','plan'];
+function review(button){
+ const u=current,action=button.dataset.action;
+ if(!u||task||saving||!u.available.includes(action))return;
+ const b={action,id:u.id,revision:u.revision,target:u.email,confirm:true};
+ if(action==='profile')for(const [key,id] of Object.entries(fields))b[key]=$(id).value.trim();
+ if(action==='email'){
+   b.email=$('careNewEmail').value.trim().toLowerCase();
+   if(!b.email||!$('careNewEmail').checkValidity()||b.email===u.email.toLowerCase())return notice('Informe um novo endereço válido.',true);
+ }
+ if(action==='plan')b.plan=$('carePlan').value;
+ const texts={
+   profile:'Salvar os dados cadastrais da oficina '+(b.company||'')+'?',
+   email:u.verified?'Propor a troca para '+b.email+'? O titular terá de confirmar.':'Corrigir o cadastro pendente para '+b.email+'? A senha antiga será invalidada. O cliente precisará confirmar o e-mail e recuperar a senha.',
+   confirm:'Reenviar o link de confirmação para o endereço acima?',recover:'Enviar o link de recuperação de senha para o endereço acima?',
+   withdraw:'Retirar as propostas de mudança de e-mail e de plano? Isso mantém a assinatura atual.',
+   plan:'Propor o plano '+planNames[b.plan]+' ao cliente? O cliente decide se quer contratar.',
+   trial:'Liberar sete dias de uso gratuito a partir de agora?',
+   close:'Suspender o acesso agora e registrar o pedido de exclusão? O prazo para reativar a conta é de 30 dias.',
+   restore:'Reativar a conta? A cobrança continuará como está.',
+   sync:'Atualizar o PontoOS com os dados da assinatura no Mercado Pago?',
+   pause:'Pausar as próximas cobranças no Mercado Pago e bloquear novas gravações? Cobranças já emitidas podem continuar.',
+   resume:'Retomar a assinatura no Mercado Pago? O cliente voltará a pagar '+money(u.amount)+' por ciclo. Confirme que ele autorizou a retomada.',
+   cancel:'Cancelar definitivamente a assinatura no Mercado Pago? O cliente precisará contratar novamente para voltar a usar o plano. Cobranças já emitidas podem continuar.'
+ };
+ task=b;notice();$('operationTitle').textContent=button.textContent;
+ $('operationText').textContent=texts[action];$('careMatch').value='';
+ const risk=risks.includes(action);
+ $('careMatchLabel').hidden=!risk;
+ $('careApply').classList.toggle('risk',['cancel','close'].includes(action));
+ $('careData').hidden=true;$('careCheck').hidden=false;
+ $(risk?'careMatch':'careBack').focus();
+}
+async function applySupport(){
+ if(saving||!task||!token)return;
+ const b=task,seq=sequence,session=generation;
+ if(risks.includes(b.action)&&$('careMatch').value.trim().toLowerCase()!==b.target.toLowerCase())return notice('Digite o e-mail atual exatamente como aparece acima.',true);
+ saving=true;
+ $('careApply').disabled=$('careBack').disabled=$('careClose').disabled=true;notice('Confirmando…');
+ let result;
+ try{
+  result=await getData(token,b);
+  if(seq!==sequence||session!==generation)return;
+  task=null;$('careCheck').hidden=true;
+  notice(result.message);
+  const data=await getData(token);
+  if(seq!==sequence||session!==generation)return;
+  paint(data);
+  const page=['confirm','recover','email'].includes(b.action)?'access':b.action==='profile'?'profile':['restore','close','withdraw'].includes(b.action)?'account':'plan';
+  await loadCustomer(b.id,result.message,page);
+ }catch(e){
+   if(session!==generation||seq!==sequence)return;
+   task=null;$('careCheck').hidden=true;$('careData').hidden=true;
+   notice(result?result.message+' Atualize o painel para conferir os dados.':e.message+' Reabra o atendimento para conferir o estado da conta.',true);
+ }finally{
+   if(session===generation){saving=false;$('careApply').disabled=$('careBack').disabled=$('careClose').disabled=false;}
+ }
+}
+$('usersRows').addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(b&&!saving)void loadCustomer(b.dataset.help);});
+$('care').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||saving)return;
+ if(b.dataset.page)showCarePage(b.dataset.page);
+ if(b.dataset.action)review(b);
+});
+$('care').addEventListener('cancel',e=>{e.preventDefault();if(!saving)discard();});
+$('careClose').addEventListener('click',()=>{if(!saving)discard();});
+$('careBack').addEventListener('click',()=>{if(!saving){task=null;notice();$('careCheck').hidden=true;$('careData').hidden=false;$('careMatch').value='';}});
+$('careApply').addEventListener('click',applySupport);
+$('statusFilter').addEventListener('change',drawUsers);
+$('showAudience').addEventListener('click',()=>{
+ const b=$('showAudience'),box=$('campaignBox');box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.textContent=box.hidden?'Ver mensagem':'Recolher';
+});
+$('copyCampaign').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('campaignBody').value);$('audienceNote').textContent='Mensagem copiada.';}
+ catch{$('campaignBody').select();$('audienceNote').textContent='Texto selecionado. Use Copiar no dispositivo.';}
+});
+$('downloadAudience').addEventListener('click',async()=>{
+ if(!token||$('downloadAudience').disabled)return;
+ const session=generation;
+ $('downloadAudience').disabled=true;
+ try{
+   const data=await getData(token);if(session!==generation)return;
+   paint(data);
+   const list=[...new Set(users.filter(u=>u.eligible&&u.verified&&u.opted&&!u.protected&&!u.until&&['new','expired'].includes(u.segment)).map(u=>u.email.trim().toLowerCase()).filter(e=>/^[a-z0-9_][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/i.test(e)))];
+   if(!list.length){$('audienceNote').textContent='Nenhum e-mail elegível para exportar.';return;}
+   const href=window.URL.createObjectURL(new Blob([['EMAIL',...list].join('\r\n')],{type:'text/csv;charset=utf-8'}));
+   const link=document.createElement('a');link.href=href;link.download='pontoos-lembretes.csv';link.click();
+   setTimeout(()=>window.URL.revokeObjectURL(href),20000);
+   $('audienceNote').textContent='Lista atualizada com '+list.length+' contato(s). O envio é feito pela Brevo.';
+ }catch{$('audienceNote').textContent='Não foi possível conferir os contatos. Atualize o painel.';}
+ finally{if(session===generation)$('downloadAudience').disabled=!users.some(u=>u.eligible);}
+});
+
 function drawPayments(){const byId=new Map(users.map(u=>[u.id,u]));$('paymentsRows').innerHTML=payments.length?payments.map(p=>'<tr><td>'+date(p.paid_at)+'</td><td>'+esc(byId.get(p.user_id)?.email||'Usuário')+'</td><td><b>'+money(p.amount)+'</b></td><td><span class="pill active">Aprovada</span></td><td>'+esc(p.provider_payment_id)+'</td></tr>').join(''):'<tr><td colspan="5">Nenhuma cobrança aprovada registrada.</td></tr>'}
 const adminSession=PontoAdminSession;
 let generation=0, leaving=false;
@@ -85,6 +387,9 @@ async function revoke(access){
   }catch{return false;}
 }
 function clearPanel(){
+  discard();
+  $('statusFilter').value='all';$('audienceNote').textContent=$('audienceStats').textContent='';
+  $('campaignBox').hidden=true;$('showAudience').textContent='Ver mensagem';$('showAudience').setAttribute('aria-expanded','false');
   generation++;
   const previous=token;
   token='';users=[];payments=[];
@@ -107,16 +412,16 @@ async function signOut(notify){
   $('loginError').textContent='Saindo…';
   const ok=await revoke(old);
   if(ok){
-    location.replace('index.html?auth=login&v=sessao2#admin-saiu');
+    location.replace('index.html?auth=login&v=suporte1#admin-saiu');
   }else{
     leaving=false;
     $('loginBtn').disabled=false;
     $('loginError').textContent='Você saiu neste navegador. Não foi possível confirmar a saída no servidor.';
   }
 }
-async function getData(access){
+async function getData(access,body={}){
   const r=await fetch(URL+'/functions/v1/pontoos-admin-dashboard',{
-    method:'POST',cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:'{}'
+    method:'POST',cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),body:JSON.stringify(body)
   });
   const data=await r.json().catch(()=>({}));
   if(!r.ok||!data.ok)throw Object.assign(Error(data.error||'Falha ao carregar painel.'),{status:r.status});
